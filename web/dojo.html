@@ -1,0 +1,465 @@
+<!doctype html>
+<!-- The dojo, /dojo (next-app/app/dojo/route.ts): a bot drives Mario Kart 64
+     or battles in Diddy Kong Racing in the browser emulator, and the screen
+     shows it thinking. Everything here is drawn from the run's events
+     (web/src/dojo/types.ts, battle-types.ts); the game side is
+     web/static/dist/dojo-game.js (window.KNDojoGame). body[data-mode] says
+     which screen: .dj-only-race and .dj-only-battle hold the parts that
+     differ. A battle game that can field two of our bots (multi-types.ts)
+     sets body[data-multi]; with two in the line-up body[data-bots="2"]
+     shows .dj-only-duel and hides .dj-only-solo. /dojo?mock=1 races the
+     practice track, /dojo?mock=battle fights in the practice arena and
+     /dojo?mock=duel puts two bots in it (web/src/dojo/ui/mock), no ROM needed.
+     Screen logic: web/src/dojo/ui, bundled to static/dist/dojo.js. Unlinked. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The dojo · Long Couch</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0e1218" />
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <link rel="stylesheet" href="/static/longcouch-brand.css" />
+    <link rel="stylesheet" href="/static/dojo.css" />
+    <script src="/static/storage.js"></script>
+    <script src="/static/dist/dojo-game.js" defer></script>
+    <script src="/static/dist/dojo.js" defer></script>
+    <script src="/static/longcouch-brand.min.js" defer></script>
+    <script src="/lc-stats.js" defer></script>
+  </head>
+  <body class="dojo" data-run="idle" data-mode="race" data-bots="1">
+    <header class="dj-top">
+      <a class="brand-sm" href="/">Long Couch</a>
+      <div class="dj-title">
+        <h1>The dojo</h1>
+        <p class="dj-tagline" id="dj-tagline">A bot drives Mario Kart 64. Watch it think.</p>
+        <p class="dj-sub">
+          <span>Model <b id="dj-model">Jev</b> by TypeSafe AI</span>
+          <span class="dj-games" id="dj-games" role="group" aria-label="Game" hidden></span>
+          <span id="dj-place-line"><span id="dj-place-k">Track</span> <b id="dj-track">–</b></span>
+          <span class="dj-tag dj-practice-tag" id="dj-practice-tag" hidden>Practice track, no ROM</span>
+          <span class="dj-pilot-note" id="dj-pilot-note" hidden></span>
+        </p>
+      </div>
+      <form class="dj-controls" id="dj-controls" aria-label="Controls">
+        <fieldset class="dj-pilots dj-only-solo">
+          <legend>Who drives</legend>
+          <label class="dj-pilot" style="--pilot: var(--src-jev)"
+            ><input type="radio" name="pilot" value="jev" checked /><span>Jev</span></label
+          >
+          <label class="dj-pilot" style="--pilot: var(--src-script)"
+            ><input type="radio" name="pilot" value="script" /><span id="dj-pilot-script">Script only</span></label
+          >
+          <label class="dj-pilot" style="--pilot: var(--src-random)"
+            ><input type="radio" name="pilot" value="random" /><span>Random</span></label
+          >
+          <label class="dj-pilot" style="--pilot: var(--src-human)"
+            ><input type="radio" name="pilot" value="human" /><span>You</span></label
+          >
+        </fieldset>
+        <button type="button" class="dj-lineup-btn dj-only-multi" id="dj-lineup-btn" aria-haspopup="dialog">
+          <span class="dj-lineup-k">Line-up</span>
+          <span class="dj-lineup-sum" id="dj-lineup-sum">One bot vs 3 CPUs</span>
+        </button>
+        <div class="dj-buttons">
+          <button type="submit" class="dj-key dj-start" id="dj-start">Start</button>
+          <button type="button" class="dj-key dj-stop" id="dj-stop" disabled>Stop</button>
+        </div>
+      </form>
+    </header>
+
+    <dialog class="dj-dialog" id="dj-lineup" aria-labelledby="dj-lineup-h">
+      <form method="dialog">
+        <header class="dj-card-head">
+          <h2 id="dj-lineup-h">Line-up</h2>
+          <span class="dj-meta-r">The page runs one game at a time, so a new line-up starts it again.</span>
+        </header>
+        <fieldset class="dj-pilots dj-lu-count">
+          <legend>Bots</legend>
+          <label class="dj-pilot" style="--pilot: var(--accent)"
+            ><input type="radio" name="count" value="1" /><span>One bot vs 3 CPUs</span></label
+          >
+          <label class="dj-pilot" style="--pilot: var(--accent)"
+            ><input type="radio" name="count" value="2" /><span>Two bots + 2 CPUs</span></label
+          >
+        </fieldset>
+        <div class="dj-lu-bots"></div>
+        <footer class="dj-lu-foot">
+          <button type="submit" class="dj-key" value="cancel">Cancel</button>
+          <button type="submit" class="dj-key dj-start" value="use">Use this line-up</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <main class="dj-main">
+      <section class="dj-board dj-only-duel" id="dj-board" data-phase="booting" aria-label="What each bot is doing">
+        <div class="dj-head" data-bot="0">
+          <p class="dj-head-who">Bot 1</p>
+          <p class="dj-head-goal">Waiting for Start</p>
+          <p class="dj-head-after is-off">After <b></b></p>
+        </div>
+        <div class="dj-board-round">
+          <span class="dj-k">Round</span>
+          <span class="dj-v dj-time" id="dj-duel-time">0:00.00</span>
+          <span class="dj-sub-v" id="dj-duel-phase">Not started</span>
+        </div>
+        <div class="dj-head" data-bot="1">
+          <p class="dj-head-who">Bot 2</p>
+          <p class="dj-head-goal">Waiting for Start</p>
+          <p class="dj-head-after is-off">After <b></b></p>
+        </div>
+      </section>
+
+      <section class="dj-stage" aria-label="The game">
+        <div class="dj-screen" id="dj-screen">
+          <div class="dj-game" id="dj-game"></div>
+          <div class="dj-split-tags dj-only-duel" aria-hidden="true">
+            <span id="dj-split-0">Bot 1</span>
+            <span id="dj-split-1">Bot 2</span>
+          </div>
+
+          <div class="dj-rom" id="dj-rom" hidden>
+            <div class="dj-rom-card">
+              <p class="dj-rom-title" id="dj-rom-title">Drop your Mario Kart 64 ROM here</p>
+              <p class="dj-rom-say" id="dj-rom-say">A .z64, .n64 or .v64 file. It stays on this computer.</p>
+              <label class="dj-key dj-rom-choose"
+                ><input type="file" id="dj-rom-file" accept=".z64,.n64,.v64" /><span id="dj-rom-choose"
+                  >Choose file</span
+                ></label
+              >
+            </div>
+          </div>
+
+          <div class="dj-finish" id="dj-finish" hidden>
+            <div class="dj-finish-card">
+              <p class="dj-finish-kicker" id="dj-finish-pilot">Jev finished</p>
+              <p class="dj-finish-duel" id="dj-finish-duel" hidden></p>
+              <p class="dj-finish-place"><span id="dj-finish-place">2nd</span> <small id="dj-finish-of">of 8</small></p>
+              <p class="dj-finish-time" id="dj-finish-time">1:34.210</p>
+              <ol class="dj-finish-laps" id="dj-finish-laps"></ol>
+              <ol class="dj-finish-bots" id="dj-finish-bots" hidden></ol>
+              <button type="button" class="dj-key dj-start" id="dj-again">Again</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dj-race dj-only-race" id="dj-race" data-phase="booting" aria-label="Race status">
+          <div class="dj-cell dj-cell-pos">
+            <span class="dj-k">Place</span>
+            <span class="dj-v"><b id="dj-position">–</b> <small id="dj-racers">of 8</small></span>
+          </div>
+          <div class="dj-cell">
+            <span class="dj-k">Lap <b id="dj-lap">1/3</b></span>
+            <span class="dj-v dj-time" id="dj-lap-time">0:00.00</span>
+            <span class="dj-sub-v">Best <span id="dj-best-lap">–</span></span>
+          </div>
+          <div class="dj-cell">
+            <span class="dj-k">Race</span>
+            <span class="dj-v dj-time" id="dj-race-time">0:00.00</span>
+            <span class="dj-sub-v" id="dj-phase">Starting the game</span>
+          </div>
+          <div class="dj-cell dj-cell-speed">
+            <span class="dj-k">Speed</span>
+            <span class="dj-v"><b id="dj-speed">0</b> <small>km/h</small></span>
+            <span class="dj-meter"><i id="dj-speed-bar"></i></span>
+          </div>
+          <div class="dj-cell dj-cell-item">
+            <span class="dj-k">Item</span>
+            <span class="dj-v dj-item" id="dj-item">Nothing</span>
+          </div>
+          <div class="dj-cell dj-cell-flags">
+            <span class="dj-flag" id="dj-offroad">Off the road</span>
+            <span class="dj-flag" id="dj-wrongway">Wrong way</span>
+          </div>
+        </div>
+
+        <div class="dj-battle dj-only-battle" id="dj-battle" data-phase="booting" aria-label="Battle status">
+          <div class="dj-goal-row dj-only-solo">
+            <div class="dj-goal">
+              <span class="dj-k">The bot is</span>
+              <p class="dj-goal-text" id="dj-goal">Waiting for Start</p>
+            </div>
+            <div class="dj-round">
+              <span class="dj-k">Round</span>
+              <span class="dj-v dj-time" id="dj-round-time">0:00.00</span>
+              <span class="dj-sub-v" id="dj-battle-phase">Not started</span>
+            </div>
+          </div>
+          <ol class="dj-fighters" id="dj-fighters" aria-label="The karts, the bot first"></ol>
+        </div>
+
+        <section class="dj-card dj-live" aria-labelledby="dj-live-h">
+          <header class="dj-card-head">
+            <h2 id="dj-live-h">Live decisions</h2>
+            <ul class="dj-legend dj-action-legend" id="dj-action-legend" aria-label="Racing line colours"></ul>
+          </header>
+          <div class="dj-timeline">
+            <ul class="dj-lanes" aria-hidden="true">
+              <li>In use</li>
+              <li>Asked → answered</li>
+              <li>Reflexes</li>
+            </ul>
+            <canvas
+              id="dj-timeline"
+              role="img"
+              aria-label="The last six seconds: which answer the kart was driving on, each question from when it was asked to when it was answered, and each reflex"
+            ></canvas>
+            <span class="dj-axis" aria-hidden="true"><span>6 s ago</span><span>now</span></span>
+          </div>
+          <ol class="dj-stream" id="dj-stream" aria-label="Answers, newest first"></ol>
+        </section>
+      </section>
+
+      <aside class="dj-panel" aria-label="What the bot is doing">
+        <section class="dj-card dj-arena dj-only-battle" aria-labelledby="dj-arena-h">
+          <header class="dj-card-head">
+            <h2 id="dj-arena-h">Arena</h2>
+            <span class="dj-meta-r">From above · <b id="dj-arena-name">–</b></span>
+          </header>
+          <div class="dj-arena-body">
+            <figure class="dj-map">
+              <div class="dj-map-box">
+                <canvas
+                  id="dj-map"
+                  role="img"
+                  aria-label="The arena from above: its paths on three levels, the balloons, every kart and shot, and the route the bot means to take"
+                ></canvas>
+                <p class="dj-map-empty" id="dj-map-empty">The map appears when the round loads.</p>
+              </div>
+              <figcaption>
+                <ul class="dj-legend dj-map-legend" aria-label="On the map">
+                  <li class="dj-key-route">Bot's route</li>
+                  <li class="dj-key-target">Target</li>
+                  <li class="dj-key-ball" style="--c: #ff5a5f">Missile</li>
+                  <li class="dj-key-ball" style="--c: #46d16b">Mine</li>
+                  <li class="dj-key-ball" style="--c: #ffd23f">Shield</li>
+                  <li class="dj-key-hollow">Coming back</li>
+                  <li class="dj-key-levels">Brighter is higher</li>
+                </ul>
+              </figcaption>
+            </figure>
+            <div class="dj-hits">
+              <h3 class="dj-sub-h">Hits</h3>
+              <ol class="dj-hit-log" id="dj-hits" aria-label="Hits, newest first"></ol>
+              <p class="dj-note" id="dj-hits-empty">No hits yet.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="dj-card dj-compare dj-only-duel" id="dj-compare" aria-labelledby="dj-compare-h">
+          <header class="dj-card-head">
+            <h2 id="dj-compare-h">Their answers</h2>
+            <span class="dj-meta-r">The latest answer each bot drives on</span>
+          </header>
+          <div class="dj-cmp-sides">
+            <span class="dj-cmp-side"><i></i><b>Bot 1</b> <span class="dj-cmp-ms"></span></span>
+            <span class="dj-cmp-side"><span class="dj-cmp-ms"></span> <b>Bot 2</b><i></i></span>
+          </div>
+          <div class="dj-cmp-list" hidden></div>
+          <p class="dj-note dj-cmp-note">
+            Press Start. Both bots' answers to the same questions show here, side by side.
+          </p>
+          <p class="dj-cmp-foot">
+            Bars grow out from the middle: Bot 1's left, Bot 2's right. Each bot's pick is lit;
+            <span class="dj-cmp-differ-key">split</span> marks a question they answered differently.
+          </p>
+        </section>
+
+        <section class="dj-card dj-pad-card" aria-labelledby="dj-pad-h">
+          <header class="dj-card-head">
+            <h2 id="dj-pad-h">Controller</h2>
+            <ul class="dj-legend" aria-label="Who pressed it">
+              <li style="--c: var(--src-jev)" title="Jev, the model">Jev</li>
+              <li style="--c: var(--src-script)" title="Script: plain code that drives without asking anyone">
+                Script
+              </li>
+              <li
+                style="--c: var(--src-reflex)"
+                title="Reflex: plain code that takes over for a moment, faster than a question can be answered"
+              >
+                Reflex
+              </li>
+              <li style="--c: var(--src-random)" title="Random: coin flips, the baseline">Random</li>
+              <li style="--c: var(--src-human)" title="You, on the keyboard">You</li>
+            </ul>
+          </header>
+          <p class="dj-steer" id="dj-steer" hidden></p>
+          <div class="dj-pad-body">
+            <div class="dj-pad-art">
+              <div class="dj-pad" id="dj-pad"></div>
+              <p class="dj-stick" id="dj-stick">Stick centred</p>
+            </div>
+            <div class="dj-roll">
+              <ul class="dj-roll-lanes" aria-hidden="true">
+                <li>Stick <small>up = right</small></li>
+                <li>A <small>Gas</small></li>
+                <li>B <small id="dj-lane-b">Brake</small></li>
+                <li>R <small id="dj-lane-r">Hop, drift</small></li>
+                <li>Z <small id="dj-lane-z">Item</small></li>
+                <li>Other</li>
+              </ul>
+              <canvas
+                id="dj-roll"
+                role="img"
+                aria-label="The last three seconds of the controller, frame by frame, coloured by who pressed each button"
+              ></canvas>
+              <span class="dj-axis" aria-hidden="true"><span>3 s ago</span><span>now</span></span>
+            </div>
+          </div>
+          <p class="dj-hint" id="dj-human-hint" hidden>
+            You're driving the practice kart: <kbd>←</kbd> <kbd>→</kbd> steer, <kbd>↑</kbd> gas, <kbd>↓</kbd> brake,
+            <kbd>Shift</kbd> drift, <kbd>Space</kbd> item.
+          </p>
+        </section>
+
+        <section
+          class="dj-card dj-decision dj-only-solo"
+          id="dj-decision"
+          data-state="empty"
+          aria-labelledby="dj-decision-h"
+        >
+          <header class="dj-card-head">
+            <h2 id="dj-decision-h">Jev's answer</h2>
+            <span class="dj-latency" id="dj-latency" title="How long the answer took"></span>
+          </header>
+          <p class="dj-meta" id="dj-decision-meta"></p>
+          <div class="dj-questions" id="dj-questions" hidden></div>
+          <p class="dj-note" id="dj-decision-note">
+            Press Start. Once the game is on, Jev is asked about 8 times a second.
+          </p>
+        </section>
+
+        <div class="dj-pair">
+          <section class="dj-card dj-fed" aria-labelledby="dj-fed-h">
+            <header class="dj-card-head">
+              <h2 id="dj-fed-h">Sent to Jev</h2>
+              <span class="dj-meta-r" id="dj-fed-meta"></span>
+            </header>
+            <pre class="dj-json" id="dj-fed" tabindex="0">Nothing sent yet.</pre>
+          </section>
+
+          <section class="dj-card dj-stats" aria-labelledby="dj-stats-h">
+            <header class="dj-card-head"><h2 id="dj-stats-h">This run</h2></header>
+            <dl class="dj-stat-grid">
+              <div>
+                <dt>Decisions a second</dt>
+                <dd id="dj-s-rate">0.0</dd>
+              </div>
+              <div>
+                <dt>Typical answer time</dt>
+                <dd><span id="dj-s-median">0</span> <small>ms</small></dd>
+              </div>
+              <div>
+                <dt>Waiting for an answer</dt>
+                <dd id="dj-s-inflight">0</dd>
+              </div>
+              <div>
+                <dt>Game speed</dt>
+                <dd><span id="dj-s-fps">0</span> <small>fps</small></dd>
+              </div>
+              <div>
+                <dt title="Share of the last five seconds where a reflex took over from the pilot">Reflex took over</dt>
+                <dd id="dj-s-reflex">0%</dd>
+              </div>
+              <div>
+                <dt title="Used: driven on. Late: a newer answer was already in use. No answer: error or timed out.">
+                  Used / late / no answer
+                </dt>
+                <dd>
+                  <span id="dj-s-used">0</span> <small>/</small> <span class="dj-late" id="dj-s-late">0</span>
+                  <small>/</small> <span class="dj-failed" id="dj-s-failed">0</span>
+                </dd>
+              </div>
+              <div>
+                <dt>Tokens sent</dt>
+                <dd id="dj-s-tokens">0</dd>
+              </div>
+              <div>
+                <dt>Cost so far (estimate)</dt>
+                <dd id="dj-s-cost">$0</dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+      </aside>
+
+      <section class="dj-detail dj-only-duel" id="dj-detail" aria-labelledby="dj-detail-h">
+        <header class="dj-detail-head">
+          <h2 id="dj-detail-h">In detail</h2>
+          <div class="dj-focus" id="dj-focus" role="group" aria-label="Which bot to show in detail">
+            <button type="button" data-focus="0" aria-pressed="true"><kbd>1</kbd> <span>Bot 1</span></button>
+            <button type="button" data-focus="1" aria-pressed="false"><kbd>2</kbd> <span>Bot 2</span></button>
+          </div>
+          <span class="dj-meta-r">Its controller, its decisions, what it was sent and its numbers. Press 1 or 2.</span>
+        </header>
+        <div class="dj-detail-grid" id="dj-detail-grid"></div>
+      </section>
+
+      <section class="dj-card dj-runs" aria-labelledby="dj-runs-h">
+        <header class="dj-card-head">
+          <h2 id="dj-runs-h">Runs</h2>
+          <span class="dj-meta-r" id="dj-runs-meta"
+            >Every finished race in this browser. Fastest per track marked.</span
+          >
+          <button type="button" class="dj-clear" id="dj-runs-clear">Clear</button>
+        </header>
+        <div class="dj-table-wrap">
+          <ul class="dj-tally dj-only-battle dj-only-solo" id="dj-tally" aria-label="Each pilot's record" hidden></ul>
+          <table class="dj-table dj-only-race">
+            <thead>
+              <tr>
+                <th scope="col">Pilot</th>
+                <th scope="col">Track</th>
+                <th scope="col" class="num">Place</th>
+                <th scope="col" class="num">Race time</th>
+                <th scope="col" class="num">Best lap</th>
+                <th scope="col" class="num">Decisions / s</th>
+                <th scope="col" class="num">Typical answer</th>
+                <th scope="col" class="num">Cost</th>
+                <th scope="col" class="num">When</th>
+              </tr>
+            </thead>
+            <tbody id="dj-runs"></tbody>
+          </table>
+          <table class="dj-table dj-only-battle dj-only-solo">
+            <thead>
+              <tr>
+                <th scope="col">Pilot</th>
+                <th scope="col">Arena</th>
+                <th scope="col" class="num">Place</th>
+                <th scope="col" class="num">Round time</th>
+                <th scope="col" class="num">Health left</th>
+                <th scope="col" class="num" title="Hits the bot landed / hits it took">Hits landed / taken</th>
+                <th scope="col" class="num">Shots fired</th>
+                <th scope="col" class="num">Decisions / s</th>
+                <th scope="col" class="num">Typical answer</th>
+                <th scope="col" class="num">Cost</th>
+                <th scope="col" class="num">When</th>
+              </tr>
+            </thead>
+            <tbody id="dj-battles"></tbody>
+          </table>
+          <table class="dj-table dj-h2h dj-only-duel">
+            <thead>
+              <tr>
+                <th scope="col">Line-up</th>
+                <th scope="col" class="num">Rounds</th>
+                <th scope="col">Bot</th>
+                <th scope="col" class="num" title="Rounds this bot finished above the other bot">Placed higher</th>
+                <th scope="col" class="num">Average place</th>
+                <th scope="col" class="num">Health left</th>
+                <th scope="col" class="num" title="Hits on the other bot, on average a round">Hits on the other</th>
+                <th scope="col" class="num" title="Jev's estimated cost, on average a round">Cost a round</th>
+              </tr>
+            </thead>
+            <tbody id="dj-h2h"></tbody>
+          </table>
+          <p class="dj-note" id="dj-runs-empty">
+            No finished races yet. Finish one with each pilot to compare them here.
+          </p>
+        </div>
+      </section>
+      <p class="dj-note">Bring your own games. Long Couch is not affiliated with Nintendo.</p>
+    </main>
+  </body>
+</html>

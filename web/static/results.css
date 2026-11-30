@@ -1,0 +1,1168 @@
+/* Results (beta): one result as the room and the sessions pages show it
+   (web/src/results/render.ts). The game, its details and headline; the
+   game's scorecard (web/src/results/scorecard.ts): one dark board, numbers
+   in Barlow Condensed, tabular, right-aligned, each person's row edged in
+   their seat's colour; a line or two of how it went. Loaded by play.html
+   (after lobby.css), sessions.html and s.html; each page's own tokens
+   (--text, --muted, --line, and the room's seat colours and fonts where
+   it has them) colour it. */
+:root {
+  --results-raise: #1b2330;
+  --results-todo: #f2c84b;
+  --results-under: #ff6b61;
+}
+/* One result; its scorecard fits itself to this box's width. */
+.result {
+  container-type: inline-size;
+}
+.result p {
+  margin: 0;
+}
+.sc .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.results-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.results-beta,
+.results-unchecked {
+  padding: 3px 7px 2px;
+  border-radius: 4px;
+  background: var(--results-raise);
+  color: #c9d2de;
+  font: 700 12px/1.15 var(--font-display, 'Barlow Condensed', 'Arial Narrow', sans-serif);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.results-unchecked {
+  margin-left: 8px;
+  color: var(--results-todo);
+  vertical-align: 3px;
+}
+.results-game {
+  font-family: var(--font-display, 'Barlow Condensed', 'Arial Narrow', sans-serif);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.results-details {
+  margin-top: 2px !important;
+  font-size: 14px;
+  color: var(--muted);
+}
+.results-headline {
+  margin-top: 10px !important;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+.results-score {
+  margin-left: 8px;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.results-rows {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.results-row {
+  --seat: var(--muted, #8b95a5);
+  display: grid;
+  grid-template-columns: 3.1em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px 7px 10px;
+  border-left: 3px solid var(--seat);
+  border-radius: 4px;
+  background: var(--results-raise);
+}
+.results-row[data-port='0'] {
+  --seat: var(--p1, #e5484d);
+}
+.results-row[data-port='1'] {
+  --seat: var(--p2, #3b82f6);
+}
+.results-row[data-port='2'] {
+  --seat: var(--p3, #f5c518);
+}
+.results-row[data-port='3'] {
+  --seat: var(--p4, #3fb950);
+}
+.results-place {
+  font-family: var(--font-display, 'Barlow Condensed', 'Arial Narrow', sans-serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.results-row[data-won] .results-place {
+  color: var(--text);
+}
+.results-who {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  min-width: 0;
+}
+.results-name {
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+.results-char {
+  font-size: 13px;
+  color: var(--muted);
+}
+.results-stat {
+  font-size: 15px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+.results-stat[title] {
+  color: var(--muted);
+}
+/* How it went: a line or two from the game's play-by-play. */
+.results-story {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #c9d2de;
+}
+.results-story li {
+  padding-left: 14px;
+  text-indent: -14px;
+}
+.results-story li::before {
+  content: '\2022';
+  display: inline-block;
+  width: 14px;
+  text-indent: 0;
+  color: var(--muted);
+}
+/* The scorecard: each game's result the way its sport writes it up
+   (web/src/results/scorecard.ts). One dark board under the headline;
+   numbers in Barlow Condensed, tabular, right-aligned; each person's row
+   edged in their seat's colour, as everywhere in the room. */
+.sc {
+  margin-top: 10px;
+  padding: 2px 10px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #0f141c;
+}
+.sc-row[data-port='0'],
+.sc-play[data-port='0'],
+.sc-seat-0 {
+  --seat: var(--p1, #e5484d);
+}
+.sc-row[data-port='1'],
+.sc-play[data-port='1'],
+.sc-seat-1 {
+  --seat: var(--p2, #3b82f6);
+}
+.sc-row[data-port='2'],
+.sc-play[data-port='2'],
+.sc-seat-2 {
+  --seat: var(--p3, #f5c518);
+}
+.sc-row[data-port='3'],
+.sc-play[data-port='3'],
+.sc-seat-3 {
+  --seat: var(--p4, #3fb950);
+}
+.sc-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.sc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.sc-table th {
+  padding: 8px 6px 5px;
+  border-bottom: 1px solid var(--line);
+  font: 600 13px/1.1 var(--font-display, 'Barlow Condensed', 'Arial Narrow', sans-serif);
+  letter-spacing: 0.03em;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.sc-table td {
+  padding: 7px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  vertical-align: middle;
+}
+.sc-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+/* The seat's colour down the row's first cell; a doubles pair gets both. */
+.sc-row[data-port] > :first-child,
+.sc-pair > :first-child {
+  box-shadow: inset 3px 0 0 var(--seat);
+  padding-left: 10px;
+}
+.sc-pair > :first-child {
+  box-shadow: none;
+  background: linear-gradient(var(--seat-a) 50%, var(--seat-b) 50%) left / 3px 100% no-repeat;
+}
+.sc-a0 {
+  --seat-a: var(--p1, #e5484d);
+}
+.sc-a1 {
+  --seat-a: var(--p2, #3b82f6);
+}
+.sc-a2 {
+  --seat-a: var(--p3, #f5c518);
+}
+.sc-a3 {
+  --seat-a: var(--p4, #3fb950);
+}
+.sc-b0 {
+  --seat-b: var(--p1, #e5484d);
+}
+.sc-b1 {
+  --seat-b: var(--p2, #3b82f6);
+}
+.sc-b2 {
+  --seat-b: var(--p3, #f5c518);
+}
+.sc-b3 {
+  --seat-b: var(--p4, #3fb950);
+}
+.sc-table .sc-num {
+  text-align: right;
+  white-space: nowrap;
+}
+.sc-table td.sc-num {
+  font: 600 17px/1.1 var(--font-display, 'Barlow Condensed', 'Arial Narrow', sans-serif);
+  color: #c9d2de;
+}
+.sc-row[data-won] td.sc-num {
+  color: var(--text);
+}
+/* The number that decides the places. */
+.sc-table td.sc-score {
+  font-weight: 700;
+  color: var(--text);
+}
+/* A narrow card (a phone) keeps every column by packing them closer. */
+@container (max-width: 360px) {
+  .sc {
+    padding-inline: 6px;
+  }
+  .sc-table th,
+  .sc-table td {
+    padding-inline: 4px;
+  }
+  .sc-row[data-port] > :first-child,
+  .sc-pair > :first-child {
+    padding-left: 8px;
+  }
+  .sc-pos {
+    width: 1.7em;
+  }
+  td.sc-pos,
+  .sc-table td.sc-num {
+    font-size: 16px;
+  }
+  .sc-who {
+    min-width: 5.5em;
+  }
+  .sc-tennis td.sc-set,
+  .sc-tennis td.sc-sets {
+    width: 1.5em;
+    font-size: 19px;
+  }
+}
+.sc-pos {
+  width: 2em;
+}
+td.sc-pos {
+  font: 700 19px/1 var(--font-display, 'Barlow Condensed', 'Arial Narrow', sans-serif);
+  color: var(--muted);
+  text-align: right;
+}
+td.sc-place {
+  font-size: 17px;
+}
+.sc-row[data-won] td.sc-pos {
+  color: var(--text);
+}
+.sc-who {
+  min-width: 6.5em;
+}
+.sc-name {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text);
+}
+.sc-char {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+/* A CouchBot: "CouchBot · Hard" and its heat bars (couchbots.css), in the
+   text colour like the lobby's seats; never the seat colour. */
+.sc-bot-bars .cb-bars {
+  --cb-size: 0.8em;
+  margin-left: 0.45em;
+  vertical-align: baseline;
+}
+.is-bot .cb-stamp {
+  font-size: 0.9em;
+}
+/* The winner's mark: a scoreboard's little arrow at the name. */
+.sc-won {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-left: 7px;
+  overflow: hidden;
+  border-block: 5px solid transparent;
+  border-right: 7px solid var(--text);
+  vertical-align: 1px;
+  color: transparent;
+}
+.sc-sub {
+  margin: 14px 0 2px;
+  font: 600 14px/1.2 var(--font-display, 'Barlow Condensed', 'Arial Narrow', sans-serif);
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+.sc-note {
+  margin: 6px 0 0 !important;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+/* Stocks and balloons: a pip each, filled in the seat's colour while it's left. */
+.sc-pips {
+  display: inline-flex;
+  gap: 4px;
+  vertical-align: middle;
+}
+.sc-who .sc-pips {
+  display: flex;
+  margin-top: 4px;
+}
+.sc-pip {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--seat, var(--muted));
+  border-radius: 50%;
+  opacity: 0.55;
+}
+.sc-pip.on {
+  background: var(--seat, var(--muted));
+  opacity: 1;
+}
+
+/* A game without a card of its own: the plain rows. */
+.sc-list {
+  padding: 8px;
+}
+.sc-list .results-rows {
+  margin: 0;
+}
+
+/* Race: a classification. Gap moves under the time when the card is narrow. */
+.sc-gap-under {
+  display: none;
+}
+.sc-race td.sc-gap {
+  font-size: 15px;
+  color: var(--muted);
+}
+.sc-row[data-dnf] td.sc-time {
+  color: var(--muted);
+}
+/* Fastest lap: motorsport's purple. */
+.sc-race td[data-fastest] {
+  color: #d3b6ff;
+}
+.sc-race td[data-fastest]::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #b48cff;
+  vertical-align: 3px;
+}
+.sc-cpu td {
+  padding-block: 5px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.sc-cpu td.sc-pos {
+  font-size: 15px;
+  font-weight: 600;
+}
+@container (max-width: 340px) {
+  .sc-race .sc-gap {
+    display: none;
+  }
+  .sc-gap-under {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+}
+/* The cup standings: a smaller table, name and driver on one line. */
+.sc-cup td {
+  padding-block: 5px;
+}
+.sc-cup td.sc-pos {
+  width: 2.6em;
+  font-size: 15px;
+}
+.sc-cup .sc-name,
+.sc-cup .sc-char {
+  display: inline;
+}
+.sc-cup .sc-char {
+  margin-left: 8px;
+}
+
+/* Battle: balloons left, then how each kart went out. */
+.sc-battle td.sc-num .sc-pip {
+  width: 11px;
+  height: 11px;
+}
+.sc-status {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.sc-row[data-won] .sc-status {
+  color: var(--text);
+}
+
+/* Tennis: a box score. The sets each side took are bright, the rest dim. */
+.sc-tennis td.sc-set,
+.sc-tennis td.sc-sets {
+  width: 2.1em;
+  font-size: 22px;
+  color: #6f7a8b;
+}
+.sc-tennis td.sc-set[data-took] {
+  color: var(--text);
+  font-weight: 700;
+}
+.sc-tennis .sc-sets {
+  border-left: 1px solid var(--line);
+}
+.sc-tennis td.sc-sets {
+  color: var(--text);
+  font-weight: 700;
+}
+.sc-tennis-stats {
+  margin-top: 10px;
+}
+.sc-tennis-stats th,
+.sc-tennis-stats td,
+.sc-shooting th,
+.sc-shooting td {
+  padding-block: 4px;
+}
+.sc-tennis-stats .sc-stat-label,
+.sc-shooting .sc-stat-label {
+  font: 400 13.5px/1.3 var(--font-body, 'IBM Plex Sans', system-ui, sans-serif);
+  letter-spacing: 0;
+  color: var(--muted);
+  border-bottom: 0;
+}
+.sc-tennis-stats thead th,
+.sc-shooting thead th {
+  border-bottom: 1px solid var(--line);
+}
+.sc-tennis-stats td.sc-num,
+.sc-shooting td.sc-num {
+  width: 3.4em;
+  font-size: 16px;
+}
+/* GoldenEye's awards page: each player's awards and weapon of choice. */
+.sc-awards td {
+  vertical-align: top;
+}
+.sc-award-list .sc-award {
+  display: block;
+  font: 600 16px/1.25 var(--font-display, 'Barlow Condensed', 'Arial Narrow', sans-serif);
+  letter-spacing: 0.01em;
+  color: var(--text);
+}
+.sc-awards .sc-weapon {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+/* Fight: the card, then every KO. */
+.sc-plays {
+  display: grid;
+  gap: 2px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sc-play {
+  display: grid;
+  grid-template-columns: 2.6em minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 4px 3px 8px;
+  border-left: 2px solid var(--seat, var(--line));
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: #c9d2de;
+}
+.sc-play-at,
+.sc-play-n {
+  font: 600 14px/1.35 var(--font-display, 'Barlow Condensed', 'Arial Narrow', sans-serif);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.sc-play-n {
+  text-align: right;
+}
+/* Advanced stats: the deeper numbers, folded under one row at the foot of
+   the board until someone asks for them. */
+.sc-advanced {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.sc-advanced-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 2px 0;
+  list-style: none;
+  cursor: pointer;
+  font: 600 15px/1.2 var(--font-display, 'Barlow Condensed', 'Arial Narrow', sans-serif);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #c9d2de;
+}
+.sc-advanced-toggle::-webkit-details-marker {
+  display: none;
+}
+.sc-advanced-count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+/* A chevron at the far end: down while folded, up when open. */
+.sc-advanced-toggle::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin: -4px 4px 0 auto;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 160ms var(--lc-ease, ease);
+}
+.sc-advanced[open] > .sc-advanced-toggle::after {
+  margin-top: 4px;
+  transform: rotate(-135deg);
+}
+.sc-advanced-toggle:hover {
+  color: var(--text);
+}
+.sc-advanced-toggle:focus-visible {
+  outline: 2px solid var(--accent, #c9d2de);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.sc-advanced-body > .sc-sub:first-child {
+  margin-top: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sc-advanced-toggle::after {
+    transition: none;
+  }
+}
+
+/* Shooter: the scoreboard, then who killed whom. */
+.sc-grid {
+  width: auto;
+  margin-top: 4px;
+}
+.sc-grid th,
+.sc-grid td {
+  border: 1px solid var(--line);
+}
+.sc-grid .sc-grid-corner {
+  border-color: transparent;
+  border-right-color: var(--line);
+  border-bottom-color: var(--line);
+}
+.sc-grid th.sc-grid-head {
+  min-width: 2.6em;
+  text-align: center;
+  color: #c9d2de;
+  box-shadow: inset 0 -3px 0 var(--seat);
+}
+.sc-grid th.sc-grid-who {
+  font: 600 13px/1.1 var(--font-display, 'Barlow Condensed', 'Arial Narrow', sans-serif);
+  color: #c9d2de;
+}
+.sc-grid td.sc-grid-cell {
+  height: 2.1em;
+  padding: 4px;
+  text-align: center;
+}
+.sc-grid td.sc-grid-cell:empty::before {
+  content: '·';
+  color: #3a4556;
+}
+.sc-grid td.sc-diag {
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0 4px, transparent 4px 8px);
+  color: var(--muted);
+}
+
+/* Golf: the leaderboard, then the scorecard like the paper one. */
+.sc-golf td.sc-holes {
+  font-size: 14px;
+  color: var(--muted);
+}
+.sc-card {
+  margin-top: 6px;
+}
+.sc-card.sc-strip {
+  width: auto;
+}
+.sc-strip td.sc-num {
+  min-width: 2.2em;
+}
+.sc-card th,
+.sc-card td {
+  border: 1px solid var(--line);
+}
+.sc-card th.sc-num,
+.sc-card td.sc-num {
+  min-width: 1.6em;
+  padding: 4px 2px;
+  text-align: center;
+}
+.sc-card td.sc-num {
+  font-size: 16px;
+}
+.sc-card .sc-card-who {
+  padding: 4px 6px 4px 8px;
+  font: 600 13px/1.1 var(--font-display, 'Barlow Condensed', 'Arial Narrow', sans-serif);
+  color: #c9d2de;
+}
+.sc-card td.sc-card-total {
+  font-weight: 700;
+  color: var(--text);
+}
+/* Under par, in red as leaderboards print it. */
+.sc-golf .sc-row td.sc-under {
+  color: var(--results-under);
+}
+/* A hole in one or a birdie circled as a scorecard would; an eagle circled twice. */
+.sc-card td.sc-ace,
+.sc-card td.sc-birdie {
+  color: var(--text);
+  background: radial-gradient(
+    circle,
+    transparent 0.6em,
+    var(--text) 0.6em,
+    var(--text) calc(0.6em + 1.5px),
+    transparent calc(0.6em + 1.5px)
+  );
+}
+.sc-card td.sc-eagle {
+  color: var(--text);
+  background: radial-gradient(
+    circle,
+    transparent 0.5em,
+    var(--text) 0.5em,
+    var(--text) calc(0.5em + 1.5px),
+    transparent calc(0.5em + 1.5px),
+    transparent calc(0.5em + 3.5px),
+    var(--text) calc(0.5em + 3.5px),
+    var(--text) calc(0.5em + 5px),
+    transparent calc(0.5em + 5px)
+  );
+}
+.results-note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* A game night's results on the sessions pages (web/src/results/night.ts):
+   each race a card of its own, two across when there's room. */
+.night-results {
+  margin-top: 40px;
+}
+.night-results[hidden] {
+  display: none;
+}
+.night-results .results-head {
+  flex-wrap: wrap;
+}
+.night-count {
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.night-results > .results-head .night-count {
+  margin-left: auto;
+}
+.night-races {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+  align-items: start;
+  gap: 14px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.night-race {
+  min-width: 0;
+  padding: 14px 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg2);
+}
+.night-race .results-game {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-size: 22px;
+}
+.night-time {
+  margin-left: auto;
+  font: 400 14px/1 var(--font-body, 'IBM Plex Sans', system-ui, sans-serif);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The winner's photobooth shot (web/src/photobooth.ts) on a result: a small
+   print beside the title lines, tilted a touch, its name bar in the winner's
+   seat colour. A thumbnail of it ends the line in "Earlier tonight". */
+.results-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.results-top-lines {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.results-photo {
+  --seat: var(--muted, #8b95a5);
+  flex: none;
+  width: clamp(96px, 26cqw, 156px);
+  margin: 2px 4px 0 0;
+  padding: 6px 6px 10px;
+  border-radius: 2px;
+  background: #f4f0e6;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
+  transform: rotate(2deg);
+}
+.results-photo::after {
+  content: '';
+  display: block;
+  height: 3px;
+  margin-top: 7px;
+  border-radius: 2px;
+  background: var(--seat);
+}
+.results-photo img,
+.results-photo-mini img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.results-photo-mini {
+  flex: none;
+  align-self: center;
+  width: 34px;
+  padding: 2px 2px 4px;
+  border-radius: 1px;
+  background: #f4f0e6;
+}
+:is(.results-photo, .results-photo-mini)[data-port='0'] {
+  --seat: var(--p1, #e5484d);
+}
+:is(.results-photo, .results-photo-mini)[data-port='1'] {
+  --seat: var(--p2, #3b82f6);
+}
+:is(.results-photo, .results-photo-mini)[data-port='2'] {
+  --seat: var(--p3, #f5c518);
+}
+:is(.results-photo, .results-photo-mini)[data-port='3'] {
+  --seat: var(--p4, #3fb950);
+}
+
+/* Snaps (the winner's photobooth, web/src/photobooth.ts): prints in a row,
+   each a little crooked, like prints on a table: the room's lobby
+   (play.js renderSnaps) and a night's page (results/night.ts). A tile is a
+   button (opens the print big) or a link (to its race). The place sticker is
+   shared with the booth's print and the night's race cards. */
+.snaps-list {
+  display: flex;
+  gap: 18px;
+  margin: 0;
+  padding: 14px 4px 10px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+.snaps-item {
+  flex: none;
+}
+.snap {
+  --seat: var(--muted, #8b95a5);
+  display: flex;
+  flex-direction: column;
+  width: 132px;
+  padding: 7px 7px 9px;
+  border: 0;
+  border-radius: 2px;
+  background: #f4f0e6;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.45);
+  color: #1b1d22;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: none;
+  transform: rotate(-2.5deg);
+  transition:
+    transform var(--lc-mid, 200ms) var(--lc-ease, ease-out),
+    box-shadow var(--lc-mid, 200ms) var(--lc-ease, ease-out);
+}
+.snaps-item:nth-child(even) .snap {
+  transform: rotate(2deg);
+}
+.snaps-item:nth-child(3n) .snap {
+  transform: rotate(-1deg);
+}
+.snaps-list .snap:hover,
+.snaps-list .snap:focus-visible {
+  transform: translateY(-4px) rotate(0deg);
+  box-shadow: 0 12px 26px rgb(0 0 0 / 0.5);
+}
+.snap-photo {
+  position: relative;
+  display: block;
+  container-type: inline-size;
+}
+.snap-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.snap-photo .print-place {
+  font-size: 13cqw;
+}
+.snap-name {
+  margin-top: 7px;
+  font: 700 15px/1 var(--font-display, 'Barlow Condensed', 'Arial Narrow', sans-serif);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.snap-name::after {
+  content: '';
+  display: block;
+  width: 28px;
+  height: 3px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background: var(--seat);
+}
+.snap-game {
+  margin-top: 4px;
+  overflow: hidden;
+  color: #5a5e66;
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.snap[data-port='0'] {
+  --seat: var(--p1, #e5484d);
+}
+.snap[data-port='1'] {
+  --seat: var(--p2, #3b82f6);
+}
+.snap[data-port='2'] {
+  --seat: var(--p3, #f5c518);
+}
+.snap[data-port='3'] {
+  --seat: var(--p4, #3fb950);
+}
+@media (prefers-reduced-motion: reduce) {
+  .snaps-list .snap:hover,
+  .snaps-list .snap:focus-visible {
+    transform: none;
+  }
+}
+
+/* The place, stuck on the print's corner at the snap (and on the lobby's
+   prints): seat-coloured, a little crooked. */
+.print-place {
+  --seat: var(--muted, #8b95a5);
+  position: absolute;
+  top: 6%;
+  left: 5%;
+  padding: 0.12em 0.45em 0.06em;
+  border-radius: 4px;
+  background: var(--seat);
+  color: #fff;
+  font: 700 9cqw / 1 var(--font-display, 'Barlow Condensed', 'Arial Narrow', sans-serif);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.35);
+  transform: rotate(-4deg);
+}
+[data-port='2'] .print-place,
+[data-port='3'] .print-place {
+  color: #1b1d22;
+}
+[data-port='0'] .print-place {
+  --seat: var(--p1, #e5484d);
+}
+[data-port='1'] .print-place {
+  --seat: var(--p2, #3b82f6);
+}
+[data-port='2'] .print-place {
+  --seat: var(--p3, #f5c518);
+}
+[data-port='3'] .print-place {
+  --seat: var(--p4, #3fb950);
+}
+
+/* A night's snaps and clips (results/night.ts): one row in the order they
+   happened, in the page's clip grid (.clips). A snap is its print, as wide
+   as a clip and no taller than itself, a little crooked like the lobby's. */
+.night-moments {
+  margin-top: 40px;
+}
+.night-moments[hidden] {
+  display: none;
+}
+.night-moments > .results-head .night-count {
+  margin-left: auto;
+}
+.moments {
+  align-items: start;
+}
+.moment-snap {
+  align-self: start;
+  min-width: 0;
+  padding: 6px 4px 0;
+}
+.moment-snap .snap {
+  width: 100%;
+  box-sizing: border-box;
+}
+.moment-snap:nth-child(even) .snap {
+  transform: rotate(2deg);
+}
+.moment-snap:nth-child(3n) .snap {
+  transform: rotate(-1deg);
+}
+.moment-snap .snap:hover,
+.moment-snap .snap:focus-visible {
+  transform: translateY(-4px) rotate(0deg);
+  box-shadow: 0 12px 26px rgb(0 0 0 / 0.5);
+}
+@media (prefers-reduced-motion: reduce) {
+  .moment-snap .snap:hover,
+  .moment-snap .snap:focus-visible {
+    transform: none;
+  }
+}
+.moment-snap .snap-name {
+  font-size: 17px;
+}
+.moment-snap .snap-game {
+  font-size: 12px;
+}
+/* A clip from this computer still on its way up. */
+.clip-pending .clip-frame {
+  display: grid;
+  place-items: center;
+  border-style: dashed;
+  background: transparent;
+}
+.clip-pending-words {
+  color: var(--muted, #8b95a5);
+  font-size: 13px;
+}
+/* Under a race's scorecard: the clips saved during it. */
+.night-race-clips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+.night-race-clip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent, #5aa8ff);
+  font-weight: 600;
+  text-decoration: none;
+}
+.night-race-clip::before {
+  content: '';
+  border-style: solid;
+  border-width: 5px 0 5px 8px;
+  border-color: transparent transparent transparent currentColor;
+}
+.night-race-clip:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Each race's print beside its title, with Remove photo under it for its winner. */
+.night-snap-side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.night-snap .snap-photo {
+  display: block;
+}
+.lc-app .night-snap-remove,
+.night-snap-remove {
+  min-height: 0;
+  padding: 2px 6px;
+  border: 0;
+  background: none;
+  color: var(--muted, #8b95a5);
+  font: 400 12px/1.2 inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.lc-app .night-snap-remove:hover,
+.night-snap-remove:hover {
+  color: var(--text, #e8ecf1);
+}
+.night-race {
+  scroll-margin-top: 16px;
+}
+/* A print's ink stays print ink, whatever a page does to links. */
+a.snap,
+a.snap:hover {
+  color: #1b1d22;
+}
+
+/* One snap, big (web/src/snap-viewer.ts): the print on the dim, and a bar
+   under it to flip through the others, save this one, or close. The room and
+   a night's pages both open it; its buttons are the page's own (Save and
+   Close), but the arrows are its own, so they win over a page's button rule. */
+.snap-view {
+  width: min(600px, calc(100vw - 32px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-body, 'IBM Plex Sans', system-ui, sans-serif);
+}
+.snap-view::backdrop {
+  background: rgb(6 8 12 / 0.78);
+}
+/* The print itself, as it saves (web/src/snap-print.ts draws it). */
+.snap-view-print {
+  display: block;
+  width: 100%;
+  max-height: calc(100vh - 140px);
+  aspect-ratio: 1200 / 1146;
+  object-fit: contain;
+  border-radius: 3px;
+  background: #f4f0e6;
+  box-shadow: 0 24px 70px rgb(0 0 0 / 0.6);
+  transform: rotate(-1.2deg);
+}
+.snap-view-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+.snap-view button.snap-view-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg2);
+  color: var(--text);
+  font:
+    400 18px/1 system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.snap-view button.snap-view-step[hidden] {
+  display: none;
+}
+.snap-view button.snap-view-step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.snap-view-pos {
+  color: #c9d2de;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.snap-view-spacer {
+  flex: 1;
+}
+.snap-view-bar a {
+  text-decoration: none;
+}
+.snap-view-bar a[aria-disabled='true'] {
+  opacity: 0.6;
+  pointer-events: none;
+}

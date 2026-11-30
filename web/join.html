@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- Old invite links (/join?room=…) go to the crew's one room too
+     (static/crew-door.js redirects, as on the front door). -->
+<html lang="en">
+  <head>
+    <meta name="kn-origin" content="__KN_ORIGIN__" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Long Couch</title>
+    <meta name="description" content="N64 netplay with friends, in your browser." />
+    <meta name="theme-color" content="#0e1218" />
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/static/landing.css" />
+    <style>
+      .name + .stack {
+        margin-top: 24px;
+      }
+    </style>
+    <script src="/static/crew-door.js"></script>
+    <link rel="stylesheet" href="/static/longcouch-brand.css" />
+    <script src="/static/longcouch-brand.min.js" defer></script>
+    <script src="/lc-stats.js" defer></script>
+  </head>
+  <body class="invite">
+    <main class="hero">
+      <div class="wrap narrow">
+        <p class="brand-sm">Long Couch</p>
+        <h1 class="name sm">Taking you to the room…</h1>
+        <div class="stack">
+          <a class="btn primary big" href="/play.html?room=crew&amp;mode=rollback&amp;game=n64&amp;auto=1">Go</a>
+        </div>
+        <hr class="inv-sep" />
+        <p class="m"><a href="/privacy">Privacy</a></p>
+      </div>
+    </main>
+  </body>
+</html>

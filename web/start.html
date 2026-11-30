@@ -1,0 +1,96 @@
+<!doctype html>
+<!-- Sign in, /start (served by api/app.py with the owner-page CSP and the
+     Clerk publishable key as <meta name="n65-clerk">). The host
+     signs in (Google, for now) under the clickwrap line, and the page records
+     the Terms (POST /api/me/terms). Then straight into your room: POST
+     /api/rooms/enter makes it the first time and hands over the host pass,
+     and the browser goes to the lobby (docs/rooms-spec.md). There's no game
+     step: the lobby handles the game. /start?next=home goes back to the
+     front page (the signed-in home) instead, /start?next=sessions to
+     /sessions, and /start?room=<id> into that one of your rooms.
+     /start?couchbot=<level>&couchbot_game=<game> (from /couchbot/<level>)
+     is a CouchBot challenge: the page says which one, and the room opens
+     with it seated (web/src/couchbots/challenge.ts). A focused
+     page: the signed-in pages' header with the logo alone
+     (static/lc-shell.js) and their stylesheet (static/lc-app.css). Logic in
+     static/start.js. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in · Long Couch</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0e1218" />
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
+    <link rel="preload" href="/static/fonts/barlow-condensed-700-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/static/fonts/ibm-plex-sans-var-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/static/lc-app.css" />
+    <link rel="stylesheet" href="/static/couchbots.css" />
+    <script src="/static/lc-account.js" defer></script>
+    <script src="/static/lc-enter.js" defer></script>
+    <script src="/static/lc-shell.js" defer></script>
+    <script src="/static/dist/couchbots.js" defer></script>
+    <script src="/static/start.js" defer></script>
+    <link rel="stylesheet" href="/static/longcouch-brand.css" />
+    <script src="/static/longcouch-brand.min.js" defer></script>
+    <script src="/lc-stats.js" defer></script>
+  </head>
+  <body class="lc-app">
+    <div class="lc-page">
+      <header class="lc-top" id="lc-shell" data-shell="focus"></header>
+
+      <main class="lc-main lc-narrow">
+        <section id="view-loading">
+          <p class="lede" role="status">One sec…</p>
+        </section>
+
+        <section id="view-unset" hidden>
+          <h1>Sign in</h1>
+          <p class="lede" id="unset-note">Sign-in isn't set up on this server yet.</p>
+        </section>
+
+        <section id="view-signin" hidden>
+          <!-- A CouchBot challenge (start.js): who's waiting, and a way back to pick another. -->
+          <p class="cb-chip cb-heat" id="signin-challenge" hidden></p>
+          <h1 id="signin-title">Create an account</h1>
+          <p class="lede" id="signin-lede">
+            It's free. You get a room of your own and save your clips. Your friends never need an account.
+          </p>
+          <p class="mobile-hint">
+            You can set up your account here—just open Long Couch on a laptop or desktop when you're ready to play.
+          </p>
+          <div class="card signin-card">
+            <div class="signin-slot" id="signin"></div>
+            <div id="signed-in" hidden>
+              <p class="signed-as">
+                Signed in as <b id="signed-as"></b> · <button type="button" class="link" id="not-me">Not you?</button>
+              </p>
+              <button type="button" class="wide" id="terms-continue">Continue</button>
+            </div>
+            <p class="returning" id="returning">Already have an account? Just sign in above.</p>
+            <p class="clickwrap">
+              By continuing you agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> and
+              <a href="/privacy" target="_blank" rel="noopener">Privacy notice</a>, including that you'll only load
+              games you own. You must be 13 or older.
+            </p>
+            <p class="note" id="signin-note" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <!-- Signed in: on the way into your room. Only shows for long if something went wrong. -->
+        <section id="view-going" hidden>
+          <h1>Your room</h1>
+          <p class="lede" id="going-note" role="status" aria-live="polite">Opening your room…</p>
+          <button type="button" class="big wide below" id="going-retry" hidden>Try again</button>
+        </section>
+
+        <p class="who-line" id="who-line" hidden>
+          <span id="who"></span> · <button type="button" class="link" id="sign-out">Sign out</button>
+        </p>
+      </main>
+
+      <footer class="lc-foot" id="lc-foot"></footer>
+    </div>
+  </body>
+</html>

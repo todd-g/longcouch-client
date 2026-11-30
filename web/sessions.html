@@ -1,0 +1,222 @@
+<!doctype html>
+<!-- Your clips and your sessions, one page (next-app/app/clips and
+     next-app/app/sessions serve it, adding the Clerk publishable key as
+     <meta name="n65-clerk">, the <title> and the header's data-current):
+       /clips             your newest clips; each opens its own page
+       /clips/<id>        one clip: the player, Share and Download, the rest
+                          of its session and more of its game
+       /sessions          every session
+       /sessions/<id>     one night: a QR to the phone page (/s/<token>)
+                          and Download all, its snaps and clips in one row,
+                          its results (beta), then where to go next
+     The list's two tabs are /clips and /sessions. Signed in: from the
+     browsers you've claimed. Signed out it still works: the ones this
+     browser played, by its lc-identity, under a header with the logo and
+     Sign in. The header and footer are the signed-in pages'
+     (static/lc-shell.js, static/lc-app.css); who's here comes from
+     static/lc-account.js; logic in static/sessions.js. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Long Couch</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0e1218" />
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
+    <link rel="preload" href="/static/fonts/barlow-condensed-700-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/static/fonts/ibm-plex-sans-var-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/static/lc-app.css" />
+    <link rel="stylesheet" href="/static/results.css" />
+    <script src="/static/crest.js" defer></script>
+    <script src="/static/vendor/qrcode.min.js" defer></script>
+    <script src="/static/clip-kit.js" defer></script>
+    <script src="/static/clips-upload.js" defer></script>
+    <script src="/static/lc-account.js" defer></script>
+    <script src="/static/lc-enter.js" defer></script>
+    <script src="/static/lc-shell.js" defer></script>
+    <script src="/static/dist/results.js" defer></script>
+    <script src="/static/sessions.js" defer></script>
+    <link rel="stylesheet" href="/static/longcouch-brand.css" />
+    <link rel="stylesheet" href="/static/couchbots.css" />
+    <script src="/static/longcouch-brand.min.js" defer></script>
+    <script src="/lc-stats.js" defer></script>
+  </head>
+  <body class="lc-app">
+    <div class="lc-page">
+      <header class="lc-top" id="lc-shell" data-shell="app" data-current="sessions"></header>
+
+      <main class="lc-main">
+        <section id="view-loading">
+          <p class="lede" role="status">One sec…</p>
+        </section>
+
+        <section id="view-list" hidden>
+          <h1 id="list-title"></h1>
+          <p class="lede" id="list-lede"></p>
+          <p class="lede" id="signin-line" hidden>
+            <button type="button" class="link" id="signin-open">Sign in to keep them everywhere.</button>
+          </p>
+          <div class="signin-slot" id="signin" hidden></div>
+
+          <div class="lc-tabs" id="list-tabs" role="tablist" aria-label="Clips and sessions">
+            <button type="button" class="lc-tab" role="tab" id="tab-clips" data-tab="clips" aria-controls="panel-clips">
+              Clips
+            </button>
+            <button
+              type="button"
+              class="lc-tab"
+              role="tab"
+              id="tab-sessions"
+              data-tab="sessions"
+              aria-controls="panel-sessions"
+            >
+              Sessions<span class="lc-tab-count" id="sessions-count"></span>
+            </button>
+          </div>
+
+          <!-- /clips: your newest clips, whatever session they're from. -->
+          <div class="lc-panel" role="tabpanel" id="panel-clips" aria-labelledby="tab-clips" tabindex="0">
+            <div class="clips flush" id="clip-list"></div>
+            <p class="hint" id="clips-older" hidden>These are your newest clips. Older ones are in their sessions.</p>
+            <div class="card empty flush slim" id="clips-empty" hidden>
+              <p class="card-title">No clips yet.</p>
+              <p class="hint">Press Save clip (or the ` key) in a room to keep the last 20 seconds. They land here.</p>
+            </div>
+          </div>
+
+          <!-- /sessions: every game night, newest first. -->
+          <div class="lc-panel" role="tabpanel" id="panel-sessions" aria-labelledby="tab-sessions" tabindex="0" hidden>
+            <ul class="sessions" id="session-list"></ul>
+            <div class="card empty flush slim" id="list-empty" hidden>
+              <p class="card-title">Nothing here yet.</p>
+              <p class="hint" id="list-empty-hint"></p>
+              <div class="acts center"><a class="button" href="/start">Go to your room</a></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-detail" hidden>
+          <a class="back" href="/sessions">Sessions</a>
+          <!-- The room's crest, then what was played; the phone card to the
+               right of them (under them on a narrow screen). -->
+          <div class="detail-head">
+            <div class="detail-name">
+              <div class="detail-crest" id="detail-crest" aria-hidden="true" hidden></div>
+              <div class="detail-words">
+                <span class="label kicker" id="detail-day"></span>
+                <h1 id="detail-title"></h1>
+                <p class="lede" id="detail-line"></p>
+              </div>
+            </div>
+
+            <section class="card phone-card" id="phone-card" hidden aria-labelledby="phone-say">
+              <div class="qr" id="qr" role="img" aria-label="QR code for the phone page"></div>
+              <div class="phone-copy">
+                <h2 class="card-title" id="phone-say">Scan to get these on your phone.</h2>
+                <p class="hint">
+                  Only people with this code can see them. <a id="phone-open" href="#">Open&nbsp;it&nbsp;here</a>
+                </p>
+                <div class="acts">
+                  <button type="button" id="download-all">Download all</button>
+                </div>
+                <p class="note" id="download-note" role="status" aria-live="polite"></p>
+              </div>
+            </section>
+          </div>
+
+          <!-- The night's snaps and clips, one row in the order they happened
+               (KNResults.renderNight, web/src/results/night.ts). Each part of
+               this page shows only when the night has it: a game without
+               results has only clips (web/src/results/night-plan.ts). -->
+          <section class="sec night-moments" id="detail-moments" hidden aria-labelledby="detail-moments-title">
+            <div class="sec-head">
+              <h2 class="label" id="detail-moments-title">Highlights</h2>
+              <span class="night-count" id="detail-moments-count"></span>
+            </div>
+            <div class="clips moments" id="detail-moments-list"></div>
+            <p class="hint" id="detail-keep" hidden></p>
+          </section>
+          <div class="card empty slim" id="detail-empty" hidden>
+            <p class="card-title">Nothing saved this time</p>
+            <p class="hint">Press Save clip (or the ` key) in a room to keep the last 20 seconds.</p>
+          </div>
+          <!-- Results (beta): that night's races, oldest first, each as the
+               room's scorecard (KNResults, web/src/results/night.ts). -->
+          <section class="sec night-results" id="detail-results" hidden aria-labelledby="detail-results-title">
+            <div class="sec-head">
+              <div class="results-head">
+                <h2 class="label" id="detail-results-title">Results</h2>
+                <span class="results-beta">Beta</span>
+              </div>
+              <span class="night-count" id="detail-results-count"></span>
+            </div>
+            <ol class="night-races" id="detail-results-list"></ol>
+            <p class="results-note">Read from the game as you play. It's new, so it can get one wrong.</p>
+          </section>
+          <!-- Where to next: never a dead end. -->
+          <nav class="next" aria-label="What next">
+            <a class="button" id="next-room" href="/" hidden></a>
+            <a class="button ghost" id="next-home" href="/">Home</a>
+          </nav>
+        </section>
+
+        <!-- One clip: the player, and beside it what it is and its buttons
+             (under it on a narrow screen); then the rest of its session and
+             more of its game, each opening its own page. -->
+        <section id="view-clip" hidden>
+          <a class="back" href="/clips">Clips</a>
+          <div class="clip-page">
+            <div class="clip-stage" id="clip-stage"></div>
+            <div class="clip-about">
+              <div class="detail-name">
+                <div class="detail-crest" id="clip-crest" aria-hidden="true" hidden></div>
+                <div class="detail-words">
+                  <span class="label kicker" id="clip-day"></span>
+                  <h1 id="clip-title"></h1>
+                  <p class="lede" id="clip-line"></p>
+                </div>
+              </div>
+              <div class="clip-acts" id="clip-acts"></div>
+              <p class="hint" id="clip-keep" hidden></p>
+              <nav class="next" aria-label="What next">
+                <a class="button" id="clip-session" href="/sessions">See the whole session</a>
+                <a class="button ghost" id="clip-room" href="/" hidden></a>
+              </nav>
+            </div>
+          </div>
+
+          <section class="sec clip-more" id="clip-siblings-sec" hidden aria-labelledby="clip-siblings-title">
+            <div class="sec-head"><h2 class="label" id="clip-siblings-title">More from this session</h2></div>
+            <div class="clips" id="clip-siblings"></div>
+          </section>
+          <section class="sec clip-more" id="clip-game-sec" hidden aria-labelledby="clip-game-title">
+            <div class="sec-head"><h2 class="label" id="clip-game-title"></h2></div>
+            <div class="clips" id="clip-game"></div>
+          </section>
+        </section>
+
+        <section id="view-missing" hidden>
+          <a class="back" href="/sessions" id="missing-back">Sessions</a>
+          <h1>Not here</h1>
+          <p class="lede" id="missing-lede"></p>
+          <nav class="next" aria-label="What next">
+            <a class="button" href="/sessions" id="missing-all">All sessions</a>
+            <a class="button ghost" href="/">Home</a>
+          </nav>
+        </section>
+
+        <section id="view-error" hidden>
+          <h1>Couldn't load</h1>
+          <p class="lede" id="error-lede">Check your connection and try again.</p>
+          <div class="acts">
+            <button type="button" id="retry">Try again</button>
+            <a class="button ghost" href="/">Home</a>
+          </div>
+        </section>
+      </main>
+
+      <footer class="lc-foot" id="lc-foot"></footer>
+    </div>
+  </body>
+</html>

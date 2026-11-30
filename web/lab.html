@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Lab | Long Couch</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <link rel="stylesheet" href="/static/lab.css" />
+    <!-- No version-guard.js: a reload mid-run would lose the test. -->
+    <script src="/static/api-sandbox.js"></script>
+    <script src="/static/storage.js"></script>
+    <script src="/static/kn-state.js"></script>
+    <script src="/static/core-redirector.js"></script>
+    <script src="/static/gamepad-manager.js"></script>
+    <script src="/static/shared.js"></script>
+    <script src="/static/kn-audio.js"></script>
+    <script src="/static/dist/kn-core.js"></script>
+    <script src="/static/dist/lab.js" defer></script>
+  </head>
+  <body data-status="empty">
+    <header class="bar">
+      <h1>Lab</h1>
+      <label class="btn primary">
+        ROM…
+        <input id="rom-file" type="file" accept=".z64,.n64,.v64" />
+      </label>
+      <select id="rom-library" aria-label="Saved ROMs">
+        <option value="">Saved ROMs…</option>
+      </select>
+      <span id="lab-game" class="game">No ROM</span>
+      <span class="sep"></span>
+      <button id="lab-pause" type="button">Pause</button>
+      <span class="group">
+        <input id="lab-step-n" type="number" min="1" value="1" aria-label="Frames to step" />
+        <button id="lab-step" type="button">Step</button>
+      </span>
+      <select id="lab-speed" aria-label="Speed">
+        <option value="1x">1×</option>
+        <option value="2x">2×</option>
+        <option value="max">Max</option>
+      </select>
+      <span class="group">
+        <select id="lab-slot" aria-label="State slot">
+          <option value="0">Slot 1</option>
+          <option value="1">Slot 2</option>
+          <option value="2">Slot 3</option>
+          <option value="3">Slot 4</option>
+        </select>
+        <button id="lab-save" type="button">Save</button>
+        <button id="lab-load" type="button">Load</button>
+        <button id="lab-download" type="button" title="Download this slot">↓</button>
+        <label class="btn" title="Load a state file into this slot">
+          ↑
+          <input id="lab-state-file" type="file" />
+        </label>
+      </span>
+      <button id="lab-mute" type="button">Muted</button>
+      <button id="lab-shot" type="button">Screenshot</button>
+      <span class="sep"></span>
+      <span id="lab-frame" class="mono">f 0</span>
+      <span id="lab-fps" class="mono"></span>
+      <span id="lab-writes" class="warn" hidden></span>
+    </header>
+    <p id="lab-status" class="status">Pick a ROM. It stays in this browser.</p>
+
+    <main class="lab">
+      <section class="left">
+        <div id="lab-stage" class="stage">
+          <div id="game"></div>
+          <div id="lab-drop" class="drop">
+            <p><strong>Drop a ROM here</strong> or use ROM… above.</p>
+            <p>One emulator, all four ports on this page. Not linked from the site.</p>
+          </div>
+        </div>
+        <div class="ports-head">
+          <span>Keyboard drives</span>
+          <span id="lab-keyport" class="keyport"></span>
+          <span class="hint">Alt+1–4</span>
+          <label
+            >Keys
+            <select id="lab-layout"></select
+          ></label>
+        </div>
+        <div id="lab-ports" class="ports"></div>
+      </section>
+
+      <aside class="right">
+        <section class="panel">
+          <header>
+            <h2>Reader</h2>
+            <span id="lab-phase" class="phase" data-phase="none">none</span>
+            <button id="lab-clear" type="button" class="small">Clear</button>
+          </header>
+          <ol id="lab-moments" class="moments"></ol>
+          <div id="lab-results" class="results"><p class="empty">No result yet. One appears when a match ends.</p></div>
+        </section>
+
+        <section class="panel">
+          <header><h2>RAM watch</h2></header>
+          <form id="lab-watch-form" class="watch-form" autocomplete="off">
+            <input name="addr" placeholder="0x8018EDF3" aria-label="Address (hex)" required />
+            <select id="lab-watch-type" name="type" aria-label="Type"></select>
+            <input name="label" placeholder="label" aria-label="Label" />
+            <button type="submit">Add</button>
+          </form>
+          <p id="lab-watch-error" class="error" aria-live="polite"></p>
+          <table class="watch">
+            <thead>
+              <tr>
+                <th>Label</th>
+                <th>Address</th>
+                <th>Type</th>
+                <th>Value</th>
+                <th>Hex</th>
+                <th title="Changes seen">Δ</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="lab-watch-rows"></tbody>
+          </table>
+        </section>
+      </aside>
+      <footer><p>Bring your own games. Long Couch is not affiliated with Nintendo.</p></footer>
+    </main>
+  </body>
+</html>

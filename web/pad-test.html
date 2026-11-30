@@ -1,0 +1,85 @@
+<!doctype html>
+<!-- The pad test, /pad-test (served by api/app.py): shows each controller the
+     browser sees, lights up every button as it's pressed with its number,
+     and lets you pick the button that saves clips in a room
+     (localStorage 'lc-pad-save'). Logic in static/pad-test.js. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pad test · Long Couch</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0e1218" />
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <link rel="stylesheet" href="/static/couch.css" />
+    <link rel="stylesheet" href="/static/pad-test.css" />
+    <link rel="stylesheet" href="/static/guides.css" />
+    <link rel="stylesheet" href="/static/longcouch-brand.css" />
+    <script src="/static/lc-account.js" defer></script>
+    <script src="/static/lc-enter.js" defer></script>
+    <script src="/static/lc-shell.js" defer></script>
+    <script src="/static/pad-test.js" defer></script>
+    <script src="/static/longcouch-brand.min.js" defer></script>
+    <script src="/lc-stats.js" defer></script>
+  </head>
+  <body>
+    <header class="gd gd-top" data-lc-site>
+      <div class="gd-top-in">
+        <a class="brand gd-brand" href="/">Long Couch</a>
+        <nav class="gd-top-nav" aria-label="Site" data-lc-nav>
+          <a href="/">Home</a>
+          <a href="/guides">Guides</a>
+          <a href="/stories">Stories</a>
+        </nav>
+        <span class="gd-top-gap"></span>
+        <a class="gd-top-signin" href="/start?next=home" data-lc-end>Sign in</a>
+      </div>
+    </header>
+    <main>
+      <h1>Pad test</h1>
+      <p class="lede">
+        Press buttons on your controller to see their numbers.
+        <a
+          class="help-q"
+          href="/guides/controller"
+          aria-label="Help: connecting a controller"
+          title="Connect and test your controller"
+          >?</a
+        >
+      </p>
+
+      <div class="card waiting" id="waiting">
+        <p class="waiting-title">No controller yet</p>
+        <p class="hint">
+          Plug one in or pair it, then press any button. Browsers only show a controller once you press something.
+        </p>
+      </div>
+
+      <div id="pads"></div>
+
+      <section class="card" aria-labelledby="save-label">
+        <h2 class="label" id="save-label">Saving clips</h2>
+        <p class="save-now" id="save-now"></p>
+        <p class="hint">The <kbd>`</kbd> key (left of 1) saves a clip too.</p>
+        <div class="acts" id="save-acts" hidden>
+          <button type="button" class="ghost" id="save-clear">Stop using it</button>
+        </div>
+      </section>
+
+      <section class="card" id="mac-card" hidden aria-labelledby="mac-label">
+        <h2 class="label" id="mac-label">On a Mac</h2>
+        <p class="mac-say">The Home button may open the Mac's game overlay instead of reaching the browser.</p>
+        <p class="hint">
+          To use it here, turn that off in System Settings → Game Controllers, then come back and press it again.
+        </p>
+      </section>
+
+      <p class="foot">
+        Need help pairing it? <a href="/guides/controller">Connect your controller</a>.<br />
+        Playing on a keyboard? <a href="/guides/keyboard">See which key does what</a>.<br />
+        <a href="/guides">All guides</a><br />
+        Bring your own games. Long Couch is not affiliated with Nintendo.
+      </p>
+    </main>
+  </body>
+</html>

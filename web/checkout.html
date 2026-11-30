@@ -1,0 +1,184 @@
+<!doctype html>
+<!-- Checkout, /checkout?plan=day|clubhouse&room=<room id> (next-app/app/checkout
+     adds the Clerk key as <meta name="n65-clerk"> and the plans this server
+     sells as <meta name="lc-billing">). The room opens it in a new tab with
+     LCCheckout.start (static/lc-checkout.js); the front page's plans table,
+     home's plan strip, Plan & billing and the emails link to it too.
+
+     Two views:
+       #choose    the sell: both plans side by side (the one asked for is
+                  picked), what it gets you, one Pay button, and the questions
+                  a host asks before paying. Signed out, Pay opens the sign-in
+                  card first.
+       #welcome   back from Stripe (&session_id=…): checking the payment, then
+                  what the plan just did to their room and the next step (send
+                  the link for a 3-day pass, set the room up for Clubhouse).
+     Without billing it says checkout isn't connected yet.
+     A focused page: the signed-in pages' header with the logo alone
+     (static/lc-shell.js) and their stylesheet (static/lc-app.css). Logic in
+     static/checkout.js. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fill the couch · Long Couch</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0e1218" />
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
+    <link rel="preload" href="/static/fonts/barlow-condensed-700-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/static/fonts/ibm-plex-sans-var-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/static/lc-app.css" />
+    <script src="/static/lc-account.js" defer></script>
+    <script src="/static/lc-shell.js" defer></script>
+    <script src="/static/checkout.js" defer></script>
+    <link rel="stylesheet" href="/static/longcouch-brand.css" />
+    <script src="/static/longcouch-brand.min.js" defer></script>
+    <script src="/lc-stats.js" defer></script>
+  </head>
+  <body class="lc-app">
+    <div class="lc-page">
+      <header class="lc-top" id="lc-shell" data-shell="focus"></header>
+
+      <main class="lc-main lc-narrow lc-buy">
+        <!-- ── The sell ─────────────────────────────────────────────── -->
+        <div id="choose">
+          <span class="label kicker">Fill the couch</span>
+          <h1>4 players. No time limit.</h1>
+          <p class="lede">
+            Only the host pays. Friends join from your link for free, with no account and nothing to install.
+          </p>
+
+          <fieldset class="plan-pick" id="plan-pick">
+            <legend class="sr-only">Pick a plan</legend>
+            <label class="plan-opt" data-plan="day">
+              <input type="radio" name="plan" value="day" />
+              <span class="plan-opt-couch" aria-hidden="true"
+                ><img src="/home/plans/day.webp" width="480" height="335" alt="" decoding="async"
+              /></span>
+              <span class="plan-opt-name">3-day pass</span>
+              <span class="plan-opt-price">$9</span>
+              <span class="plan-opt-term">One time. 3 days.</span>
+              <span class="plan-opt-fit">For a few days with friends</span>
+            </label>
+            <label class="plan-opt" data-plan="clubhouse">
+              <input type="radio" name="plan" value="clubhouse" />
+              <span class="plan-opt-couch" aria-hidden="true"
+                ><img src="/home/plans/clubhouse-1.webp" width="480" height="335" alt="" decoding="async"
+              /></span>
+              <span class="plan-opt-name">Clubhouse</span>
+              <span class="plan-opt-price">$4.99<small>/mo</small></span>
+              <span class="plan-opt-term">Monthly. Cancel anytime.</span>
+              <span class="plan-opt-fit">For a group that plays often</span>
+            </label>
+          </fieldset>
+
+          <section class="card plan-gets" aria-labelledby="gets-title">
+            <h2 class="label" id="gets-title">What you get with the 3-day pass</h2>
+            <ul class="gets" id="gets"></ul>
+            <p class="hint" id="plan-ends" hidden></p>
+          </section>
+
+          <!-- What they already have, when it changes the answer (signed in). -->
+          <p class="plan-already" id="plan-already" role="status" hidden></p>
+
+          <!-- Billing on: one button. Signed out, it opens the sign-in card first. -->
+          <section class="pay" id="pay" hidden>
+            <button type="button" class="button big wide" id="pay-go">Pay $9</button>
+            <p class="hint pay-trust" id="pay-hint">
+              Secure payment on Stripe. You come straight back here when it's done.
+            </p>
+            <p class="note" id="pay-note" role="status" aria-live="polite"></p>
+          </section>
+
+          <div class="signin-slot" id="signin" hidden></div>
+          <p class="clickwrap" id="signin-clickwrap" hidden>
+            By continuing you agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> and
+            <a href="/privacy" target="_blank" rel="noopener">Privacy notice</a>, including that you'll only load games
+            you own. You must be 13 or older.
+          </p>
+
+          <p class="plan-switch" id="plan-switch" hidden></p>
+
+          <section class="faq" aria-labelledby="faq-title">
+            <h2 class="label" id="faq-title">Before you pay</h2>
+            <details>
+              <summary>Do my friends need to pay or sign up?</summary>
+              <p>
+                No. Only the host pays. Friends open your room's link and pick a name. They don't need an account or
+                anything installed.
+              </p>
+            </details>
+            <details>
+              <summary>When does the 3-day pass start?</summary>
+              <p>
+                The moment you pay. It runs for 3 days (72 hours), whether you're playing or not: bought Friday at 8 PM,
+                it ends Monday at 8 PM. Buying another while one is on adds 3 days to the end.
+              </p>
+            </details>
+            <details>
+              <summary>Does everyone need their own copy of the game?</summary>
+              <p>
+                Yes. Long Couch doesn't come with games. Each player loads their own copy of the same game in their
+                browser. The <a href="/guides/your-game">game file guide</a> shows how.
+              </p>
+            </details>
+            <details>
+              <summary>How do I cancel Clubhouse?</summary>
+              <p>
+                From your Account page, in two clicks. Clubhouse stays on until the end of the month you paid for. Your
+                extra rooms close, and they come back just as they were if you rejoin.
+              </p>
+            </details>
+            <details>
+              <summary>What if it doesn't work for us?</summary>
+              <p>
+                Email <a href="mailto:hello@longcouch.com">hello@longcouch.com</a> and tell us what happened. Questions
+                and refunds both go there, and a person answers.
+              </p>
+            </details>
+          </section>
+        </div>
+
+        <!-- ── Back from Stripe ─────────────────────────────────────── -->
+        <div class="welcome" id="welcome" hidden>
+          <div class="welcome-wait" id="welcome-wait" role="status" aria-live="polite" data-busy>
+            <span class="welcome-spin" aria-hidden="true"></span>
+            <p class="said-title" id="wait-title">Confirming your payment…</p>
+            <p class="hint" id="wait-hint">This takes a few seconds.</p>
+            <div class="acts center" id="wait-acts"></div>
+          </div>
+
+          <div class="welcome-done" id="welcome-done" hidden>
+            <span class="welcome-couch" aria-hidden="true"
+              ><img id="welcome-img" src="" alt="" decoding="async"
+            /></span>
+            <span class="label kicker" id="welcome-kicker"></span>
+            <h1 id="welcome-title"></h1>
+            <p class="lede" id="welcome-lede"></p>
+
+            <ul class="gets welcome-gets" id="welcome-gets"></ul>
+
+            <section class="card welcome-next" aria-labelledby="next-title">
+              <h2 class="label" id="next-title">Next</h2>
+              <p class="welcome-next-lead" id="next-lead"></p>
+              <div id="next-body"></div>
+              <div class="acts" id="next-acts"></div>
+            </section>
+
+            <p class="small-print" id="welcome-print"></p>
+          </div>
+        </div>
+
+        <section class="card said" id="not-yet" role="status">
+          <p class="said-title">Checkout isn't connected yet.</p>
+          <p class="hint">Nothing was charged.</p>
+        </section>
+
+        <a class="button ghost wide to-room" id="back" href="/" hidden>Back to your room</a>
+      </main>
+
+      <footer class="lc-foot" id="lc-foot"></footer>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,533 @@
+<!doctype html>
+<!-- The Dojo, /dojo/live (next-app/app/dojo/live/route.ts): four CouchBots, one
+     at each level, in recorded GoldenEye free-for-alls on Temple, played back to
+     back. /dojo/live?game=mk64 is the Mario Kart channel (web/src/dojo/live/kart),
+     ?game=tennis Mario Tennis's (web/src/dojo/live/tennis) and ?game=dkr Diddy Kong
+     Racing's (web/src/dojo/live/dkr): the same page with its .dl-kart, .dl-tennis or
+     .dl-dkr parts shown and its .dl-ge parts hidden (.dl-no-tennis: every game's but
+     Mario Tennis's; body[data-game], dojo-live.css). Every viewer sees the same moment: the program is a function of the
+     clock (web/src/dojo/live/channel.ts). Beside the video, in step with it, the
+     round's timeline: a 3/4 map of Temple, the standings, the play-by-play, and
+     under the hood what each CouchBot's code decided. Then "Think you can beat
+     the CouchBots? Jump in", which signs you in and seats them in your room. No
+     ROM and no save state here, only video and the timeline; /api/dojo/live/*
+     serves them (lib/dojo-gate.ts DOJO_LIVE_PUBLIC). Screen logic:
+     web/src/dojo/live, bundled to static/dist/dojo-live.js. Noindex for now. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Dojo · CouchBots in training · Long Couch</title>
+    <meta
+      name="description"
+      content="Watch four CouchBots, one at each level, play a GoldenEye 007 free-for-all on Temple. Then take one on."
+    />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0e1218" />
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <link rel="stylesheet" href="/static/longcouch-brand.css" />
+    <link rel="stylesheet" href="/static/dojo-live.css" />
+    <link rel="stylesheet" href="/static/couchbots.css" />
+    <script src="/static/dist/dojo-live.js" defer></script>
+    <script src="/static/longcouch-brand.min.js" defer></script>
+    <script src="/lc-stats.js" defer></script>
+  </head>
+  <body class="dl" data-state="loading" data-live="true">
+    <div class="dl-wrap">
+      <header class="dl-top">
+        <a class="brand-sm" href="/">Long Couch</a>
+        <div class="dl-title">
+          <div class="dl-title-row">
+            <h1>The Dojo</h1>
+            <span class="dl-tagline">CouchBots in training</span>
+            <span class="dl-onair" id="dl-on-air"><span id="dl-on-air-text">On air</span></span>
+          </div>
+          <p class="dl-intro dl-ge">Four CouchBots, one at each level, in a GoldenEye 007 free-for-all on Temple.</p>
+          <p class="dl-intro dl-kart">Four CouchBots, one at each level, racing Mario Kart 64 VS at 150cc.</p>
+          <p class="dl-intro dl-tennis">
+            Two CouchBots, one level apart, playing a short set of Mario Tennis singles on Hard Court.
+          </p>
+          <p class="dl-intro dl-dkr">
+            Four CouchBots, one at each level, in a Diddy Kong Racing battle on Icicle Pyramid.
+          </p>
+        </div>
+        <nav class="dl-games" aria-label="Games">
+          <a href="/dojo/live" data-game="goldeneye" aria-current="page">GoldenEye<span class="dl-long"> 007</span></a>
+          <!-- "Coming soon" shows while that channel has no round (parts.ts markGames). -->
+          <a href="/dojo/live?game=mk64" data-game="mk64"
+            >Mario Kart<span class="dl-long"> 64</span>
+            <span class="dl-soon" data-channel="mk64" hidden>Coming soon</span></a
+          >
+          <a href="/dojo/live?game=tennis" data-game="tennis"
+            ><span class="dl-long">Mario </span>Tennis
+            <span class="dl-soon" data-channel="tennis" hidden>Coming soon</span></a
+          >
+          <a href="/dojo/live?game=dkr" data-game="dkr"
+            ><span class="dl-long">Diddy Kong Racing</span><span class="dl-short">DKR</span>
+            <span class="dl-soon" data-channel="dkr" hidden>Coming soon</span></a
+          >
+        </nav>
+      </header>
+
+      <main>
+        <div class="dl-stage" id="dl-stage">
+          <section class="dl-panel dl-screen" id="dl-screen" aria-label="The game: all four players' screens">
+            <div class="dl-screen-head">
+              <h2 id="dl-screen-title">Temple</h2>
+              <span class="dl-clock"
+                ><small id="dl-clock-label">Round clock</small
+                ><time id="dl-round-clock" aria-live="off">0:00</time></span
+              >
+              <div class="dl-stage-cta">
+                <p>Think you can beat the CouchBots?</p>
+                <button class="button dl-jump" type="button" data-jump="hard" data-jump-from="stage">Jump in</button>
+              </div>
+            </div>
+            <div class="dl-tv">
+              <video id="dl-video" muted playsinline preload="auto" aria-label="The round, recorded"></video>
+              <div class="dl-quads" id="dl-quads"></div>
+              <!-- Mario Tennis's score bug (tennis/board.ts): the games, the points, the server, the rally. -->
+              <div class="dl-bug dl-tennis" id="dl-bug" role="group" aria-label="The score"></div>
+              <div class="dl-card" id="dl-card">
+                <p class="dl-card-k" id="dl-card-k">Tuning in</p>
+                <p class="dl-card-say" id="dl-card-say">Finding the round on air.</p>
+                <button type="button" class="button" id="dl-play" hidden>Watch</button>
+              </div>
+              <button type="button" class="dl-moment-play" id="dl-moment-play" hidden>
+                <span aria-hidden="true">▶</span> Play from here
+              </button>
+            </div>
+            <div class="dl-endcard" id="dl-endcard" hidden>
+              <div class="dl-ec" role="status">
+                <div class="dl-ec-lead">
+                  <span class="dl-ec-face" id="dl-ec-face"></span>
+                  <h3 id="dl-ec-head"></h3>
+                </div>
+                <p class="dl-ec-line" id="dl-ec-line"></p>
+                <div class="dl-ec-cta">
+                  <p>Think you can beat the CouchBots?</p>
+                  <button class="button dl-jump" type="button" data-jump="hard" data-jump-from="end">Jump in</button>
+                </div>
+                <p class="dl-ec-count" id="dl-ec-count"></p>
+              </div>
+            </div>
+          </section>
+
+          <div class="dl-loop">
+            <button class="button ghost small" id="dl-pause" type="button" aria-pressed="false">Pause</button>
+            <time class="dl-from" id="dl-now-time">0:00</time>
+            <div
+              class="dl-track"
+              id="dl-track"
+              role="slider"
+              tabindex="0"
+              aria-label="Where we are in the round"
+              aria-valuemin="0"
+              aria-valuemax="0"
+              aria-valuenow="0"
+            >
+              <div class="dl-fill" id="dl-fill"></div>
+              <div id="dl-ticks"></div>
+              <div class="dl-head" id="dl-head"></div>
+            </div>
+            <time class="dl-to" id="dl-end-time">0:00</time>
+            <span class="dl-loop-note" id="dl-loop-note"></span>
+            <button type="button" class="button small dl-golive" id="dl-golive" hidden>Back to live</button>
+          </div>
+
+          <div class="dl-side">
+            <section class="dl-panel dl-map" id="dl-map-panel" aria-labelledby="dl-map-h">
+              <canvas
+                id="dl-map"
+                role="img"
+                aria-label="Temple from above, its floors shaded by height, with each CouchBot as a dot in its player's colour"
+              ></canvas>
+              <div class="dl-map-head">
+                <h2 id="dl-map-h"><span class="dl-no-tennis">Map</span><span class="dl-tennis">Court</span></h2>
+                <button
+                  class="dl-key-toggle"
+                  id="dl-map-key-btn"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls="dl-map-key"
+                >
+                  <span class="dl-no-tennis">Map key</span><span class="dl-tennis">Court key</span>
+                </button>
+              </div>
+              <p class="dl-map-key" id="dl-map-key">
+                <span class="dl-ge">Lighter floors are higher. Striped ramps are stairs.</span>
+                <span class="dl-no-tennis"
+                  ><i class="dl-k-trail" aria-hidden="true"></i>Path over the last 5 seconds</span
+                >
+                <span class="dl-ge"><i class="dl-k-gun" aria-hidden="true"></i>Gun</span>
+                <span class="dl-ge"><i class="dl-k-ammo" aria-hidden="true"></i>Ammo</span>
+                <span class="dl-ge"><i class="dl-k-armour" aria-hidden="true"></i>Body armour</span>
+                <span class="dl-ge"><b class="dl-k-down" aria-hidden="true">×</b>Just went down</span>
+                <span class="dl-kart dl-k-wide">Lighter road is higher.</span>
+                <span class="dl-kart"><i class="dl-k-box" aria-hidden="true"></i>Item box</span>
+                <span class="dl-kart"><i class="dl-k-start" aria-hidden="true"></i>Start line</span>
+                <span class="dl-kart"><i class="dl-k-hit" aria-hidden="true"></i>Just got hit</span>
+                <span class="dl-kart"><i class="dl-k-spark" aria-hidden="true"></i>Drifting</span>
+                <span class="dl-tennis"><i class="dl-k-ball" aria-hidden="true"></i>The ball, over its shadow</span>
+                <span class="dl-tennis"><i class="dl-k-trail dl-k-balltrail" aria-hidden="true"></i>Its path</span>
+                <span class="dl-tennis"><i class="dl-k-bounce" aria-hidden="true"></i>Where it came down</span>
+                <span class="dl-dkr dl-k-wide">Lighter is higher: the ground, the middle deck, the top deck.</span>
+                <span class="dl-dkr"><i class="dl-k-ramp" aria-hidden="true"></i>Ramp</span>
+                <span class="dl-dkr"><i class="dl-k-drop" aria-hidden="true"></i>Ledge drop</span>
+                <span class="dl-dkr"><i class="dl-k-balloon" aria-hidden="true"></i>Balloon</span>
+                <span class="dl-dkr"><i class="dl-k-hit" aria-hidden="true"></i>Just got hit</span>
+                <span class="dl-dkr"><b class="dl-k-down" aria-hidden="true">×</b>Just knocked out</span>
+                <span class="dl-k-drag dl-no-tennis">Drag across the map to turn it.</span>
+              </p>
+            </section>
+
+            <section class="dl-panel dl-standings" aria-labelledby="dl-standings-h">
+              <div class="dl-panel-head">
+                <h2 id="dl-standings-h">
+                  <span class="dl-ge">Standings</span><span class="dl-kart">Race order</span
+                  ><span class="dl-tennis">Players</span><span class="dl-dkr">Standings</span>
+                </h2>
+                <div class="dl-cols dl-ge" aria-hidden="true"><span>Kills</span><span>Deaths</span></div>
+                <span class="dl-aside dl-kart">Gap to the leader</span>
+                <span class="dl-aside dl-tennis">Games</span>
+                <span class="dl-aside dl-dkr">Bananas left</span>
+              </div>
+              <ol class="dl-rows" id="dl-rows"></ol>
+              <div class="dl-tstats dl-tennis" id="dl-tstats"></div>
+            </section>
+          </div>
+        </div>
+
+        <div class="dl-below">
+          <section class="dl-panel dl-pbp-panel" aria-labelledby="dl-pbp-h">
+            <div class="dl-panel-head">
+              <h2 id="dl-pbp-h">Play-by-play</h2>
+              <span class="dl-aside dl-no-tennis dl-no-dkr">Newest at the top</span>
+              <span class="dl-aside dl-tennis">Newest at the top. Click a point to watch it again.</span>
+              <span class="dl-aside dl-dkr">Newest at the top. Click a line to watch it again.</span>
+            </div>
+            <ol class="dl-pbp" id="dl-pbp"></ol>
+          </section>
+
+          <section class="dl-panel dl-cta" id="dl-cta" aria-labelledby="dl-cta-h">
+            <div class="dl-cta-level cb-heat">
+              <span class="dl-cta-face" data-face="hard"></span>
+              <span data-bars="hard"></span>
+              <span>Start with Hard</span>
+            </div>
+            <h2 id="dl-cta-h">Think you can beat the CouchBots?</h2>
+            <p class="dl-lede dl-ge">
+              Start with Hard. It fires in 0.15 seconds, always at your head. Just you and it, in your own room.
+            </p>
+            <p class="dl-lede dl-kart">
+              Start with Hard. Full speed, drifts the corners and rocket-starts. Just you and it, in your own room.
+            </p>
+            <p class="dl-lede dl-dkr">
+              Start with Hard. It aims a little ahead of you and heads for another floor when you chase it. Just you and
+              it, in your own room.
+            </p>
+            <p class="dl-lede dl-tennis">
+              Start with Hard. It charges every shot, aims for the open side and comes to the net on a short ball. Just
+              you and it, in your own room.
+            </p>
+            <button class="button big" type="button" data-jump="hard" data-jump-from="panel">Jump in</button>
+            <p class="dl-needs dl-ge">Needs your copy of GoldenEye 007 · Free</p>
+            <p class="dl-needs dl-kart">Needs your copy of Mario Kart 64 · Free</p>
+            <p class="dl-needs dl-tennis">Needs your copy of Mario Tennis · Free</p>
+            <p class="dl-needs dl-dkr">Needs your copy of Diddy Kong Racing · Free</p>
+            <div class="dl-others cb-heat">
+              <span>Or start with</span>
+              <button type="button" data-jump="easy" data-jump-from="panel"><span data-bars="easy"></span>Easy</button>
+              <button type="button" data-jump="medium" data-jump-from="panel">
+                <span data-bars="medium"></span>Medium
+              </button>
+              <button type="button" data-jump="unfair" data-jump-from="panel">
+                <span data-bars="unfair"></span>Unfair
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <section class="dl-levels" aria-labelledby="dl-levels-h">
+          <div class="dl-sec-head">
+            <h2 id="dl-levels-h">What each level does</h2>
+            <p class="dl-ge">
+              Same plan for all four: grab a gun, sweep up the pickups, hunt. The level sets how fast and how well.
+            </p>
+            <p class="dl-kart">Same course, same items, same rules for using them. The level sets how they drive.</p>
+            <p class="dl-tennis">
+              Same court, same shots, same plan: get to the ball and hit it back. The level sets how well it reads your
+              shot, how fast it gets there and how hard it hits.
+            </p>
+            <p class="dl-dkr">
+              Same arena, same balloons, 8 bananas each. The level sets which missiles they fire, how they aim and how
+              they get away.
+            </p>
+          </div>
+          <div class="dl-ladder" id="dl-ladder"></div>
+          <p class="dl-ladder-foot dl-ge">Times are from the CouchBot's code. A blink is about a third of a second.</p>
+          <p class="dl-ladder-foot dl-kart">Times are from the CouchBot's code.</p>
+          <p class="dl-ladder-foot dl-dkr">From the CouchBot's code.</p>
+          <p class="dl-ladder-foot dl-tennis">
+            From the CouchBot's code. Charging a shot is holding its button early, for a faster ball.
+          </p>
+        </section>
+
+        <details class="dl-hood" id="dl-hood">
+          <summary>
+            <h2>Under the hood</h2>
+            <p class="dl-ge">For the curious: what each CouchBot is deciding, and how training is going.</p>
+            <p class="dl-kart">For the curious: each kart's speed and item, and its lap times.</p>
+            <p class="dl-tennis">For the curious: every shot so far, by type.</p>
+            <p class="dl-dkr">For the curious: each kart's floor, bananas, shots and hits.</p>
+          </summary>
+          <div class="dl-hood-body">
+            <div class="dl-ver">
+              <span class="dl-tag-box dl-ge" id="dl-version" hidden></span>
+              <span class="dl-ge"
+                ><strong>Gear Duelist</strong>: <span id="dl-version-say"></span> All four levels run it.</span
+              >
+              <span><span id="dl-round-id"></span> · <span id="dl-recorded"></span></span>
+              <span class="dl-round-tools">
+                <button type="button" class="button ghost small" id="dl-prev" disabled>
+                  <span aria-hidden="true">‹</span> Previous round
+                </button>
+                <button type="button" class="button ghost small" id="dl-next" disabled>
+                  Next round <span aria-hidden="true">›</span>
+                </button>
+                <button type="button" class="dl-copy" id="dl-copy">Copy link to this moment</button>
+                <span class="dl-copy-said" id="dl-copy-said" role="status" aria-live="polite"></span>
+              </span>
+            </div>
+
+            <section class="dl-hood-part dl-kart" aria-labelledby="dl-kart-now-h">
+              <h3 id="dl-kart-now-h">Right now</h3>
+              <table class="dl-ktable" aria-label="Each kart's speed, its item and its lap times">
+                <thead>
+                  <tr>
+                    <td></td>
+                    <th scope="col">Speed</th>
+                    <th scope="col">Item</th>
+                    <th scope="col">Lap 1</th>
+                    <th scope="col">Lap 2</th>
+                    <th scope="col">Lap 3</th>
+                  </tr>
+                </thead>
+                <tbody id="dl-kart-now"></tbody>
+              </table>
+              <p class="dl-knote">
+                Speed is the game's own, in km/h. Lap times are this race's, on the race clock. The race is recorded at
+                the game's own speed, so the video plays as fast as the race was.
+              </p>
+            </section>
+
+            <section class="dl-hood-part dl-dkr" aria-labelledby="dl-dkr-now-h">
+              <h3 id="dl-dkr-now-h">Right now</h3>
+              <table class="dl-ktable" aria-label="Each kart's floor, bananas, shots, hits and knockouts">
+                <thead>
+                  <tr>
+                    <td></td>
+                    <th scope="col">Floor</th>
+                    <th scope="col">Bananas</th>
+                    <th scope="col">Shots</th>
+                    <th scope="col">Hits landed</th>
+                    <th scope="col">Hits taken</th>
+                    <th scope="col">Knockouts</th>
+                  </tr>
+                </thead>
+                <tbody id="dl-dkr-now"></tbody>
+              </table>
+              <p class="dl-knote">
+                Floors, bananas and hits are read from the game's memory. A hit counts for its shooter only when the
+                game's own collision record names who fired it. <span id="dl-dkr-unconfirmed"></span>
+              </p>
+            </section>
+
+            <section class="dl-hood-part dl-tennis" aria-labelledby="dl-tennis-shots-h">
+              <h3 id="dl-tennis-shots-h">Shots so far</h3>
+              <table class="dl-ktable" aria-label="Each player's shots so far, by type">
+                <thead>
+                  <tr>
+                    <td></td>
+                    <th scope="col">Serves</th>
+                    <th scope="col">Topspin</th>
+                    <th scope="col">Slice</th>
+                    <th scope="col">Flat</th>
+                    <th scope="col">Lob</th>
+                    <th scope="col">Drop shot</th>
+                    <th scope="col">Smash</th>
+                    <th scope="col">NICE serves</th>
+                  </tr>
+                </thead>
+                <tbody id="dl-tennis-shots"></tbody>
+              </table>
+              <p class="dl-knote">
+                Shot types are the game's own, read from its memory as each ball is struck. Serves count the ones that
+                started a rally, so a fault isn't one.
+              </p>
+            </section>
+
+            <section class="dl-hood-part dl-ge" aria-labelledby="dl-minds-h">
+              <h3 id="dl-minds-h">Right now</h3>
+              <div class="dl-minds" id="dl-minds">
+                <template id="dl-mind-template">
+                  <article class="dl-mind">
+                    <header class="dl-mind-head">
+                      <h4 class="dl-mind-who"></h4>
+                      <span class="dl-mind-label"></span>
+                      <div class="dl-mind-score"><b></b><span>kills</span></div>
+                    </header>
+                    <div class="dl-vitals">
+                      <span class="dl-vital dl-health"><span></span></span>
+                      <span class="dl-vital dl-armour"><span></span></span>
+                    </div>
+                    <table class="dl-mind-table" aria-label="Its gun and health, and its target's">
+                      <colgroup>
+                        <col class="dl-col-bot" />
+                        <col class="dl-col-weapon" />
+                        <col class="dl-col-ammo" />
+                        <col class="dl-col-hp" />
+                        <col />
+                      </colgroup>
+                      <thead>
+                        <tr>
+                          <td></td>
+                          <th scope="col">Weapon</th>
+                          <th scope="col">Ammo</th>
+                          <th scope="col" title="Health / armour">HP</th>
+                          <th scope="col">Where</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr class="dl-mind-self">
+                          <th scope="row"></th>
+                          <td class="dl-cell-weapon"></td>
+                          <td class="dl-cell-ammo"></td>
+                          <td class="dl-cell-hp"></td>
+                          <td><span class="dl-cell-room"></span></td>
+                        </tr>
+                        <tr class="dl-mind-target">
+                          <th scope="row"></th>
+                          <td class="dl-cell-weapon"></td>
+                          <td class="dl-cell-ammo"></td>
+                          <td class="dl-cell-hp"></td>
+                          <td>
+                            <span class="dl-cell-room"></span>
+                            <span class="dl-target-details"
+                              ><span class="dl-facing"></span><span class="dl-motion"></span
+                            ></span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                    <p class="dl-mind-reason"></p>
+                    <p class="dl-mind-jev"></p>
+                    <p class="dl-mind-action">Getting ready</p>
+                  </article>
+                </template>
+              </div>
+            </section>
+
+            <section class="dl-hood-part dl-ge" aria-labelledby="dl-feed-h">
+              <div class="dl-feed-head">
+                <h3 id="dl-feed-h">Decisions</h3>
+                <ul class="dl-feed-key" aria-label="Who decided">
+                  <li><span class="dl-tag" data-by="rule">Rule</span> the CouchBot's code</li>
+                  <li><span class="dl-tag" data-by="jev">Jev</span> the model, asked a question</li>
+                </ul>
+              </div>
+              <ol class="dl-feed" id="dl-feed" aria-label="Decisions, newest first"></ol>
+              <p class="dl-feed-empty" id="dl-feed-empty">No decisions yet this round.</p>
+            </section>
+
+            <section class="dl-hood-part dl-ge" id="dl-training"></section>
+          </div>
+        </details>
+      </main>
+
+      <footer class="dl-foot">
+        <p>Bring your own games. Long Couch is not affiliated with Nintendo.</p>
+        <nav aria-label="More">
+          <a href="/guides">Guides</a><a href="/stories">Stories</a><a href="/terms">Terms</a
+          ><a href="/privacy">Privacy</a>
+        </nav>
+      </footer>
+    </div>
+
+    <div class="dl-jumpbar" id="dl-jumpbar" role="region" aria-label="Play a CouchBot" inert>
+      <div class="dl-jumpbar-in">
+        <span class="dl-jb-face cb-heat" data-face="medium"></span>
+        <div class="dl-jb-words">
+          <p class="dl-jb-line">Think you can beat the CouchBots?</p>
+          <p class="dl-jb-needs dl-ge">Needs your copy of GoldenEye 007</p>
+          <p class="dl-jb-needs dl-kart">Needs your copy of Mario Kart 64</p>
+          <p class="dl-jb-needs dl-tennis">Needs your copy of Mario Tennis</p>
+          <p class="dl-jb-needs dl-dkr">Needs your copy of Diddy Kong Racing</p>
+        </div>
+        <button class="button dl-jump" type="button" data-jump="hard" data-jump-from="bar">Jump in</button>
+      </div>
+    </div>
+
+    <dialog class="dl-sheet" id="dl-sheet" aria-labelledby="dl-sheet-h">
+      <div class="dl-sheet-in">
+        <div class="dl-sheet-top">
+          <h2 id="dl-sheet-h">
+            Jump in
+            <span class="dl-ge"><span class="dl-sep">· </span>GoldenEye 007, Temple</span>
+            <span class="dl-kart"><span class="dl-sep">· </span>Mario Kart 64, VS race</span>
+            <span class="dl-tennis"><span class="dl-sep">· </span>Mario Tennis, singles</span>
+            <span class="dl-dkr"><span class="dl-sep">· </span>Diddy Kong Racing, Icicle Pyramid</span>
+          </h2>
+          <button class="dl-x" type="button" id="dl-sheet-x" aria-label="Close">×</button>
+        </div>
+        <section class="dl-choice dl-choice-one" aria-labelledby="dl-one-h">
+          <div class="dl-choice-head">
+            <h3 id="dl-one-h">1 on 1</h3>
+            <span class="dl-free">Free</span>
+            <!-- How the levels play (jump.ts [data-how]): the level dialog, at the level picked below. -->
+            <button class="dl-diff" type="button" data-how data-how-from="sheet">What's the difference?</button>
+          </div>
+          <div class="dl-picker" id="dl-picker"></div>
+          <p class="dl-pick-says" id="dl-pick-says"></p>
+          <a class="button big dl-here" id="dl-play-pick" href="/start?couchbot=hard&amp;couchbot_game=goldeneye"
+            >Play CouchBot · Hard</a
+          >
+          <p class="dl-on-desk dl-there">Play on a laptop or desktop.</p>
+          <button class="button big dl-there" type="button" id="dl-send-pick">Send yourself the link</button>
+        </section>
+        <!-- Singles tennis has one opponent: no all-three choice there. -->
+        <section class="dl-choice dl-choice-all dl-no-tennis" aria-labelledby="dl-all-h">
+          <div class="dl-choice-head">
+            <h3 id="dl-all-h">All three at once</h3>
+            <span class="dl-what dl-ge">4-player free-for-all</span>
+            <span class="dl-what dl-kart">4-player race</span>
+            <span class="dl-what dl-dkr">4-player battle</span>
+          </div>
+          <p>Take Easy's place: you against Medium, Hard and Unfair.</p>
+          <p class="dl-plan-note">Free too. CouchBots don't count as players.</p>
+          <a class="button ghost dl-here" id="dl-play-all" href="/start?couchbot=all&amp;couchbot_game=goldeneye"
+            ><span class="dl-ge">Play the free-for-all</span><span class="dl-kart">Race all three</span
+            ><span class="dl-dkr">Battle all three</span></a
+          >
+          <button class="button ghost dl-there" type="button" id="dl-send-all">Send yourself this one</button>
+        </section>
+        <p class="dl-sheet-foot dl-ge">
+          Needs your copy of GoldenEye 007 (USA). You'll sign in, then go straight to your room with the CouchBots
+          already there.
+        </p>
+        <p class="dl-sheet-foot dl-kart">
+          Needs your copy of Mario Kart 64 (USA). You'll sign in, then go straight to your room with the CouchBots
+          already there.
+        </p>
+        <p class="dl-sheet-foot dl-dkr">
+          Needs your copy of Diddy Kong Racing (USA). You'll sign in, then go straight to your room with the CouchBots
+          already there.
+        </p>
+        <p class="dl-sheet-foot dl-tennis">
+          Needs your copy of Mario Tennis (USA). You'll sign in, then go straight to your room with the CouchBot already
+          there.
+        </p>
+      </div>
+    </dialog>
+  </body>
+</html>

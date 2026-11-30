@@ -1,0 +1,977 @@
+/* CouchBot levels (web/src/couchbots): the heat bars, the CouchBot's face, a
+   level's label, and the level picker. Load it after the page's own stylesheet;
+   it uses that page's tokens where it has them.
+   The marks are drawn in currentColor, so next to a player they take the text
+   colour, never a seat colour. Where no player sits (the front page, the Dojo),
+   .cb-heat warms them to the lamp. */
+:root {
+  --cb-lamp: #f2b880;
+  /* Unfair, warmed. The stamp and the face say Unfair, not this colour. */
+  --cb-hot: #ff8552;
+  --cb-display: var(--font-display, var(--display, 'Barlow Condensed', 'Arial Narrow', sans-serif));
+  --cb-body: var(--font-body, 'IBM Plex Sans', system-ui, sans-serif);
+  --cb-ease: var(--lc-ease, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+/* ── The marks ────────────────────────────────────────────────────────────
+   --cb-size is the bars' height and the face's width and height (default: the
+   text's em). Every mark stays inside its box. */
+.cb-bars,
+.cb-face {
+  display: inline-block;
+  flex: none;
+  overflow: visible;
+  vertical-align: middle;
+  fill: currentColor;
+}
+.cb-bars {
+  width: calc(var(--cb-size, 1em) * 11 / 9);
+  height: var(--cb-size, 1em);
+}
+.cb-face {
+  width: var(--cb-size, 1em);
+  height: var(--cb-size, 1em);
+}
+/* Bars rise from the floor. */
+.cb-on {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+/* The lamp, where no player sits. On the mark, or on anything around it. */
+:is(.cb-bars, .cb-face).cb-heat,
+.cb-heat :is(.cb-bars, .cb-face) {
+  color: var(--cb-lamp);
+}
+:is(.cb-bars, .cb-face).cb-heat[data-level='unfair'],
+.cb-heat :is(.cb-bars, .cb-face)[data-level='unfair'],
+.cb-stamp.cb-heat,
+.cb-heat .cb-stamp {
+  color: var(--cb-hot);
+}
+
+/* ── A label: the mark and the word, always together ──────────────────────
+   Scales with font-size. The bars stand on the text's baseline, so the word
+   lines up with the text around it; the face centres on the line. */
+.cb-level {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4em;
+  white-space: nowrap;
+}
+.cb-level .cb-bars {
+  --cb-size: 0.8em;
+}
+.cb-level .cb-face {
+  --cb-size: 1.4em;
+  align-self: center;
+}
+/* The word is in the text around it: next to a name, a heading, a key. */
+.cb-word {
+  line-height: 1;
+}
+/* Unfair is stamped on, crooked, like a warning sticker on a toaster. It still
+   reads with the colour off. */
+.cb-stamp {
+  display: inline-block;
+  padding: 0.14em 0.22em 0.08em;
+  font: 700 1em/0.9 var(--cb-display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border: max(1.5px, 0.07em) solid currentColor;
+  border-radius: 0.14em;
+  transform: rotate(-5deg);
+}
+
+/* ── The level picker ─────────────────────────────────────────────────────
+   Four native radios (marks.ts picker()), drawn as one segmented control.
+   The pick sits on a light key that slides to it. Not blue: in the lobby,
+   blue is Player 2. */
+.cb-picker {
+  --cb-pick: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 3px;
+  background: var(--bg, #0e1218);
+  border: 1px solid var(--line, #242c39);
+  border-radius: 6px;
+}
+.cb-picker:has(.cb-radio[value='medium']:checked) {
+  --cb-pick: 1;
+}
+.cb-picker:has(.cb-radio[value='hard']:checked) {
+  --cb-pick: 2;
+}
+.cb-picker:has(.cb-radio[value='unfair']:checked) {
+  --cb-pick: 3;
+}
+.cb-picker::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 4);
+  border-radius: 4px;
+  background: var(--text, #e8ecf1);
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.28);
+  transform: translateX(calc(var(--cb-pick) * 100%));
+}
+.cb-picker:not(:has(.cb-radio:checked))::before {
+  visibility: hidden;
+}
+.cb-seg {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 4px 3px;
+  border-radius: 4px;
+  color: var(--muted, #8b95a5);
+  font: 700 15px/1 var(--cb-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    color var(--lc-fast, 120ms) linear,
+    background-color var(--lc-mid, 200ms) var(--cb-ease);
+}
+.cb-seg .cb-bars {
+  --cb-size: 0.87em;
+}
+/* The radio itself: not drawn, but it holds focus and the pick. */
+.cb-radio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  appearance: none;
+  pointer-events: none;
+}
+.cb-seg:has(.cb-radio:checked) {
+  color: var(--bg, #0e1218);
+  cursor: default;
+}
+.cb-seg:has(.cb-radio:focus-visible) {
+  outline: 2px solid var(--accent, #5aa8ff);
+  outline-offset: 2px;
+}
+
+/* Hover: the segment lightens, its bars rise from the floor one by one, and
+   after a quarter second the level's tell shows above it (data-tip). */
+@media (hover: hover) {
+  .cb-seg:hover:not(:has(.cb-radio:checked)) {
+    color: var(--text, #e8ecf1);
+    background: rgb(255 255 255 / 0.05);
+  }
+  .cb-seg[data-tip]::after {
+    content: attr(data-tip) / '';
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    z-index: 5;
+    width: 232px;
+    padding: 9px 11px;
+    border: 1px solid #2f3a4d;
+    border-radius: 6px;
+    background: #1b2330;
+    box-shadow: 0 10px 24px rgb(0 0 0 / 0.45);
+    color: var(--text, #e8ecf1);
+    font: 400 13px/1.4 var(--cb-body);
+    letter-spacing: 0;
+    text-align: left;
+    text-transform: none;
+    white-space: normal;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 4px);
+    transition:
+      opacity var(--lc-fast, 120ms) linear,
+      transform var(--lc-mid, 200ms) var(--cb-ease);
+  }
+  .cb-seg[data-tip]:first-child::after {
+    left: 0;
+    transform: translate(0, 4px);
+  }
+  .cb-seg[data-tip]:last-child::after {
+    left: auto;
+    right: 0;
+    transform: translate(0, 4px);
+  }
+  .cb-seg[data-tip]:hover::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition-delay: 250ms;
+  }
+  .cb-seg[data-tip]:is(:first-child, :last-child):hover::after {
+    transform: translate(0, 0);
+  }
+  .cb-seg:has(.cb-radio:checked)::after {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .cb-seg {
+    gap: 5px;
+    font-size: 14px;
+    letter-spacing: 0.03em;
+  }
+  .cb-seg[data-tip]::after {
+    width: 200px;
+  }
+}
+
+/* ── Motion ───────────────────────────────────────────────────────────────
+   Only the picker moves, and only when it's touched. With reduce motion on,
+   the key jumps. */
+@media (prefers-reduced-motion: no-preference) {
+  .cb-picker::before {
+    transition: transform 260ms var(--cb-ease);
+  }
+  .cb-seg:active:not(:has(.cb-radio:checked)) {
+    transform: translateY(1px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .cb-seg:hover:not(:has(.cb-radio:checked)) .cb-on {
+    animation: cb-rise 420ms var(--cb-ease) both;
+  }
+  .cb-seg:hover .cb-on:nth-child(2) {
+    animation-delay: 45ms;
+  }
+  .cb-seg:hover .cb-on:nth-child(3) {
+    animation-delay: 90ms;
+  }
+  .cb-seg:hover .cb-on:nth-child(4) {
+    animation-delay: 135ms;
+  }
+}
+@keyframes cb-rise {
+  from {
+    transform: scaleY(0.2);
+  }
+}
+
+/* ── How the CouchBots play: the level dialog (explain.ts) ────────────────
+   A native <dialog> (.cb-x) over the page: the title and the game switch,
+   the level tabs, then the level (or all four in a table) and how they were
+   trained, with the footer's one action. No player sits here, so the marks
+   take the lamp. On a phone it's a sheet from the bottom of the screen. */
+.cb-x {
+  --x-bg: var(--bg, #0e1218);
+  --x-bg2: var(--bg2, #151b25);
+  --x-bg3: #1b2330;
+  --x-line: var(--line, #242c39);
+  --x-text: var(--text, #e8ecf1);
+  --x-muted: var(--muted, #8b95a5);
+  --x-soft: #c3cad4;
+  --x-accent: var(--accent, #5aa8ff);
+  --x-ink: var(--accent-ink, #061020);
+  --x-pad: 24px;
+  width: min(760px, calc(100vw - 48px));
+  max-width: none;
+  max-height: min(860px, calc(100dvh - 48px));
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--x-line);
+  border-radius: 12px;
+  background: var(--x-bg);
+  color: var(--x-text);
+  font: 400 15px/1.5 var(--cb-body);
+  text-align: left;
+  box-shadow: 0 28px 90px rgb(0 0 0 / 0.65);
+}
+.cb-x[open] {
+  display: flex;
+  flex-direction: column;
+}
+.cb-x::backdrop {
+  background: rgb(4 7 12 / 0.6);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.cb-x :focus-visible {
+  outline: 2px solid var(--x-accent);
+  outline-offset: 2px;
+}
+/* Zero specificity: the page's own button rules give way, and ours win. */
+:where(.cb-x) button {
+  min-height: 0;
+  margin: 0;
+  font-family: var(--cb-body);
+}
+.cb-x :is(h2, h3, h4, p, ul, ol, dl, dd, table) {
+  margin: 0;
+}
+.cb-x-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* The sheet fills the dialog, so a click on the dialog itself is the backdrop. */
+.cb-x-sheet {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* The title, the game switch and the X. */
+.cb-x-head {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  padding: 18px 14px 14px var(--x-pad);
+  background: var(--x-bg2);
+}
+.cb-x-title {
+  flex: 1;
+  min-width: 0;
+  font: 700 26px/1 var(--cb-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+/* Four games: the switch takes its own row under the title. */
+.cb-x-games-box {
+  order: 3;
+  flex-basis: 100%;
+}
+.cb-x-games {
+  display: inline-grid;
+  grid-auto-columns: minmax(0, auto);
+  grid-auto-flow: column;
+  padding: 3px;
+  border: 1px solid var(--x-line);
+  border-radius: 6px;
+  background: var(--x-bg);
+}
+.cb-x-game {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--x-muted);
+  font: 600 14px/1 var(--cb-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.cb-x-game:not([aria-pressed='true']):hover {
+  background: none;
+  color: var(--x-text);
+}
+.cb-x-game[aria-pressed='true'] {
+  background: var(--x-text);
+  color: var(--x-bg);
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.28);
+  cursor: default;
+}
+.cb-x-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--x-line);
+  border-radius: 6px;
+  background: var(--x-bg);
+  color: var(--x-text);
+  font-size: 18px;
+  cursor: pointer;
+}
+.cb-x-close:hover {
+  border-color: #3a4659;
+  background: var(--x-bg);
+}
+
+/* The tabs: the four levels, each its face, bars and name, then all four.
+   The one showing sits on a light key, like the level picker's. */
+.cb-x-tabs-box {
+  flex: none;
+  padding: 0 var(--x-pad) 14px;
+  border-bottom: 1px solid var(--x-line);
+  background: var(--x-bg2);
+}
+.cb-x-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 0.8fr);
+  gap: 6px;
+}
+.cb-x-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 4px 9px;
+  border: 1px solid var(--x-line);
+  border-radius: 6px;
+  background: var(--x-bg);
+  color: var(--x-muted);
+  cursor: pointer;
+}
+.cb-x-tab:not([aria-selected='true']):hover {
+  border-color: #3a4659;
+  background: var(--x-bg);
+  color: var(--x-text);
+}
+.cb-x-tab[aria-selected='true'] {
+  border-color: var(--x-text);
+  background: var(--x-text);
+  color: var(--x-bg);
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.28);
+  cursor: default;
+}
+.cb-x-tab[data-view='compare'] {
+  border-style: dashed;
+}
+.cb-x-tab[data-view='compare'][aria-selected='true'] {
+  border-style: solid;
+}
+.cb-x-tab-face {
+  --cb-size: 30px;
+  display: grid;
+  place-items: center;
+  height: 30px;
+}
+.cb-x-four {
+  width: 20px;
+  height: 20px;
+  opacity: 0.85;
+}
+.cb-x-tab-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font: 700 15px/1 var(--cb-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.cb-x-tab-name .cb-bars {
+  --cb-size: 0.8em;
+}
+
+/* What scrolls: the level (or the table), then how they were trained. */
+.cb-x-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.cb-x-panel {
+  padding: 22px var(--x-pad) 24px;
+}
+.cb-x-panel:focus-visible {
+  outline-offset: -4px;
+}
+
+/* One level: its face on the lamp, the word, who it is; then two lists. */
+.cb-x-hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 22px;
+}
+.cb-x-face {
+  --cb-face-ring: var(--cb-lamp);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--cb-face-ring) 18%, var(--x-bg));
+  box-shadow: 0 0 0 2px var(--cb-face-ring);
+  color: var(--cb-face-ring);
+}
+.cb-x-face .cb-face {
+  --cb-size: 46px;
+  margin-top: 3px;
+}
+.cb-x-level[data-level='unfair'] .cb-x-face {
+  --cb-face-ring: var(--cb-hot);
+}
+.cb-x-hero-words {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.cb-x-kicker {
+  color: var(--x-muted);
+  font: 600 13px/1 var(--cb-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.cb-x-name {
+  font: 700 36px/1 var(--cb-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.cb-x-name .cb-bars {
+  color: var(--cb-lamp);
+}
+.cb-x-level[data-level='unfair'] .cb-x-name :is(.cb-bars, .cb-stamp) {
+  color: var(--cb-hot);
+}
+.cb-x-name .cb-stamp {
+  margin: 2px 0 0 4px;
+  font-size: 0.86em;
+}
+.cb-x-sketch {
+  color: var(--x-text);
+  font-size: 18px;
+  line-height: 1.35;
+}
+.cb-x-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 18px 28px;
+}
+.cb-x-h {
+  margin-bottom: 10px;
+  color: var(--x-muted);
+  font: 700 14px/1 var(--cb-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.cb-x-sec ul {
+  display: grid;
+  gap: 9px;
+  padding: 0;
+  list-style: none;
+}
+.cb-x-sec li {
+  position: relative;
+  padding-left: 16px;
+  color: var(--x-soft);
+  line-height: 1.45;
+}
+.cb-x-sec li::before {
+  content: '';
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--cb-lamp);
+}
+/* What you'll notice: the moments, on a warm card. */
+.cb-x-sec + .cb-x-sec {
+  align-self: start;
+  padding: 16px 18px;
+  border: 1px solid color-mix(in srgb, var(--cb-lamp) 26%, var(--x-line));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--cb-lamp) 6%, var(--x-bg));
+}
+.cb-x-sec + .cb-x-sec li {
+  color: var(--x-text);
+}
+
+/* All four, side by side. A level's name goes to its tab; the one the
+   footer would pick is lit. */
+.cb-x-compare {
+  overflow-x: auto;
+}
+.cb-x-table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.cb-x-table caption {
+  margin-bottom: 12px;
+  color: var(--x-muted);
+  font-size: 13px;
+  text-align: left;
+}
+.cb-x-table :is(th, td) {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--x-line);
+  text-align: left;
+  vertical-align: top;
+}
+.cb-x-table tbody th {
+  width: 22%;
+  color: var(--x-muted);
+  font-weight: 500;
+}
+.cb-x-table td {
+  color: var(--x-soft);
+}
+.cb-x-table thead :is(th, td) {
+  padding-top: 0;
+  border-bottom-color: #3a4659;
+}
+.cb-x-table [data-current] {
+  background: rgb(242 184 128 / 0.07);
+  color: var(--x-text);
+}
+.cb-x-goto {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--x-text);
+  font: 700 16px/1 var(--cb-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.cb-x-goto .cb-bars {
+  --cb-size: 0.8em;
+  color: var(--cb-lamp);
+}
+.cb-x-goto[data-goto='unfair'] .cb-bars {
+  color: var(--cb-hot);
+}
+.cb-x-goto span {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+}
+.cb-x-goto:hover {
+  background: none;
+}
+.cb-x-goto:hover span {
+  text-decoration-color: currentColor;
+}
+
+/* How they were trained: one tap away, under every level. */
+.cb-x-trained {
+  margin: 0 var(--x-pad) 24px;
+  border: 1px solid var(--x-line);
+  border-radius: 8px;
+  background: var(--x-bg2);
+}
+.cb-x-trained summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  list-style: none;
+}
+.cb-x-trained summary::-webkit-details-marker {
+  display: none;
+}
+.cb-x-trained summary::after {
+  content: '';
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  width: 9px;
+  height: 9px;
+  margin-top: -4px;
+  border-right: 2px solid var(--x-muted);
+  border-bottom: 2px solid var(--x-muted);
+  transform: rotate(45deg);
+}
+.cb-x-trained[open] summary::after {
+  margin-top: 4px;
+  transform: rotate(-135deg);
+}
+.cb-x-sum-title {
+  font: 700 18px/1.1 var(--cb-display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.cb-x-sum-say {
+  color: var(--x-muted);
+  font-size: 13px;
+}
+.cb-x-trained-body {
+  display: grid;
+  gap: 12px;
+  padding: 4px 16px 18px;
+  color: var(--x-soft);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.cb-x-trained-body .cb-x-h {
+  margin: 10px 0 0;
+}
+.cb-x-history {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+.cb-x-history li {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 12px;
+}
+.cb-x-when {
+  color: var(--x-text);
+  font: 700 15px/1.4 var(--cb-display);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.cb-x-results {
+  width: 100%;
+  max-width: 420px;
+  margin-top: 4px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.cb-x-results caption {
+  margin-bottom: 8px;
+  color: var(--x-text);
+  text-align: left;
+}
+.cb-x-results :is(th, td) {
+  padding: 7px 10px 7px 0;
+  border-bottom: 1px solid var(--x-line);
+  text-align: left;
+}
+.cb-x-results thead th {
+  color: var(--x-muted);
+  font: 600 12px/1 var(--cb-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.cb-x-results :is(td, thead th + th) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.cb-x-results tbody th {
+  color: var(--x-text);
+  font: 700 15px/1 var(--cb-display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.cb-x-results .cb-bars {
+  color: var(--cb-lamp);
+}
+.cb-x-results [data-level='unfair'] :is(.cb-bars, .cb-stamp) {
+  color: var(--cb-hot);
+}
+.cb-x-note {
+  color: var(--x-muted);
+  font-size: 13.5px;
+}
+.cb-x-terms {
+  display: grid;
+  gap: 8px;
+}
+.cb-x-term {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 10px;
+}
+.cb-x-term dd {
+  margin: 0;
+}
+.cb-x-tag {
+  --tag: #5aa8ff;
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--tag) 16%, transparent);
+  color: var(--tag);
+  font: 700 12px/1.6 var(--cb-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.cb-x-tag[data-by='jev'] {
+  --tag: #5fd27a;
+}
+.cb-x-link {
+  color: var(--x-text);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+.cb-x-link::after {
+  content: ' →';
+}
+
+/* The footer's one action: "Play against Hard" in a room, a link elsewhere. */
+.cb-x-foot {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  padding: 14px var(--x-pad);
+  border-top: 1px solid var(--x-line);
+  background: var(--x-bg2);
+}
+.cb-x-foot[hidden] {
+  display: none;
+}
+.cb-x-pick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--x-accent);
+  color: var(--x-ink);
+  font: 700 20px/1 var(--cb-display);
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.cb-x-pick:hover {
+  background: var(--x-accent);
+  filter: brightness(1.08);
+}
+.cb-x-pick .cb-bars {
+  --cb-size: 0.8em;
+}
+
+/* A phone: a sheet up from the bottom, the title and X on one line, the
+   game switch across the next, and the tabs as faces and names. */
+@media (max-width: 640px) {
+  .cb-x {
+    --x-pad: 16px;
+    width: 100%;
+    max-height: calc(100dvh - 24px);
+    margin: auto 0 0;
+    border-width: 1px 0 0;
+    border-radius: 14px 14px 0 0;
+  }
+  .cb-x-head {
+    padding: 14px 10px 12px var(--x-pad);
+  }
+  .cb-x-title {
+    font-size: 22px;
+  }
+  /* Four games: two rows of two. */
+  .cb-x-games {
+    display: grid;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cb-x-game {
+    padding: 0 6px;
+    font-size: 13px;
+  }
+  .cb-x-tabs {
+    gap: 4px;
+  }
+  .cb-x-tab {
+    padding: 8px 2px 7px;
+  }
+  .cb-x-tab-face {
+    --cb-size: 26px;
+    height: 26px;
+  }
+  .cb-x-tab-name {
+    font-size: 13px;
+    letter-spacing: 0.03em;
+  }
+  .cb-x-tab-name .cb-bars {
+    display: none;
+  }
+  .cb-x-hero {
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .cb-x-face {
+    width: 60px;
+    height: 60px;
+  }
+  .cb-x-face .cb-face {
+    --cb-size: 36px;
+  }
+  .cb-x-name {
+    font-size: 30px;
+  }
+  .cb-x-sketch {
+    font-size: 16px;
+  }
+  .cb-x-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cb-x-history li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .cb-x-pick {
+    width: 100%;
+  }
+  /* All four still fit across: a narrower table, its words wrapping. */
+  .cb-x-table {
+    min-width: 0;
+    table-layout: fixed;
+    font-size: 12.5px;
+  }
+  .cb-x-table :is(th, td) {
+    padding: 8px 4px;
+    overflow-wrap: break-word;
+  }
+  .cb-x-table :is(th, td):first-child {
+    width: 24%;
+    padding-left: 0;
+  }
+  .cb-x-goto {
+    font-size: 13px;
+    letter-spacing: 0.03em;
+  }
+  .cb-x-goto .cb-bars {
+    display: none;
+  }
+}
+
+/* Motion: the dialog rises into place, the sheet slides up on a phone.
+   With reduce motion on, it just appears. */
+@media (prefers-reduced-motion: no-preference) {
+  .cb-x[open] {
+    animation: cb-x-in 260ms var(--cb-ease);
+  }
+  .cb-x[open]::backdrop {
+    animation: cb-x-fade 200ms linear;
+  }
+  .cb-x-trained summary::after {
+    transition: transform var(--lc-mid, 200ms) var(--cb-ease);
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 640px) {
+  .cb-x[open] {
+    animation-name: cb-x-up;
+    animation-duration: 320ms;
+  }
+}
+@keyframes cb-x-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes cb-x-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes cb-x-fade {
+  from {
+    opacity: 0;
+  }
+}

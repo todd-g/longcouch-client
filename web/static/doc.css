@@ -1,0 +1,75 @@
+/* Plain reading pages (/terms, /privacy) on top of couch.css. */
+
+main.doc-main {
+  max-width: 720px;
+  padding: 48px 24px 72px;
+}
+main.doc-main h1 {
+  font-size: 52px;
+  line-height: 0.95;
+  text-align: left;
+}
+main.doc-main .lede {
+  margin-left: 0;
+  text-align: left;
+}
+main.doc-main .foot {
+  text-align: left;
+}
+@media (max-width: 760px) {
+  main.doc-main {
+    padding: 32px 16px 56px;
+  }
+  main.doc-main h1 {
+    font-size: 40px;
+  }
+}
+
+.draft {
+  margin: 18px 0 0;
+  padding: 10px 12px;
+  border: 1px solid rgb(245 197 24 / 0.35);
+  border-radius: var(--radius);
+  background: rgb(245 197 24 / 0.06);
+  color: #e9d48a;
+  font-size: 14px;
+}
+.doc {
+  margin-top: 26px;
+}
+.doc p,
+.doc li {
+  color: #c3cad4;
+}
+.doc p {
+  margin: 0 0 12px;
+}
+.doc h2 {
+  margin: 30px 0 10px;
+  font: 700 22px/1.1 var(--display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.doc ul {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+.doc li {
+  margin-bottom: 8px;
+}
+.doc li::marker {
+  color: var(--muted);
+}
+.doc-end {
+  margin-top: 30px !important;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.foot a {
+  color: var(--muted);
+}
+.foot a:hover {
+  color: var(--text);
+}

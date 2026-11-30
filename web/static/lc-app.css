@@ -1,0 +1,2694 @@
+/* lc-app.css — the one stylesheet of the signed-in pages: home (#dash in
+   front/home.html), a room's page (/rooms/<key>, /rooms/new), Clips &
+   sessions (/sessions), Account (/account), and the two focused
+   pages, checkout (/checkout) and sign-in (/start). static/lc-shell.js draws
+   the header and the footer these style.
+
+   Everything sits under .lc-app (the <body> of those pages; #dash on the
+   front page, which shares its file with the signed-out landing page and its
+   home.css), so nothing here reaches the landing page. Same tokens and type
+   as the gate and the lobby. */
+
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-weight: 600;
+  font-display: swap;
+  src: url('/static/fonts/barlow-condensed-600-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-weight: 700;
+  font-display: swap;
+  src: url('/static/fonts/barlow-condensed-700-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/static/fonts/ibm-plex-sans-var-latin.woff2') format('woff2');
+}
+
+.lc-app {
+  color-scheme: dark;
+  --bg: #0e1218;
+  --bg2: #151b25;
+  --line: #242c39;
+  --text: #e8ecf1;
+  --soft: #c3cad4;
+  --muted: #8b95a5;
+  --accent: #5aa8ff;
+  --accent-ink: #061020;
+  --radius: 4px;
+  --radius-card: 10px;
+  --ok: #3fb950;
+  --warn: #f5c518;
+  --bad: #ff7b72;
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --width: 1080px;
+  --gutter: 24px;
+  color: var(--text);
+  font:
+    400 15px/1.5 'IBM Plex Sans',
+    system-ui,
+    sans-serif;
+}
+body.lc-app {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+/* The front page, signed in: the same plain ground as every other page here. */
+html.signed-in body {
+  background: #0e1218;
+}
+.lc-app *,
+.lc-app *::before,
+.lc-app *::after {
+  box-sizing: border-box;
+}
+.lc-app [hidden] {
+  display: none !important;
+}
+.lc-app a {
+  color: var(--accent);
+  text-underline-offset: 2px;
+}
+.lc-app :is(a, button, input, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.lc-page {
+  width: 100%;
+  max-width: calc(var(--width) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* ── The header (static/lc-shell.js) ──────────────────────────────────── */
+
+.lc-app .lc-top {
+  display: flex;
+  align-items: stretch;
+  gap: 8px 36px;
+  min-height: 72px;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+}
+.lc-app .lc-top .brand {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--text);
+  text-decoration: none;
+  font: 700 20px/1 var(--display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.lc-app .lc-top .brand.longcouch-brand {
+  --lc-max-h: 34px;
+  flex: 0 1 auto;
+  gap: 0;
+  margin: 0;
+}
+.lc-app .lc-top .brand-mark:empty {
+  display: none;
+}
+.lc-nav {
+  display: flex;
+  align-items: stretch;
+  gap: 26px;
+  min-width: 0;
+}
+.lc-app .lc-nav a,
+.lc-app .lc-signin {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  font: 600 15px/1 var(--display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+}
+/* Hovered, a faint underline draws out from the middle; the page you're on
+   keeps its blue one (the inset shadow paints over it). */
+.lc-app .lc-nav a {
+  background: linear-gradient(currentColor 0 0) 50% 100% / 0 2px no-repeat;
+  transition:
+    color var(--lc-fast) linear,
+    background-size var(--lc-mid) var(--lc-ease);
+}
+.lc-app .lc-nav a:hover,
+.lc-app .lc-signin:hover {
+  color: var(--text);
+}
+.lc-app .lc-nav a:hover {
+  background-size: 100% 2px;
+}
+.lc-app .lc-signin {
+  min-height: 44px;
+  padding: 0 0 0 12px;
+}
+.lc-app .lc-nav a[aria-current='page'] {
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.lc-top-end {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+/* The account menu: photo or initial, first name, and what's under it. */
+.lc-me {
+  position: relative;
+}
+.lc-app button.lc-me-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 8px 4px 4px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font:
+    600 14px/1 'IBM Plex Sans',
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.lc-app button.lc-me-btn:hover,
+.lc-app button.lc-me-btn[aria-expanded='true'] {
+  border-color: var(--line);
+  background: var(--bg2);
+  filter: none;
+}
+.lc-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #243044;
+  color: var(--text);
+  font: 700 16px/1 var(--display);
+  text-transform: uppercase;
+}
+.lc-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.lc-me-name {
+  max-width: 12ch;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.lc-me-caret {
+  width: 0;
+  height: 0;
+  border: 4px solid transparent;
+  border-top-color: var(--muted);
+  border-bottom-width: 0;
+}
+.lc-me-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  min-width: 220px;
+  max-width: min(300px, calc(100vw - 2 * var(--gutter)));
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--bg2);
+  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.7);
+}
+.lc-me-email {
+  margin: 0;
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.lc-me-email:empty {
+  display: none;
+}
+.lc-app .lc-me-menu :is(a, button) {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text);
+  font:
+    400 15px/1.2 'IBM Plex Sans',
+    system-ui,
+    sans-serif;
+  justify-content: flex-start;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lc-app .lc-me-menu :is(a, button):hover {
+  background: rgb(255 255 255 / 0.06);
+  filter: none;
+}
+.lc-app .lc-me-menu a[aria-current='page'] {
+  color: var(--accent);
+}
+/* Until Clerk answers: a shape where the account menu will be. */
+.lc-me-wait {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+/* Five nav items and the account menu don't fit beside a wide logo on a
+   tablet: the nav takes its own row under them, as on a phone (below). */
+@media (max-width: 960px) {
+  .lc-app .lc-top {
+    flex-wrap: wrap;
+    min-height: 0;
+    padding-top: 12px;
+  }
+  .lc-app .lc-top:not(:has(.lc-nav:not([hidden]))) {
+    padding-bottom: 12px;
+  }
+  .lc-nav {
+    order: 3;
+    flex: 1 0 100%;
+    min-height: 44px;
+  }
+}
+
+/* ── The page ─────────────────────────────────────────────────────────── */
+
+.lc-main {
+  display: block;
+  padding: 40px 0 0;
+}
+/* Checkout and sign-in: one narrow column. */
+.lc-main.lc-narrow {
+  max-width: 520px;
+  margin: 0 auto;
+  padding-top: 48px;
+}
+.lc-app h1 {
+  margin: 0;
+  font: 700 56px/0.95 var(--display);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.lc-app h2 {
+  margin: 0;
+  font: 700 28px/1 var(--display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.lc-narrow h1 {
+  font-size: 44px;
+  text-align: center;
+}
+.lc-app .label {
+  display: block;
+  margin: 0;
+  font: 600 14px/1 var(--display);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.lc-app h2.label {
+  font: 600 14px/1 var(--display);
+  letter-spacing: 0.16em;
+}
+.lc-app .kicker {
+  margin-bottom: 10px;
+}
+.lc-narrow .kicker,
+.lc-narrow .lede {
+  text-align: center;
+}
+.lc-app .lede {
+  margin: 12px 0 0;
+  max-width: 60ch;
+  color: var(--muted);
+}
+.lc-narrow .lede {
+  margin-inline: auto;
+  max-width: 44ch;
+}
+.lc-app .lede[data-tone='bad'] {
+  color: var(--bad);
+}
+.lc-app .hint {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.lc-app .note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.lc-app .note:empty {
+  display: none;
+}
+.lc-app .note[data-tone='bad'] {
+  color: var(--bad);
+}
+.lc-app .note[data-tone='ok'] {
+  color: var(--ok);
+}
+.lc-app .note[data-tone='warn'] {
+  color: var(--warn);
+}
+/* "‹ Your rooms": the way back up. */
+.lc-app .back {
+  display: inline-block;
+  margin-bottom: 22px;
+  font: 600 14px/1 var(--display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+}
+.lc-app .back::before {
+  content: '‹';
+  display: inline-block;
+  margin-right: 0.3em;
+  transition: transform var(--lc-mid) var(--lc-ease);
+}
+.lc-app .back:hover::before {
+  transform: translateX(-3px);
+}
+.lc-app .back:hover {
+  color: var(--text);
+}
+/* "All clips & sessions ›": the way further in. */
+.lc-app .more {
+  font: 600 14px/1 var(--display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.lc-app .more::after {
+  content: '›';
+  display: inline-block;
+  margin-left: 0.3em;
+  transition: transform var(--lc-mid) var(--lc-ease);
+}
+.lc-app .more:hover::after {
+  transform: translateX(3px);
+}
+.lc-app .more:hover {
+  color: var(--text);
+}
+
+/* ── Buttons ──────────────────────────────────────────────────────────── */
+
+/* House buttons. Clerk's own (class cl-…, as on /start) keep the look its
+   appearance gives them: this rule would otherwise paint them blue. */
+.lc-app :is(button:where(:not([class*='cl-'])), .button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font:
+    600 14px/1.2 'IBM Plex Sans',
+    system-ui,
+    sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lc-app :is(button:where(:not([class*='cl-'])), .button):hover {
+  filter: brightness(1.08);
+}
+.lc-app button:disabled {
+  opacity: 0.6;
+  cursor: default;
+  filter: none;
+}
+.lc-app :is(button, .button)[aria-busy='true'] {
+  opacity: 0.7;
+  cursor: progress;
+}
+.lc-app :is(button, .button).ghost {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--text);
+  font-weight: 400;
+}
+.lc-app :is(button, .button).ghost:hover {
+  border-color: var(--muted);
+  filter: none;
+}
+.lc-app :is(button, .button).ghost.danger {
+  color: var(--bad);
+}
+.lc-app :is(button, .button).big {
+  min-height: 52px;
+  padding: 0 26px;
+  font: 700 22px/1 var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.lc-app :is(button, .button).wide {
+  width: 100%;
+}
+.lc-app button.link {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.lc-app .acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.lc-app .acts.center {
+  justify-content: center;
+}
+
+/* ── Cards and forms ──────────────────────────────────────────────────── */
+
+.lc-app .card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--bg2);
+}
+.lc-app .card > .label:first-child {
+  margin-bottom: 14px;
+}
+.lc-app .card-title {
+  margin: 0;
+  font: 700 22px/1.15 var(--display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.lc-app .field {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+}
+.lc-app .field > span:first-child {
+  font-weight: 600;
+}
+.lc-app .optional {
+  font-weight: 400;
+  color: var(--muted);
+}
+.lc-app :is(input[type='text'], input[type='number'], #cancel-reason) {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+.lc-app input[aria-invalid='true'] {
+  border-color: var(--bad);
+}
+/* longcouch.com/ and the part you choose, as one field. */
+.lc-app .address {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+.lc-app .address:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.lc-app .address .prefix {
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.lc-app .address input {
+  min-width: 0;
+  padding-left: 1px;
+  border: 0;
+  background: none;
+}
+.lc-app .address input:focus-visible {
+  outline: none;
+}
+.lc-app .field-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+}
+/* The crest's letters, typed as they'll show: capitals, a little apart. */
+.lc-app input.crest-letters {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.lc-app input.crest-letters::placeholder {
+  text-transform: none;
+}
+.lc-app .colors {
+  display: flex;
+  gap: 10px;
+}
+.lc-app .swatch {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  cursor: pointer;
+}
+.lc-app .swatch:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.lc-app .swatch i {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
+}
+.lc-app .swatch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.lc-app .swatch code {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ── Tabs (LCShell.tabs) ──────────────────────────────────────────────── */
+
+.lc-tabs {
+  display: flex;
+  gap: 28px;
+  margin-top: 30px;
+  border-bottom: 1px solid var(--line);
+}
+.lc-app .lc-tab {
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font: 700 20px/1 var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.lc-app .lc-tab:hover {
+  color: var(--text);
+  filter: none;
+}
+.lc-app .lc-tab[aria-selected='true'] {
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.lc-tab-count {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 16px;
+}
+.lc-tab-count:empty {
+  display: none;
+}
+.lc-panel {
+  padding-top: 26px;
+}
+.lc-panel:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+
+/* ── Sections (home, Account) ────────────────────────────────────────── */
+
+.lc-app .sec {
+  margin-top: 56px;
+}
+.lc-app .sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.lc-app .empty-line {
+  margin: 18px 0 0;
+  color: var(--muted);
+}
+.lc-app .empty {
+  margin-top: 26px;
+  text-align: center;
+}
+.lc-app .load-error {
+  margin: 32px 0 0;
+  color: var(--muted);
+}
+/* In place of a list that didn't load (home's clips and sessions). On a
+   phone the clip strip is a row of tiles: the line takes the whole row. */
+.lc-app :is(.clips, .sessions) + .load-error {
+  margin: 12px 0 0;
+}
+.lc-app .clips.strip > .load-error {
+  flex: 0 0 100%;
+}
+/* In place of a list that didn't load (home's clips and sessions). */
+.lc-app :is(.clips, .sessions) > .load-error {
+  grid-column: 1 / -1;
+
+  margin: 14px 0 0;
+  list-style: none;
+}
+
+/* ── Your rooms: a card each (home) ───────────────────────────────────── */
+
+.lc-app .rooms {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+  margin-top: 28px;
+}
+.lc-app .room-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--bg2);
+  color: var(--text);
+}
+.lc-app .room-card-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.lc-app .room-card-crest svg {
+  display: block;
+  width: 44px;
+  height: auto;
+}
+.lc-app .room-card-words {
+  min-width: 0;
+}
+.lc-app .room-card-name {
+  margin: 0;
+  font: 700 26px/1.05 var(--display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.lc-app .room-card-link {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.lc-app .room-card-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+}
+/* The room's link, to copy (LCShell.copyBox), and what it's for. */
+.lc-app .room-card-share {
+  display: grid;
+  gap: 8px;
+}
+/* "⚙ Settings": to the room's own page. */
+.lc-app .room-card-settings {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin-left: auto;
+  padding: 0 2px;
+  color: var(--muted);
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.lc-app .room-card-settings span {
+  font-size: 17px;
+  line-height: 1;
+}
+.lc-app .room-card-settings:hover {
+  color: var(--text);
+}
+.lc-app .room-card-note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--bad);
+}
+.lc-app .room-card-note:empty {
+  display: none;
+}
+.lc-app .room-card-more {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+/* Your one room: wide enough for its big buttons. */
+@media (min-width: 721px) {
+  .lc-app .room-card.solo {
+    grid-column: span 2;
+  }
+}
+/* Open now: friends are in it. */
+.lc-app .room-card[data-state='live'] {
+  border-color: color-mix(in srgb, var(--ok) 45%, var(--line));
+  background: color-mix(in srgb, var(--ok) 8%, var(--bg2));
+}
+.lc-app .room-card-live {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--muted);
+}
+.lc-app .room-card-live b {
+  color: var(--text);
+  font-weight: 600;
+}
+.lc-app .live-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 0 rgb(63 185 80 / 0.6);
+  animation: lc-live 2s ease-out infinite;
+}
+@keyframes lc-live {
+  70%,
+  100% {
+    box-shadow: 0 0 0 9px rgb(63 185 80 / 0);
+  }
+}
+/* Closed for now: a lapsed Clubhouse room. */
+.lc-app .room-card[data-state='closed'] :is(.room-card-name, .room-card-link) {
+  color: var(--muted);
+}
+/* Where the next room would be: a new one (Clubhouse), or what Clubhouse adds. */
+.lc-app :is(.room-card-new, .room-card-quiet) {
+  border-style: dashed;
+  background: transparent;
+}
+.lc-app a.room-card-new {
+  justify-content: center;
+  color: var(--text);
+  text-decoration: none;
+}
+.lc-app a.room-card-new:hover {
+  border-color: var(--muted);
+}
+.lc-app .room-card-new .room-card-name::before {
+  content: '+ ';
+  color: var(--accent);
+}
+.lc-app .room-card-quiet .room-card-name {
+  font-size: 20px;
+}
+.lc-app .room-card-quiet .more {
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+/* Your plan, in one quiet line under the rooms. */
+.lc-app .plan-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-top: 18px;
+  padding: 2px 2px 0;
+  color: var(--muted);
+}
+.lc-app .plan-strip-words {
+  margin: 0;
+  min-width: 0;
+}
+.lc-app .plan-strip-words b {
+  color: var(--text);
+  font-weight: 600;
+}
+.lc-app .plan-strip-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.lc-app .plan-strip :is(button, .button) {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+.lc-app .plan-strip .more {
+  margin-left: auto;
+}
+
+/* Play a CouchBot, under your rooms (home): the CouchBot's face (.cb-av,
+   front/home/home.css), what it is, the level (couchbots.css's picker, the
+   setting) and the main act, a key per game. On a laptop the words and the
+   level sit beside the two keys; on anything narrower the keys go under them,
+   still side by side. */
+.lc-app .cb-dash {
+  --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E");
+  display: grid;
+  /* The words and the level picker on the left, the four games two by two on the right. */
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-areas:
+    'face words games'
+    'face level games'
+    'note note note';
+  align-items: start;
+  gap: 14px 20px;
+  margin-top: 22px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--bg2);
+}
+.lc-app .cb-dash > .cb-av {
+  grid-area: face;
+}
+.lc-app .cb-dash-words {
+  grid-area: words;
+}
+.lc-app .cb-dash-words p {
+  margin: 6px 0 0;
+  max-width: 46ch;
+  font-size: 14px;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+.lc-app .cb-dash-level {
+  grid-area: level;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 12px;
+  max-width: 400px;
+}
+.lc-app .cb-dash-pick {
+  min-width: 0;
+  min-height: 48px;
+}
+/* How the levels differ: the level dialog (KNCouchBots.openLevels), a quiet
+   text link (button.link) under the picker. */
+.lc-app button.cb-dash-how {
+  justify-self: start;
+  padding: 2px 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+}
+.lc-app button.cb-dash-how:hover {
+  color: var(--text);
+  text-decoration-color: currentColor;
+  filter: none;
+}
+.lc-app button.cb-dash-how:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.lc-app :is(.cb-dash > .cb-dash-games, .cb-dash-phone) {
+  grid-area: games;
+  align-self: stretch;
+}
+.lc-app .cb-dash-games {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+/* A game's key: its name, big, and the level it plays at. Neither is the
+   primary: both are raised, neither is blue (in the room, blue is Player 2). */
+.lc-app .cb-dash .cb-game-key {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 112px;
+  padding: 16px 16px 18px;
+  border: 1px solid #323d50;
+  border-radius: 8px;
+  background: #1c2431;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  --key-lip-color: rgb(0 0 0 / 0.38);
+}
+.lc-app .cb-dash .cb-game-key:hover {
+  border-color: rgb(242 184 128 / 0.65);
+  background: #212a39;
+  filter: none;
+}
+.lc-app .cb-dash .cb-game-key:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.lc-app .cb-game-name {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font: 700 27px/1 var(--display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.lc-app .cb-game-key:hover .cb-arrow {
+  transform: translateX(3px);
+}
+.lc-app .cb-game-vs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--soft);
+}
+/* The level's bars, warmed to the lamp (no player sits here). */
+.lc-app .cb-game-bars {
+  --cb-size: 13px;
+  display: inline-flex;
+  flex: none;
+  min-width: calc(13px * 11 / 6);
+  color: var(--cb-lamp, #f2b880);
+}
+.lc-app .cb-game-bars .cb-bars[data-level='unfair'] {
+  color: var(--cb-hot, #ff8552);
+}
+.lc-app .cb-game-ready {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ok);
+}
+.lc-app .cb-game-ready::before {
+  content: '';
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  -webkit-mask: var(--icon-check) center / contain no-repeat;
+  mask: var(--icon-check) center / contain no-repeat;
+}
+/* Once one key says so, every key keeps the line's room: the names line up. */
+.lc-app .cb-dash-games.has-ready .cb-game-ready {
+  display: inline-flex;
+  visibility: hidden;
+}
+.lc-app .cb-dash-games.has-ready [data-ready] .cb-game-ready {
+  visibility: visible;
+}
+/* A phone's keys send the link (home/home.js): the share mark, not the arrow. */
+.lc-app .cb-dash .cb-game-key.send-later {
+  min-height: 84px;
+}
+.lc-app .cb-game-key.send-later::before {
+  content: none;
+}
+.lc-app .cb-game-key.send-later .cb-game-vs::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: var(--icon-share) center / contain no-repeat;
+  mask: var(--icon-share) center / contain no-repeat;
+}
+.lc-app .cb-dash-phone-note {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.lc-app .cb-dash-phone .send-note {
+  text-align: left;
+}
+.lc-app .cb-dash .room-card-note {
+  grid-area: note;
+}
+@media (max-width: 960px) {
+  .lc-app .cb-dash {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'face words'
+      'level level'
+      'games games'
+      'note note';
+  }
+  .lc-app .cb-dash-level {
+    max-width: none;
+  }
+}
+@media (max-width: 520px) {
+  .lc-app .cb-dash {
+    padding: 18px 16px;
+  }
+  /* One key under the other, each the width of the card. */
+  .lc-app .cb-dash-games {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .lc-app .cb-dash .cb-game-key,
+  .lc-app .cb-dash .cb-game-key.send-later {
+    min-height: 0;
+    padding: 14px 16px 16px;
+  }
+  .lc-app .cb-game-name {
+    font-size: 24px;
+  }
+  /* Stacked, nothing to line up with: only the ready key keeps the line. */
+  .lc-app .cb-dash-games.has-ready .cb-game-key:not([data-ready]) .cb-game-ready {
+    display: none;
+  }
+}
+
+/* /start with a CouchBot challenge: who's waiting, and Change. */
+.lc-app .cb-chip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 18px;
+  padding: 6px 16px 6px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg2);
+  font: 700 16px/1.1 var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.lc-app .cb-chip:not(:has(.cb-chip-face)) {
+  padding-left: 16px;
+  border-radius: 14px;
+}
+.lc-app .cb-chip-face {
+  --chip-face: var(--cb-lamp, #f2b880);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--chip-face) 20%, var(--bg));
+  box-shadow: 0 0 0 2px var(--chip-face);
+}
+.lc-app .cb-chip-face:has([data-level='unfair']) {
+  --chip-face: var(--cb-hot, #ff8552);
+}
+.lc-app .cb-chip-face .cb-face {
+  --cb-size: 25px;
+  margin-top: 2px;
+}
+.lc-app .cb-chip a {
+  font:
+    500 14px/1 'IBM Plex Sans',
+    system-ui,
+    sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+  text-underline-offset: 3px;
+}
+.lc-app .cb-chip a:hover {
+  color: var(--text);
+}
+
+/* ── Clips: 9:16 tiles (static/clip-kit.js): a link to the clip's page, or
+   one that plays in place. The poster is an <img> until the clip plays. ── */
+
+.lc-app .clips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 22px 14px;
+  margin-top: 18px;
+}
+.lc-app .clips:empty {
+  display: none;
+}
+.lc-app .clip {
+  margin: 0;
+  min-width: 0;
+}
+.lc-app .clip-frame {
+  display: block;
+  position: relative;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #000;
+  box-shadow: none;
+}
+.lc-app .clip-frame video,
+.lc-app .clip-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+.lc-app .clip-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.55), transparent 40%);
+  color: #fff;
+}
+.lc-app .clip-play:hover {
+  filter: none;
+}
+/* A tile that opens the clip's page. */
+.lc-app a.clip-frame {
+  transition: border-color var(--lc-mid) var(--lc-ease);
+}
+.lc-app a.clip-frame:hover {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+}
+.lc-app a.clip-frame:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.lc-app .clip-play:focus-visible {
+  outline-offset: -2px;
+}
+.lc-app .clip-play i {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgb(14 18 24 / 0.72);
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.85);
+}
+.lc-app .clip-play i::before {
+  content: '';
+  margin-left: 4px;
+  border-style: solid;
+  border-width: 9px 0 9px 14px;
+  border-color: transparent transparent transparent #fff;
+}
+.lc-app .clip-len {
+  position: absolute;
+  top: auto;
+  right: auto;
+  left: 8px;
+  bottom: 8px;
+  z-index: auto;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font: 700 15px/1 var(--display);
+  letter-spacing: 0.06em;
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+  pointer-events: none;
+}
+.lc-app .clip figcaption {
+  display: grid;
+  gap: 2px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.lc-app .clip figcaption a {
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.lc-app .clip figcaption a:hover {
+  color: var(--accent);
+}
+/* A clip's own Share / Save / Download (one session's page). */
+.lc-app .clip .acts {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  margin-top: 8px;
+}
+.lc-app .clip .hint {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+/* ── Sessions: a row each ─────────────────────────────────────────────── */
+
+.lc-app .sessions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lc-app .sessions:empty {
+  display: none;
+}
+.lc-app .session {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 4px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  text-decoration: none;
+}
+.lc-app a.session::after {
+  content: '›';
+  font: 700 26px/1 var(--display);
+  color: var(--muted);
+  transition:
+    transform var(--lc-mid) var(--lc-ease),
+    color var(--lc-fast) linear;
+}
+.lc-app a.session:hover {
+  background: var(--bg2);
+}
+.lc-app a.session:hover::after {
+  color: var(--text);
+  transform: translateX(3px);
+}
+.lc-app a.session:hover .session-title {
+  color: var(--accent);
+}
+.lc-app .session-body {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+.lc-app .session-when {
+  font: 600 13px/1 var(--display);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.lc-app .session-title {
+  font: 700 22px/1.1 var(--display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.lc-app .session-more {
+  font-size: 14px;
+  color: var(--muted);
+}
+.lc-app .session-more:empty {
+  display: none;
+}
+/* A session's results (beta) in one quiet line, on /sessions. */
+.lc-app .session-contents {
+  font-size: 14px;
+  color: var(--muted);
+}
+/* Its first few snaps and clips as little prints, a bit crooked, like the
+   prints on a session's page (clip-kit.js sessionRow). A snap is landscape
+   with its winner's seat colour under it; a clip is portrait with a play mark. */
+.lc-app .session-prints {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 8px;
+}
+.lc-app .session-print {
+  --seat: var(--muted);
+  position: relative;
+  display: block;
+  flex: none;
+  padding: 3px 3px 8px;
+  border-radius: 2px;
+  background: #f4f0e6;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.45);
+  transform: rotate(-3deg);
+  transition: transform var(--lc-mid) var(--lc-ease);
+}
+.lc-app .session-print:nth-child(2n) {
+  transform: rotate(2.5deg);
+}
+.lc-app .session-print:nth-child(3n) {
+  transform: rotate(-1.5deg);
+}
+.lc-app .session-print:nth-child(5n) {
+  transform: rotate(3deg);
+}
+.lc-app .session-print img {
+  display: block;
+  width: 70px;
+  height: 52px;
+  object-fit: cover;
+  background: #1b1d22;
+}
+.lc-app .session-print-clip img {
+  width: 30px;
+}
+.lc-app .session-print-snap::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  bottom: 3px;
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--seat);
+}
+.lc-app .session-print[data-port='0'] {
+  --seat: var(--p1, #e5484d);
+}
+.lc-app .session-print[data-port='1'] {
+  --seat: var(--p2, #3b82f6);
+}
+.lc-app .session-print[data-port='2'] {
+  --seat: var(--p3, #f5c518);
+}
+.lc-app .session-print[data-port='3'] {
+  --seat: var(--p4, #3fb950);
+}
+.lc-app .session-print-play {
+  position: absolute;
+  inset: 3px 3px 8px;
+  display: grid;
+  place-items: center;
+}
+.lc-app .session-print-play::before {
+  content: '';
+  margin-left: 2px;
+  border-style: solid;
+  border-width: 6px 0 6px 9px;
+  border-color: transparent transparent transparent #fff;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.7));
+}
+.lc-app a.session:hover .session-print {
+  transform: rotate(0deg) translateY(-2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-app a.session:hover .session-print {
+    transform: none;
+  }
+}
+.lc-app .session-prints-more {
+  color: var(--muted);
+  font: 700 15px/1 var(--display);
+  letter-spacing: 0.04em;
+}
+/* View session: the row's way in, in place of the arrow. */
+.lc-app .session-view {
+  flex: none;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    border-color var(--lc-fast) linear,
+    color var(--lc-fast) linear;
+}
+.lc-app a.session:hover .session-view {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+  color: var(--accent);
+}
+.lc-app a.session:has(> .session-view)::after {
+  display: none;
+}
+/* Narrower: the prints go under the lines. */
+@media (max-width: 900px) {
+  .lc-app a.session:has(> .session-view) {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+  .lc-app .session-view {
+    order: 2;
+  }
+  .lc-app .session-prints {
+    order: 3;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    row-gap: 12px;
+    padding: 2px 4px 4px;
+  }
+}
+/* A phone: the arrow in place of View session. */
+@media (max-width: 640px) {
+  .lc-app a.session:has(> .session-view)::after {
+    display: block;
+    order: 2;
+  }
+  .lc-app .session-view {
+    display: none;
+  }
+}
+.lc-app .session-contents .results-beta {
+  margin-left: 8px;
+  padding: 2px 5px 1px;
+  font-size: 11px;
+  vertical-align: 1px;
+}
+.lc-app .pill {
+  flex: none;
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgb(90 168 255 / 0.14);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.lc-app .pill.quiet {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--muted);
+  font-weight: 400;
+}
+.lc-app .pill.live {
+  background: rgb(63 185 80 / 0.14);
+  color: var(--ok);
+}
+.lc-app .pill:empty {
+  display: none;
+}
+
+/* ── A room's page (/rooms/<key>, /rooms/new) ─────────────────────────── */
+
+.lc-app .room-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 22px;
+}
+.lc-app .room-hero-crest:empty {
+  display: none;
+}
+.lc-app .room-hero-crest svg {
+  display: block;
+  width: 84px;
+  height: auto;
+}
+.lc-app .room-hero-words {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+.lc-app .room-hero-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 10px 0 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.lc-app .room-hero-link:not(:has(:not(:empty))) {
+  display: none;
+}
+/* The invite link to copy, under the room's name. */
+.lc-app .room-hero-share {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+.lc-app .room-hero-share[hidden] {
+  display: none;
+}
+.lc-app .room-hero-share .hint {
+  margin: 0;
+}
+.lc-app .room-hero-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.lc-app .room-hero-acts[hidden] {
+  display: none;
+}
+/* A free room: what Clubhouse adds, once, over the room's nights. */
+.lc-app .room-free-line {
+  margin: 28px 0 0;
+}
+.lc-app .room-free-nights {
+  margin: 32px 0 0;
+}
+.lc-app .cols {
+  display: grid;
+  gap: 14px;
+}
+.lc-app .col {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+}
+@media (min-width: 860px) {
+  .lc-app .cols {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+.lc-app .card > .label + .field,
+.lc-app .card > .field:first-child {
+  margin-top: 0;
+}
+/* A link to copy (LCShell.copyBox): the lobby's invite box (lobby.css
+   .seat-invite-box), on the signed-in pages. */
+.lc-app .copy-box {
+  --icon-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z'/%3E%3C/svg%3E");
+  --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E");
+  --icon-share: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 7.8 6.2l1.4 1.4L11 5.8V15h2V5.8l1.8 1.8 1.4-1.4zM5 10v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V10h-3v2h1v8H7v-8h1v-2z'/%3E%3C/svg%3E");
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  max-width: 460px;
+  min-height: 44px;
+  padding: 3px;
+  border: 1px solid #334055;
+  border-radius: 8px;
+  background: #0e141d;
+  cursor: pointer;
+  transition: border-color 0.12s;
+}
+.lc-app .copy-box:hover,
+.lc-app .copy-box:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+}
+/* Keyboard focus is a ring, not the hover's border. */
+.lc-app .copy-box:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.lc-app .copy-box input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 36px;
+  padding: 0 4px 0 10px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font:
+    500 15px/1 'IBM Plex Sans',
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.lc-app .copy-box input::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.lc-app .copy-box.clipped input {
+  -webkit-mask-image: linear-gradient(to right, transparent 6px, #000 30px);
+  mask-image: linear-gradient(to right, transparent 6px, #000 30px);
+}
+.lc-app .copy-box-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  min-width: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  font:
+    600 14px/1 'IBM Plex Sans',
+    system-ui,
+    sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+}
+.lc-app .copy-box-btn::before {
+  content: '';
+  flex: none;
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  -webkit-mask: var(--icon-copy) center / contain no-repeat;
+  mask: var(--icon-copy) center / contain no-repeat;
+}
+.lc-app .copy-box-share::before {
+  -webkit-mask-image: var(--icon-share);
+  mask-image: var(--icon-share);
+}
+.lc-app .copy-box:hover .copy-box-btn {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.lc-app .copy-box-btn[data-done] {
+  background: color-mix(in srgb, var(--ok) 16%, transparent);
+  color: var(--ok);
+}
+.lc-app .copy-box-btn[data-done]::before {
+  -webkit-mask-image: var(--icon-check);
+  mask-image: var(--icon-check);
+}
+.lc-app .link-box {
+  display: block;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.lc-app .code {
+  margin: 0;
+  font: 700 40px/1 var(--display);
+  letter-spacing: 0.24em;
+}
+.lc-app .code.off {
+  font-size: 22px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+/* What Clubhouse adds, on a free account: the fields, quietly, and one button. */
+.lc-app .locked-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lc-app .locked-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.lc-app .locked-list li > span:last-child {
+  color: var(--muted);
+  font-size: 14px;
+  text-align: right;
+  white-space: nowrap;
+}
+/* A new room: the form, and its crest as you type. */
+.lc-app .create-crest {
+  display: grid;
+  place-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.lc-app .create-crest svg {
+  display: block;
+  width: 132px;
+  height: auto;
+}
+
+/* ── One session (/sessions/<id>) ─────────────────────────────────────── */
+
+/* The crest and the title on the left, the phone card on the right. */
+.lc-app .detail-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 24px 40px;
+}
+.lc-app .detail-name {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+.lc-app .detail-crest {
+  flex: none;
+}
+.lc-app .detail-crest svg {
+  display: block;
+  width: 72px;
+  height: auto;
+}
+.lc-app .detail-words {
+  flex: 1;
+  min-width: 0;
+}
+.lc-app .detail-head .phone-card {
+  max-width: 400px;
+  margin-top: 0;
+  padding: 16px;
+  gap: 16px;
+}
+.lc-app .detail-head .qr {
+  width: 116px;
+  height: 116px;
+}
+.lc-app .detail-head .card-title {
+  font-size: 19px;
+}
+.lc-app .detail-head .phone-copy .acts {
+  margin-top: 10px;
+}
+@media (max-width: 860px) {
+  .lc-app .detail-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lc-app .detail-head .phone-card {
+    max-width: 560px;
+  }
+}
+@media (max-width: 720px) {
+  .lc-app .detail-name {
+    gap: 14px;
+  }
+  .lc-app .detail-crest svg {
+    width: 56px;
+  }
+}
+.lc-app .phone-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  max-width: 560px;
+  margin-top: 26px;
+}
+.lc-app .qr {
+  flex: none;
+  width: 148px;
+  height: 148px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #fff;
+}
+.lc-app .qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lc-app .phone-copy {
+  min-width: 0;
+}
+.lc-app .night-moments .hint {
+  margin-top: 16px;
+}
+/* Where to next, under everything. */
+.lc-app .next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 32px;
+}
+/* Already on a phone: no QR to scan. Each clip has its own Share and Save. */
+@media (hover: none) and (pointer: coarse) {
+  .lc-app .phone-card {
+    display: none;
+  }
+}
+
+/* ── One clip (/clips/<id>) ───────────────────────────────────────────── */
+
+/* The player on the left; what it is, its buttons and where next beside it. */
+.lc-app .clip-page {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 28px 44px;
+}
+.lc-app .clip-stage {
+  width: min(380px, calc(76vh * 9 / 16));
+}
+.lc-app .clip-stage .clip-frame {
+  border-radius: var(--radius-card);
+}
+.lc-app .clip-stage .clip-play i {
+  width: 68px;
+  height: 68px;
+}
+.lc-app .clip-stage .clip-play i::before {
+  margin-left: 6px;
+  border-width: 13px 0 13px 21px;
+}
+.lc-app .clip-stage .clip-len {
+  left: 14px;
+  bottom: 14px;
+  font-size: 18px;
+}
+.lc-app .clip-about {
+  min-width: 0;
+  padding-top: 6px;
+}
+.lc-app .clip-acts .acts {
+  margin-top: 22px;
+}
+.lc-app .clip-acts .acts .hint,
+.lc-app .clip-acts .acts .note {
+  flex-basis: 100%;
+  margin: 0;
+}
+.lc-app .clip-about .next {
+  margin-top: 28px;
+}
+.lc-app .clip-more .clips {
+  margin-top: 16px;
+}
+@media (max-width: 720px) {
+  .lc-app .clip-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lc-app .clip-stage {
+    justify-self: center;
+    width: min(100%, calc(68vh * 9 / 16));
+  }
+  .lc-app .clip-about {
+    padding-top: 0;
+  }
+  .lc-app .clip-acts .acts > button {
+    flex: 1 1 auto;
+  }
+}
+
+/* ── Account (/account): your name, plan and purchases ────────────────── */
+
+.lc-app .name-box,
+.lc-app .plan-box {
+  max-width: 560px;
+  margin-top: 18px;
+}
+.lc-app .plan-box[data-plan='clubhouse'],
+.lc-app .plan-box[data-plan='day'] {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+}
+.lc-app .plan-name {
+  margin: 0;
+  font: 700 30px/1 var(--display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.lc-app .plan-words {
+  margin: 8px 0 0;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+/* "Cancel Clubhouse" asks once, in the card, before going to Stripe. */
+.lc-app .confirm {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.lc-app #cancel-reason {
+  resize: vertical;
+}
+.lc-app .confirm p {
+  margin: 0;
+  color: var(--soft);
+}
+.lc-app .amount {
+  font: 700 22px/1 var(--display);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.lc-app .receipt {
+  min-width: 82px;
+  text-align: right;
+}
+.lc-app .small-print {
+  margin: 22px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.lc-app .small-print a {
+  color: var(--text);
+}
+
+/* ── Checkout (/checkout) and sign-in (/start) ────────────────────────── */
+
+.lc-narrow .card {
+  margin-top: 14px;
+}
+.lc-narrow h1 + .card,
+.lc-narrow .lede + .card {
+  margin-top: 26px;
+}
+.lc-app .plan-price {
+  display: block;
+  font: 700 34px/1 var(--display);
+  letter-spacing: 0.02em;
+}
+.lc-app .plan-price small {
+  font-size: 20px;
+  color: var(--muted);
+}
+.lc-app .plan-pitch {
+  margin: 10px 0 0;
+  color: var(--soft);
+}
+.lc-app .pay {
+  margin-top: 14px;
+  text-align: center;
+}
+.lc-app .said {
+  text-align: center;
+}
+.lc-app .said p {
+  margin: 0;
+}
+.lc-app .said-title {
+  font-weight: 600;
+}
+.lc-app .said .hint:empty,
+.lc-app .said .acts:empty {
+  display: none;
+}
+.lc-app .said .hint {
+  margin-top: 4px;
+}
+.lc-app .to-room {
+  margin-top: 18px;
+}
+/* Clerk's sign-in card, sitting on the page rather than floating. */
+.lc-app .signin-slot {
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  margin-top: 18px;
+}
+.lc-app :is(.cl-rootBox, .cl-cardBox) {
+  width: 100%;
+  max-width: 400px;
+}
+/* /start: Clerk's card sits inside ours: no second box, just its two buttons. */
+.lc-app .signin-card .signin-slot {
+  min-height: 100px;
+  margin-top: 0;
+}
+.lc-app .signin-card .signin-slot:empty::before {
+  content: 'Loading sign-in…';
+  color: var(--muted);
+  font-size: 14px;
+}
+.lc-app .signin-card :is(.cl-rootBox, .cl-cardBox) {
+  max-width: none;
+}
+.lc-app .signed-as {
+  margin: 0 0 12px;
+  text-align: center;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.lc-app .signed-as b {
+  color: var(--text);
+  font-weight: 600;
+}
+.lc-app .returning {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+.lc-app .signin-card:has(#signed-in:not([hidden])) .returning {
+  display: none;
+}
+.lc-app .mobile-hint {
+  display: none;
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--warn) 7%, transparent);
+  font-size: 14px;
+  color: var(--soft);
+  text-align: center;
+}
+@media (any-pointer: coarse) and (not (any-pointer: fine)) {
+  .lc-app .mobile-hint {
+    display: block;
+  }
+}
+.lc-app .clickwrap {
+  margin: 14px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: center;
+}
+.lc-narrow .note {
+  text-align: center;
+}
+.lc-app .who-line {
+  margin: 26px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* ── Checkout's sell and welcome (static/checkout.js) ─────────────────── */
+
+.lc-app .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.lc-main.lc-narrow.lc-buy {
+  max-width: 640px;
+  padding-bottom: 24px;
+}
+/* The two plans, side by side: the couch each one buys, its price and term. */
+.lc-app .plan-pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 28px 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.lc-app .plan-opt {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 14px 14px 16px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--bg2);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.lc-app .plan-opt:hover {
+  border-color: var(--muted);
+}
+.lc-app .plan-opt[data-picked] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, var(--bg2));
+}
+.lc-app .plan-opt:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.lc-app .plan-opt input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+/* The picked one says so, in a corner. */
+.lc-app .plan-opt[data-picked]::after {
+  content: '✓';
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.lc-app .plan-opt-couch img {
+  display: block;
+  width: 100%;
+  max-width: 190px;
+  height: auto;
+  margin: 0 auto 4px;
+}
+.lc-app .plan-opt-name {
+  font: 700 22px/1 var(--display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.lc-app .plan-opt-price {
+  margin-top: 4px;
+  font: 700 36px/1 var(--display);
+  color: #f2b880;
+}
+.lc-app .plan-opt-price small {
+  font-size: 18px;
+  color: var(--muted);
+}
+.lc-app .plan-opt-term {
+  font-size: 14px;
+  color: var(--soft);
+}
+.lc-app .plan-opt-fit {
+  margin-top: 8px;
+  font: 600 13px/1 var(--display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.lc-app .plan-gets {
+  margin-top: 14px;
+}
+/* What a plan gets you: a check per line, the lead in bold. */
+.lc-app .gets {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lc-app .gets li {
+  position: relative;
+  padding-left: 28px;
+  color: var(--soft);
+}
+.lc-app .gets li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.32em;
+  width: 16px;
+  height: 16px;
+  background: var(--ok);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.5l3.5 3.5 7.5-8' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.5l3.5 3.5 7.5-8' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+.lc-app .gets strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.lc-app .plan-gets .hint {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+/* What they already have, when it changes the answer. */
+.lc-app .plan-already {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--bg2);
+  color: var(--soft);
+}
+.lc-app .plan-already strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.lc-app .pay-trust {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.lc-app .plan-switch {
+  margin: 18px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+.lc-app .plan-switch button.link {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-size: inherit;
+}
+/* The questions a host asks before paying. */
+.lc-app .faq {
+  margin-top: 44px;
+}
+.lc-app .faq > .label {
+  margin-bottom: 8px;
+}
+.lc-app .faq details {
+  border-top: 1px solid var(--line);
+}
+.lc-app .faq details:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+.lc-app .faq summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 0;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.lc-app .faq summary::-webkit-details-marker {
+  display: none;
+}
+.lc-app .faq summary::after {
+  content: '+';
+  flex: none;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--muted);
+}
+.lc-app .faq details[open] summary::after {
+  content: '−';
+}
+.lc-app .faq details p {
+  margin: 0 0 14px;
+  max-width: 60ch;
+  color: var(--soft);
+}
+
+/* Back from Stripe: checking, then the welcome. */
+.lc-app .welcome-wait {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin-top: 40px;
+  text-align: center;
+}
+.lc-app .welcome-wait p {
+  margin: 0;
+}
+.lc-app .welcome-wait .hint:empty {
+  display: none;
+}
+.lc-app .welcome-spin {
+  width: 28px;
+  height: 28px;
+  margin-bottom: 8px;
+  border: 3px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: lc-buy-spin 0.9s linear infinite;
+}
+.lc-app .welcome-wait:not([data-busy]) .welcome-spin {
+  display: none;
+}
+@keyframes lc-buy-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.lc-app .welcome-done {
+  text-align: center;
+}
+.lc-app .welcome-couch img {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  margin: 0 auto 10px;
+  animation: lc-buy-in 0.5s var(--lc-ease, ease-out) both;
+}
+@keyframes lc-buy-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+.lc-app .welcome-done .lede {
+  margin-inline: auto;
+  color: var(--soft);
+  font-size: 17px;
+}
+.lc-app .welcome-gets {
+  width: fit-content;
+  max-width: 100%;
+  margin: 22px auto 0;
+  text-align: left;
+}
+.lc-app .welcome-next {
+  margin-top: 26px;
+  text-align: left;
+}
+.lc-app .welcome-next > .label {
+  margin-bottom: 10px;
+  color: var(--accent);
+}
+.lc-app .welcome-next-lead {
+  margin: 0 0 12px;
+  color: var(--soft);
+}
+.lc-app .welcome-next .copy-box {
+  margin-bottom: 4px;
+}
+.lc-app .welcome-done .small-print {
+  text-align: center;
+}
+/* A phone: the two plans stay side by side, smaller, so Pay stays near. */
+@media (max-width: 560px) {
+  .lc-app .plan-pick {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .lc-app .plan-opt {
+    padding: 10px 8px 12px;
+  }
+  .lc-app .plan-opt-couch img {
+    max-width: 120px;
+  }
+  .lc-app .plan-opt-name {
+    font-size: 18px;
+  }
+  .lc-app .plan-opt-price {
+    font-size: 28px;
+  }
+  .lc-app .plan-opt-term {
+    font-size: 13px;
+  }
+  .lc-app .plan-opt-fit {
+    display: none;
+  }
+  .lc-app .plan-opt[data-picked]::after {
+    top: 6px;
+    right: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-app .welcome-spin,
+  .lc-app .welcome-couch img {
+    animation: none;
+  }
+  .lc-app .plan-opt {
+    transition: none;
+  }
+}
+
+/* ── The footer (static/lc-shell.js) ──────────────────────────────────── */
+
+.lc-app .lc-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  margin-top: 72px;
+  padding: 22px 0 32px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--muted);
+}
+.lc-app .lc-foot p {
+  margin: 0;
+}
+.lc-app .lc-foot nav {
+  display: flex;
+  gap: 18px;
+}
+.lc-app .lc-foot a {
+  color: var(--muted);
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 3px;
+}
+.lc-app .lc-foot a:hover {
+  color: var(--text);
+  text-decoration-color: currentColor;
+}
+.lc-app .sendoff + .lc-foot {
+  margin-top: 88px;
+}
+
+/* ── Small adjustments ────────────────────────────────────────────────── */
+
+.lc-app .flush {
+  margin-top: 0;
+}
+.lc-app .below {
+  margin-top: 26px;
+}
+.lc-app .slim {
+  max-width: 560px;
+}
+
+/* ── Loading: shapes where things will be ─────────────────────────────── */
+
+.lc-app .sk {
+  display: inline-block;
+  border-radius: 4px;
+  /* Lighter than both grounds it sits on (--bg and a card's --bg2). */
+  background: linear-gradient(90deg, #1c2430 20%, #283241 50%, #1c2430 80%) 0 0 / 250% 100%;
+  animation: lc-sweep 1.6s ease-in-out infinite;
+}
+@keyframes lc-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+.lc-app .sk-name {
+  width: 3.6em;
+  height: 0.72em;
+  vertical-align: baseline;
+}
+.lc-app .sk-room-name {
+  width: 9em;
+  height: 22px;
+}
+.lc-app .sk-plan {
+  width: 5em;
+  height: 26px;
+}
+.lc-app .sk-line {
+  display: block;
+  width: 100%;
+  height: 0.85em;
+  margin-top: 0.45em;
+}
+.lc-app .sk-line.short {
+  width: 62%;
+}
+.lc-app .sk-strip {
+  width: min(420px, 80%);
+  height: 14px;
+}
+.lc-app .sk-button {
+  width: 132px;
+  height: 40px;
+}
+.lc-app .clips .sk-clip {
+  aspect-ratio: 9 / 16;
+  border-radius: 8px;
+}
+.lc-app .sk-row {
+  display: grid;
+  gap: 8px;
+  padding: 16px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.lc-app .sk-when {
+  width: 128px;
+  height: 11px;
+}
+.lc-app .sk-title {
+  width: min(280px, 70%);
+  height: 18px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-app .sk,
+  .lc-app .live-dot {
+    animation: none;
+  }
+}
+
+/* ── Phones ───────────────────────────────────────────────────────────── */
+
+@media (max-width: 720px) {
+  .lc-app {
+    --gutter: 16px;
+  }
+  /* The logo and the account menu on top; the nav keeps its own row. */
+  .lc-app .lc-top {
+    flex-wrap: wrap;
+    min-height: 0;
+    padding-top: 12px;
+  }
+  /* No nav under it (checkout, sign-in, signed out): the logo keeps its air. */
+  .lc-app .lc-top:not(:has(.lc-nav:not([hidden]))) {
+    padding-bottom: 12px;
+  }
+  .lc-app .lc-top .brand.longcouch-brand {
+    --lc-max-h: 28px;
+  }
+  .lc-nav {
+    order: 3;
+    flex: 1 0 100%;
+    gap: 22px;
+    min-height: 44px;
+  }
+  .lc-app .lc-nav a {
+    font-size: 14px;
+    letter-spacing: 0.12em;
+  }
+  /* The account menu is the photo or initial alone. */
+  .lc-me-name,
+  .lc-me-caret {
+    display: none;
+  }
+  .lc-app button.lc-me-btn {
+    padding: 4px;
+  }
+  .lc-main {
+    padding-top: 26px;
+  }
+  .lc-main.lc-narrow {
+    padding-top: 30px;
+  }
+  .lc-app h1 {
+    font-size: 44px;
+  }
+  .lc-narrow h1 {
+    font-size: 38px;
+  }
+  .lc-app .sec {
+    margin-top: 44px;
+  }
+  .lc-app .room-card-acts .button.big,
+  .lc-app .room-card-acts button.big {
+    flex: 1 1 100%;
+  }
+  .lc-app .plan-strip .more {
+    margin-left: 0;
+  }
+  /* Home's clips scroll sideways, the next one peeking. */
+  .lc-app .clips.strip {
+    display: flex;
+    gap: 12px;
+    margin-right: calc(-1 * var(--gutter));
+    padding-right: var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .lc-app .clips.strip::-webkit-scrollbar {
+    display: none;
+  }
+  .lc-app .clips.strip > * {
+    flex: 0 0 42%;
+    scroll-snap-align: start;
+  }
+  .lc-app .clips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lc-app .room-hero-crest svg {
+    width: 64px;
+  }
+  .lc-app .room-hero-acts {
+    flex: 1 1 100%;
+  }
+  .lc-app .room-hero-acts > * {
+    flex: 1 1 auto;
+  }
+  .lc-app .lc-tabs {
+    gap: 22px;
+  }
+  .lc-app .locked-list li {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .lc-app .locked-list li > span:last-child {
+    text-align: left;
+  }
+  .lc-app .phone-card {
+    flex-direction: column;
+    text-align: center;
+  }
+  .lc-app .phone-card .acts {
+    justify-content: center;
+  }
+  /* Purchases: the amount and the receipt drop under the name. */
+  .lc-app .buys .session {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .lc-app .buys .session-body {
+    flex-basis: 100%;
+  }
+  .lc-app .receipt {
+    min-width: 0;
+    margin-left: auto;
+  }
+  .lc-app .lc-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: 56px;
+  }
+  .lc-app .sendoff + .lc-foot {
+    margin-top: 56px;
+  }
+}
+@media (max-width: 420px) {
+  .lc-app .field-pair {
+    grid-template-columns: 1fr;
+  }
+}

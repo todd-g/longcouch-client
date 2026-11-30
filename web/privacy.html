@@ -1,0 +1,235 @@
+<!doctype html>
+<!-- DRAFT — not yet reviewed by a lawyer. Do not launch on this text.
+     The privacy notice, /privacy. Plain language on purpose, like /terms.
+     Every claim here is checked against the code: when what the site
+     collects, keeps or sends changes, change this page in the same PR. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy · Long Couch</title>
+    <meta name="description" content="What Long Couch collects, who else handles it, and how long it's kept." />
+    <meta name="theme-color" content="#0e1218" />
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/static/couch.css" />
+    <link rel="stylesheet" href="/static/doc.css" />
+    <link rel="stylesheet" href="/static/guides.css" />
+    <link rel="stylesheet" href="/static/longcouch-brand.css" />
+    <script src="/static/lc-account.js" defer></script>
+    <script src="/static/lc-enter.js" defer></script>
+    <script src="/static/lc-shell.js" defer></script>
+    <script src="/static/longcouch-brand.min.js" defer></script>
+    <script src="/lc-stats.js" defer></script>
+  </head>
+  <body>
+    <a class="gd-skip" href="#gd-content">Skip to content</a>
+    <!-- The guides' top bar (scripts/build-guides.mjs topBar), drawn signed
+         out; static/lc-shell.js signs it in when this browser is. -->
+    <header class="gd gd-top" data-lc-site>
+      <div class="gd-top-in">
+        <a class="brand gd-brand" href="/">Long Couch</a>
+        <nav class="gd-top-nav" aria-label="Site" data-lc-nav>
+          <a href="/">Home</a>
+          <a href="/guides">Guides</a>
+          <a href="/stories">Stories</a>
+        </nav>
+        <span class="gd-top-gap"></span>
+        <a class="gd-top-signin" href="/start?next=home" data-lc-end>Sign in</a>
+      </div>
+    </header>
+    <main class="doc-main" id="gd-content">
+      <h1>Privacy</h1>
+      <p class="lede">Last updated November 29, 2026</p>
+      <p class="draft" role="note">
+        Draft. This notice hasn't been reviewed by a lawyer yet and may change before launch.
+      </p>
+
+      <article class="doc">
+        <p>
+          This page says what Long Couch collects when you use it, why, who else handles it, and how long it's kept.
+        </p>
+
+        <h2 id="short">The short version</h2>
+        <ul>
+          <li>Your game files stay on your computer. They're never uploaded or sent to other players.</li>
+          <li>
+            Video chat goes straight between the players' browsers. We don't record it. Clips you choose to save and the
+            winner's photo are the exceptions, described below.
+          </li>
+          <li>A clip belongs to whoever saved it. We never show it to the others or publish it.</li>
+          <li>
+            To fix lag and crashes we keep logs of each game for about a week. Screenshots of the game are off unless
+            we ask you to turn them on while we look into a problem.
+          </li>
+          <li>
+            We use PostHog and Google Analytics to see how the site is used. If your browser sends Global Privacy
+            Control, neither one loads.
+          </li>
+        </ul>
+
+        <h2 id="account">Your account</h2>
+        <p>
+          Hosts sign in; friends who join a room don't need an account. Sign-in is handled by Clerk. From your account
+          we keep your email address, your first name, your photo, when you agreed to the terms, and the time zone your
+          browser reports (so emails arrive at a sensible hour).
+        </p>
+        <p>
+          Your first name and photo appear on your seat in a room, so the others there see them. Friends without an
+          account pick a name, and that's what the room shows.
+        </p>
+
+        <h2 id="rooms">Rooms and sessions</h2>
+        <p>
+          For each room we keep its name and link, its crest colors, its door code and who owns it. For each session
+          we keep who played, their names and seats, which game, when it started and ended, and who won. That history is
+          what your home page, Clips and Sessions show you.
+        </p>
+
+        <h2 id="video">Video and voice chat</h2>
+        <p>
+          Cameras and microphones connect straight between the players' browsers. Our server only helps them find each
+          other; the video and sound don't pass through it and aren't recorded. To find a route, browsers ask STUN
+          servers run by Cloudflare and Google for their public network address.
+        </p>
+        <p>
+          A direct connection means the other players' browsers can learn your network (IP) address. The game itself may
+          be relayed through Cloudflare's servers when a direct connection doesn't work.
+        </p>
+
+        <h2 id="clips">Clips</h2>
+        <ul>
+          <li>
+            While a game runs, your browser keeps the last 25 seconds in memory. Pressing
+            <strong>Save clip</strong> keeps the 20 seconds before the press: the game, plus the faces and voices of the
+            players who are in clips. Nothing is sent until you save.
+          </li>
+          <li>
+            A saved clip downloads to your device and is also uploaded and kept privately for you, so you can watch it
+            later on another device. It's kept for <strong>14 days on Free</strong> and
+            <strong>90 days on a 3-day pass or Clubhouse</strong>, then deleted.
+          </li>
+          <li>
+            Only you can see your clips, through your own private link. That link works without signing in, so anyone
+            you give it to can watch them too. Clips are never shown to the other players or listed anywhere, and nobody
+            is told when you save one.
+          </li>
+          <li>
+            You're in clips unless you turn it off. Don't want to be? In the room, turn <strong>In clips</strong> off
+            under <strong>Video chat</strong>; during a game, open <strong>More options</strong> (···) and turn
+            <strong>Include me in clips</strong> off. The others' browsers then show a name card instead of your face
+            and leave your voice out, and anything already in their memory is thrown away. Clips saved before you opted
+            out stay with whoever saved them.
+          </li>
+        </ul>
+
+        <h2 id="winner-photo">Winner's photo</h2>
+        <p>
+          In games that show results, when one player wins outright and their camera is on, the room counts down and
+          takes a photo from the winner's camera. Everyone in the room sees it. The winner's browser uploads it, and it's
+          kept privately with that session's results for as long as clips are (14 days on Free, 90 days on a 3-day pass
+          or Clubhouse), then deleted. With your camera off, no photo is taken.
+        </p>
+
+        <h2 id="diagnostics">Fixing lag, freezes and desyncs</h2>
+        <p>
+          While you play, the site sends us a running log: names, room and seat, your browser and device, connection
+          timing, the buttons each player pressed, and checksums of the game's state. That's how we find out why a game
+          lagged, froze or fell out of sync.
+        </p>
+        <p>
+          Screenshots of the game are off. If we're looking into a problem with you, we may ask you to turn them on;
+          then your browser sends a small screenshot of the game every few seconds. It shows the game screen only, never
+          your camera or your desktop. To stop them, open <strong>More options</strong> (···) in a room and turn
+          <strong>Diagnostic images</strong> off. That stops new screenshots from your browser; it doesn't delete ones
+          already sent.
+        </p>
+        <p>
+          Logs and screenshots are deleted about <strong>7 days</strong> after the game. A game that crashed, froze or
+          fell out of sync is kept while we look into it: 7 days after we've sorted it out, or once nobody has worked on
+          it for <strong>180 days</strong>. Diagnostic logs and screenshots are used only by us, to fix bugs. They're never
+          shared with AI or outside services.
+        </p>
+
+        <h2 id="feedback">Feedback</h2>
+        <p>
+          If you send feedback, we get your message, your email address if you give one, the page you were on, and the
+          details of your game (room, seat, browser, connection). We don't delete feedback on a schedule yet. Please
+          don't put anything in it you'd rather we didn't have.
+        </p>
+
+        <h2 id="email">Email</h2>
+        <p>
+          If you have an account, we may email you about getting started, your room and your sessions. Emails go out
+          through Resend. What we send depends on how you've used Long Couch (for example, whether you've hosted a game
+          or saved a clip), and we note which links in an email you click. Every email has an unsubscribe link.
+        </p>
+
+        <h2 id="paying">Paying</h2>
+        <p>
+          Stripe handles checkout and your card. We never see or store your card number. We keep a record of each
+          payment: the plan, the amount, the date and the receipt link. If tax is collected, Stripe asks for your
+          billing address.
+        </p>
+
+        <h2 id="site-analytics">Site analytics</h2>
+        <p>
+          PostHog and Google Analytics count visits and show us which pages and buttons people use. They get the pages
+          you open, what you click, your browser and device, and a rough location from your network address, and they
+          set an identifier in your browser so repeat visits count once. The private codes in clip, room and session
+          links are cut out before they see an address; a Clubhouse room's own name in its link is not.
+        </p>
+        <p>
+          PostHog also records <strong>session replays</strong>: a playback of how a page changed while you used it, so
+          we can see where people get stuck. Anything you type is hidden. Replays stop when a game starts and never run
+          on a clip link. They never include your camera, microphone or the game screen.
+        </p>
+        <p>
+          If your browser sends Global Privacy Control, neither service loads. Content blockers that block them stop
+          them too.
+        </p>
+
+        <h2 id="network">Your network address</h2>
+        <p>
+          Our servers see your IP address when you use the site. We use it to stop abuse, and store only a salted hash
+          of it with logs and feedback.
+        </p>
+
+        <h2 id="on-your-computer">On your computer</h2>
+        <p>
+          Your browser keeps your game files (so you don't have to load them each time), your name, your settings and
+          button mappings, and a private key that ties your clips to this browser. Clearing the site's data removes all
+          of that. If you haven't signed in, that includes your access to clips saved in this browser.
+        </p>
+
+        <h2 id="providers">Who else handles it</h2>
+        <ul>
+          <li>Vercel hosts the site. Vercel Blob stores private clips, winner's photos, screenshots and diagnostic files.</li>
+          <li>Convex stores room, account and session records and helps browsers connect.</li>
+          <li>Cloudflare can relay gameplay when players cannot connect directly.</li>
+          <li>Clerk handles sign-in.</li>
+          <li>Stripe handles payments.</li>
+          <li>Resend sends email.</li>
+          <li>PostHog and Google run site analytics.</li>
+          <li>Google and Cloudflare run the STUN servers browsers use to connect.</li>
+        </ul>
+
+        <h2 id="deleting">Deleting your data</h2>
+        <p>
+          You can delete a room from its Settings page; its sessions and clips stay until they expire. To delete your
+          account and everything tied to it, email us. There isn't a button for it yet.
+        </p>
+
+        <h2 id="children">Children</h2>
+        <p>Long Couch is for people 13 and older. If you think a child under 13 has an account, email us.</p>
+
+        <h2 id="changes">Changes</h2>
+        <p>When what we collect or keep changes, we update this page and the date at the top.</p>
+
+        <p class="doc-end">Questions or requests: <a href="mailto:hello@longcouch.com">hello@longcouch.com</a></p>
+      </article>
+
+      <p class="foot"><a href="/">Long Couch</a> · <a href="/terms">Terms</a> · Not affiliated with Nintendo.</p>
+    </main>
+  </body>
+</html>

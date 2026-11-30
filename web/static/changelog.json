@@ -1,0 +1,2558 @@
+[
+  {
+    "version": "0.74.0",
+    "date": "2026-11-17",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "manage loading tips and optional images"
+      }
+    ]
+  },
+  {
+    "version": "0.73.1",
+    "date": "2026-11-17",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "explain clip shortcuts and replace sharing with automatic unlocks"
+      }
+    ]
+  },
+  {
+    "version": "0.73.0",
+    "date": "2026-11-17",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "put settings in the call bar and remove the player count"
+      }
+    ]
+  },
+  {
+    "version": "0.72.0",
+    "date": "2026-11-17",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "show one random tip for seven seconds and reuse Start audio"
+      }
+    ]
+  },
+  {
+    "version": "0.71.1",
+    "date": "2026-11-17",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "distinguish solo play and stalled connections from reconnecting"
+      }
+    ]
+  },
+  {
+    "version": "0.71.0",
+    "date": "2026-11-17",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "unify controls, brand crews and make clips actionable"
+      }
+    ]
+  },
+  {
+    "version": "0.70.0",
+    "date": "2026-11-17",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "Large loading tips for controllers, clips and sharing, with a spinning couch that fades in as players become ready."
+      }
+    ]
+  },
+  {
+    "version": "0.66.3",
+    "date": "2026-11-12",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "end the match on host reload and stop self-stall; add TypeScript core and tooling (#104)"
+      }
+    ]
+  },
+  {
+    "version": "0.66.2",
+    "date": "2026-11-12",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "limit feedback request bodies to 64 KiB (#108)"
+      }
+    ]
+  },
+  {
+    "version": "0.66.1",
+    "date": "2026-11-12",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "cap client-event and session-log bodies while reading them (#106)"
+      }
+    ]
+  },
+  {
+    "version": "0.66.0",
+    "date": "2026-11-12",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "log how long the server takes to power on (#103)"
+      }
+    ]
+  },
+  {
+    "version": "0.65.3",
+    "date": "2026-11-11",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "wake the sleeping server directly from the front and invite pages (#100)"
+      }
+    ]
+  },
+  {
+    "version": "0.65.2",
+    "date": "2026-10-29",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "honor gameplay image opt-outs and add a privacy notice (#94)"
+      }
+    ]
+  },
+  {
+    "version": "0.65.1",
+    "date": "2026-10-19",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "diff input audits by frame, not arrival order (#89)"
+      }
+    ]
+  },
+  {
+    "version": "0.65.0",
+    "date": "2026-10-19",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "stream the input audit as deltas (#88)"
+      }
+    ]
+  },
+  {
+    "version": "0.64.3",
+    "date": "2026-10-19",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "keep a peer's connection when they reconnect to the server mid-match (#85)"
+      }
+    ]
+  },
+  {
+    "version": "0.64.2",
+    "date": "2026-10-19",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "redirect /admin to the dashboard (#86)"
+      }
+    ]
+  },
+  {
+    "version": "0.64.1",
+    "date": "2026-10-19",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "cap queued flushes so a desync burst can't run the server out of memory (#84)"
+      }
+    ]
+  },
+  {
+    "version": "0.64.0",
+    "date": "2026-09-30",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "Nintendo Switch 2 Pro Controller support over USB-C (WebUSB) (#79)"
+      }
+    ]
+  },
+  {
+    "version": "0.63.14",
+    "date": "2026-09-29",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "never fast-forward or resync on tab return while C rollback is active (#76)"
+      }
+    ]
+  },
+  {
+    "version": "0.63.13",
+    "date": "2026-09-29",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "capture only Emscripten's runner in the rollback rAF interceptor (#74)"
+      }
+    ]
+  },
+  {
+    "version": "0.63.12",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "recover a boot audio stall without a tap using a stand-in audio clock (#72)"
+      }
+    ]
+  },
+  {
+    "version": "0.63.11",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "let feedback send without picking a category (#62)"
+      }
+    ]
+  },
+  {
+    "version": "0.63.10",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "don't count a coproc sync-step frame the runner didn't emulate (#70)"
+      }
+    ]
+  },
+  {
+    "version": "0.63.9",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "recover rollback boot when the core's AudioContext isn't running (#63) (#65)"
+      }
+    ]
+  },
+  {
+    "version": "0.63.8",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "re-step frames a stale main-loop runner skipped (#62)"
+      }
+    ]
+  },
+  {
+    "version": "0.63.7",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "don't fast-forward or resync on tab return while rollback kept peers in step (#64) (#68)"
+      }
+    ]
+  },
+  {
+    "version": "0.63.6",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "keep the game visible after a restart on landscape touch devices (#66)"
+      }
+    ]
+  },
+  {
+    "version": "0.63.5",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "feed pre-init remote inputs past the init frame to C at every rollback init (#61)"
+      }
+    ]
+  },
+  {
+    "version": "0.63.4",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "keep early match inputs so the guest doesn't stall at boot (#60)"
+      }
+    ]
+  },
+  {
+    "version": "0.63.3",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "end the match loudly when the WASM core traps (#52) (#58)"
+      }
+    ]
+  },
+  {
+    "version": "0.63.2",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "bound glsm's uniform cache so late shader programs can't corrupt the heap (#52) (#59)"
+      }
+    ]
+  },
+  {
+    "version": "0.63.1",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "run a second frame per pump when a peer's timers are throttled to 30 Hz (#47) (#57)"
+      }
+    ]
+  },
+  {
+    "version": "0.63.0",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "tiered retention sweep with resumable deletes (#55)"
+      }
+    ]
+  },
+  {
+    "version": "0.62.0",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "flag matches whose logs show a crash, freeze or desync (#54)"
+      }
+    ]
+  },
+  {
+    "version": "0.61.0",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "register matches and validate log uploads against them (#53)"
+      }
+    ]
+  },
+  {
+    "version": "0.60.2",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "cap session-log context to fit a D1 row (#51)"
+      }
+    ]
+  },
+  {
+    "version": "0.60.1",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "stop logging every D1 query at INFO (#49)"
+      }
+    ]
+  },
+  {
+    "version": "0.60.0",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "store screenshots in Cloudflare R2 (#48)"
+      }
+    ]
+  },
+  {
+    "version": "0.59.5",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "make the D1 cutover safe for large log flushes and screenshots (#46)"
+      }
+    ]
+  },
+  {
+    "version": "0.59.4",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "keep GLSM bind/unbind during headless rollback replay (#43)"
+      }
+    ]
+  },
+  {
+    "version": "0.59.3",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "backport GLideN64 vertex bounds fixes (garbage stage geometry) (#42)"
+      }
+    ]
+  },
+  {
+    "version": "0.59.2",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "send session logs as deltas and end games before the DB write (#41)"
+      }
+    ]
+  },
+  {
+    "version": "0.59.1",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "keep the newest session-log entries, not the first 4096 (#40)"
+      }
+    ]
+  },
+  {
+    "version": "0.59.0",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "run rollback through Smash Remix menus instead of strict lockstep (#39)"
+      }
+    ]
+  },
+  {
+    "version": "0.58.2",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "sync the host's save RAM at game start; accept 16MB late-join states (#37)"
+      }
+    ]
+  },
+  {
+    "version": "0.58.1",
+    "date": "2026-09-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "apply resync states at their own frame, never one frame off (#38)"
+      }
+    ]
+  },
+  {
+    "version": "0.58.0",
+    "date": "2026-09-27",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "KN logo, direction A preview cards, landing screenshots (M4) (#36)"
+      }
+    ]
+  },
+  {
+    "version": "0.57.0",
+    "date": "2026-09-27",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "room overlay and demo page in direction A (M3) (#34)"
+      }
+    ]
+  },
+  {
+    "version": "0.56.2",
+    "date": "2026-09-27",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "landing Worker is live, notices stale copies, rotates its proxy secret (#32)"
+      }
+    ]
+  },
+  {
+    "version": "0.56.1",
+    "date": "2026-09-26",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "keep per-visitor IPs behind the landing Worker (#31)"
+      }
+    ]
+  },
+  {
+    "version": "0.56.0",
+    "date": "2026-09-26",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "invite page (/join) and landing Worker for option A (#30)"
+      }
+    ]
+  },
+  {
+    "version": "0.55.0",
+    "date": "2026-09-26",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "landing page: live open-rooms board, waking state, header marks (#29)"
+      }
+    ]
+  },
+  {
+    "version": "0.54.0",
+    "date": "2026-09-26",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "landing-page plumbing: listed rooms, board frames, zombie-room rule, public stats (#28)"
+      }
+    ]
+  },
+  {
+    "version": "0.53.4",
+    "date": "2026-09-25",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "hold the Remix C shutdown until pending corrections land (#27)"
+      }
+    ]
+  },
+  {
+    "version": "0.53.3",
+    "date": "2026-09-25",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "Smash Remix freezes at match start and on pause (#25)"
+      }
+    ]
+  },
+  {
+    "version": "0.53.2",
+    "date": "2026-09-25",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "commit the Open Graph cards; render them with the right font (#23)"
+      }
+    ]
+  },
+  {
+    "version": "0.53.1",
+    "date": "2026-09-25",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "install the locked dependency versions; declare httpx directly (#22)"
+      }
+    ]
+  },
+  {
+    "version": "0.53.0",
+    "date": "2026-09-25",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "Render free tier as the fallback host; enforce ALLOWED_ORIGIN on sockets (#21)"
+      }
+    ]
+  },
+  {
+    "version": "0.52.0",
+    "date": "2026-09-24",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "single-VPS deploy on Hetzner behind a Cloudflare Tunnel (#19)"
+      }
+    ]
+  },
+  {
+    "version": "0.51.3",
+    "date": "2026-09-24",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "keep recovery syncs queued until the target is reachable; no freeze credit in hidden tabs (#17)"
+      }
+    ]
+  },
+  {
+    "version": "0.51.2",
+    "date": "2026-09-24",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "roll back on any stick misprediction, filter jitter at the source (#14)"
+      }
+    ]
+  },
+  {
+    "version": "0.51.1",
+    "date": "2026-09-24",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "send peer-recovery resyncs in rollback mode, both directions (#15)"
+      }
+    ]
+  },
+  {
+    "version": "0.51.0",
+    "date": "2026-09-24",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "static Cloudflare deploy + rollback correctness and FPS fixes (#11)"
+      }
+    ]
+  },
+  {
+    "version": "0.50.0",
+    "date": "2026-09-23",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "show supported ROMs in lobby and warn on unsupported ROM (#12)"
+      }
+    ]
+  },
+  {
+    "version": "0.49.1",
+    "date": "2026-05-01",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "scope PBO readbacks, preserve Asyncify frame fibers, harden menu/rematch lockstep (#8)"
+      }
+    ]
+  },
+  {
+    "version": "0.49.0",
+    "date": "2026-04-30",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "slide-to-press with overlap so A→Z and similar slides register both"
+      },
+      {
+        "type": "fix",
+        "message": "reset guest rom_declared when host swaps ROM"
+      },
+      {
+        "type": "fix",
+        "message": "audit-driven correctness and hardening pass"
+      },
+      {
+        "type": "fix",
+        "message": "server + client hardening pass"
+      }
+    ]
+  },
+  {
+    "version": "0.48.10",
+    "date": "2026-04-30",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "unblock C rollback init for Smash Remix"
+      },
+      {
+        "type": "fix",
+        "message": "drop Remix gate on post-state-load cleanup"
+      },
+      {
+        "type": "fix",
+        "message": "broadcast host init frame so guest rb.frame matches"
+      },
+      {
+        "type": "fix",
+        "message": "clean teardown across full match lifecycle"
+      },
+      {
+        "type": "fix",
+        "message": "three late-join UX bugs from CIVYZF4Q repro"
+      }
+    ]
+  },
+  {
+    "version": "0.48.9",
+    "date": "2026-04-29",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "restore AudioContext after lockstep stop"
+      },
+      {
+        "type": "fix",
+        "message": "end game locally on host ack"
+      },
+      {
+        "type": "fix",
+        "message": "clamp mobile analog inputs"
+      },
+      {
+        "type": "fix",
+        "message": "preserve inputs across rematch"
+      },
+      {
+        "type": "fix",
+        "message": "prevent emulator pause divergence in lockstep"
+      },
+      {
+        "type": "fix",
+        "message": "symmetric Remix initial-sync restore on host"
+      },
+      {
+        "type": "fix",
+        "message": "synthesize fire-now AI_INT post-state-load"
+      },
+      {
+        "type": "fix",
+        "message": "defensive try/finally around stepOneFrame + kn-sync menu-barrier bypass"
+      },
+      {
+        "type": "fix",
+        "message": "detect and recover iOS zombie AudioContext"
+      }
+    ]
+  },
+  {
+    "version": "0.48.8",
+    "date": "2026-04-29",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "restore deterministic remix title sync"
+      }
+    ]
+  },
+  {
+    "version": "0.48.7",
+    "date": "2026-04-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "gate cross-engine startup substitution"
+      }
+    ]
+  },
+  {
+    "version": "0.48.6",
+    "date": "2026-04-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "unblock smash remix scene 55 boot stall"
+      }
+    ]
+  },
+  {
+    "version": "0.48.5",
+    "date": "2026-04-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "tech-debt audit — 2026-04-28 (3 fixes) (#7)"
+      }
+    ]
+  },
+  {
+    "version": "0.48.4",
+    "date": "2026-04-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "harden game startup recovery"
+      },
+      {
+        "type": "fix",
+        "message": "render game menu above canvas"
+      },
+      {
+        "type": "fix",
+        "message": "recover fresh remix startup controls"
+      },
+      {
+        "type": "fix",
+        "message": "avoid remix title restore on jsc"
+      },
+      {
+        "type": "fix",
+        "message": "prewarm lockstep guest emulator"
+      },
+      {
+        "type": "fix",
+        "message": "gate remix state restore by runtime"
+      }
+    ]
+  },
+  {
+    "version": "0.48.3",
+    "date": "2026-04-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "stabilize lockstep streaming switches"
+      }
+    ]
+  },
+  {
+    "version": "0.48.2",
+    "date": "2026-04-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "stack lobby join controls on mobile"
+      },
+      {
+        "type": "fix",
+        "message": "keep play feedback prompt clear of setup"
+      },
+      {
+        "type": "fix",
+        "message": "make admin filters responsive"
+      },
+      {
+        "type": "fix",
+        "message": "brighten muted content text"
+      },
+      {
+        "type": "fix",
+        "message": "collapse advanced overlay controls"
+      },
+      {
+        "type": "fix",
+        "message": "simplify overlay controller controls"
+      },
+      {
+        "type": "fix",
+        "message": "tighten mobile overlay spacing"
+      },
+      {
+        "type": "fix",
+        "message": "polish play controls and overlays"
+      }
+    ]
+  },
+  {
+    "version": "0.48.1",
+    "date": "2026-04-28",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "tech-debt audit — 2026-04-27 run 3 (boot gesture cleanup) (#6)"
+      }
+    ]
+  },
+  {
+    "version": "0.48.0",
+    "date": "2026-04-28",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "switch admin panel to vision verdicts; default-on screenshots + detector mode C"
+      },
+      {
+        "type": "fix",
+        "message": "stabilize guest emulator boot"
+      },
+      {
+        "type": "fix",
+        "message": "stabilize smash remix boot after rom switch"
+      },
+      {
+        "type": "fix",
+        "message": "reduce input latency and preserve direct sizing"
+      },
+      {
+        "type": "fix",
+        "message": "stabilize late joins and controller ports"
+      }
+    ]
+  },
+  {
+    "version": "0.47.10",
+    "date": "2026-04-27",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "recover from mobile lifecycle desync"
+      },
+      {
+        "type": "fix",
+        "message": "prevent mobile lifecycle pause desyncs"
+      },
+      {
+        "type": "fix",
+        "message": "enable resync by default"
+      }
+    ]
+  },
+  {
+    "version": "0.47.9",
+    "date": "2026-04-27",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "record parent commit in version.json instead of self-reference"
+      }
+    ]
+  },
+  {
+    "version": "0.47.8",
+    "date": "2026-04-27",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "harden rollback health checks"
+      }
+    ]
+  },
+  {
+    "version": "0.47.7",
+    "date": "2026-04-27",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "tech-debt audit — 2026-04-27 run 2 (3 fixes) (#5)"
+      }
+    ]
+  },
+  {
+    "version": "0.47.6",
+    "date": "2026-04-27",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "expose host ROM metadata to joiners"
+      },
+      {
+        "type": "fix",
+        "message": "recover lockstep from focus pause"
+      }
+    ]
+  },
+  {
+    "version": "0.47.5",
+    "date": "2026-04-27",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "tech-debt audit — 2026-04-27 (3 fixes) (#4)"
+      }
+    ]
+  },
+  {
+    "version": "0.47.4",
+    "date": "2026-04-27",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "add mid-match late join determinism coverage"
+      }
+    ]
+  },
+  {
+    "version": "0.47.3",
+    "date": "2026-04-27",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "stabilize CSS late join activation"
+      }
+    ]
+  },
+  {
+    "version": "0.47.2",
+    "date": "2026-04-26",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "spectator leave UnboundLocalError + leaked focus/blur listeners"
+      },
+      {
+        "type": "fix",
+        "message": "stabilize player-first late join"
+      }
+    ]
+  },
+  {
+    "version": "0.47.1",
+    "date": "2026-04-26",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "capture deterministic samples before output"
+      },
+      {
+        "type": "fix",
+        "message": "avoid strict lockstep during battle loading"
+      }
+    ]
+  },
+  {
+    "version": "0.47.0",
+    "date": "2026-04-26",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "field-granular hash registry + cross-peer detector + Claude vision pipeline"
+      },
+      {
+        "type": "feat",
+        "message": "add menu-start barrier and C-input pipeline"
+      },
+      {
+        "type": "fix",
+        "message": "skip BOOT-SYNC when match started from kn-sync initial state"
+      }
+    ]
+  },
+  {
+    "version": "0.46.0",
+    "date": "2026-04-14",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "add gzip compression + lazy Playwright lifecycle"
+      },
+      {
+        "type": "feat",
+        "message": "ROM-based game detection with Smash Remix support"
+      },
+      {
+        "type": "fix",
+        "message": "reject mismatched ROM uploads for guests with error notification"
+      }
+    ]
+  },
+  {
+    "version": "0.45.0",
+    "date": "2026-04-14",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "serialize room mutations with asyncio.Lock and fix concurrency hazards"
+      },
+      {
+        "type": "feat",
+        "message": "add read-only state machine observer"
+      },
+      {
+        "type": "feat",
+        "message": "design mode tool + CSS custom property layout system"
+      },
+      {
+        "type": "feat",
+        "message": "per-device portrait breakpoints + scoped portrait/landscape CSS isolation"
+      }
+    ]
+  },
+  {
+    "version": "0.44.1",
+    "date": "2026-04-13",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "pause tick loop before capturing late-join state"
+      }
+    ]
+  },
+  {
+    "version": "0.44.0",
+    "date": "2026-04-13",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "CSS/menu hash expansion, WiFi resilience, peripheral state sync, desync diagnostics"
+      },
+      {
+        "type": "fix",
+        "message": "add #ifdef __EMSCRIPTEN__ guard to fingerprint function, restore clean kn-all patch"
+      },
+      {
+        "type": "fix",
+        "message": "boot grace when rollback init deferred + fc low-6-bit RNG sync"
+      },
+      {
+        "type": "fix",
+        "message": "periodic reset of boot stall recovery to prevent host runaway"
+      },
+      {
+        "type": "fix",
+        "message": "HLE state restore for RSP audio determinism + pacing phantom override + boot stall fabrication"
+      },
+      {
+        "type": "fix",
+        "message": "prevent log flooding from stalled-frame tick iterations"
+      },
+      {
+        "type": "fix",
+        "message": "eliminate boot/intro lockstep stall + CSS sync trigger fix"
+      },
+      {
+        "type": "feat",
+        "message": "skip RSP audio during rollback replay + hle save/restore exports"
+      },
+      {
+        "type": "fix",
+        "message": "lower sync frame reset threshold from 30 to 2 frames"
+      },
+      {
+        "type": "fix",
+        "message": "GP-CSS rate limit + replay audio skip logging"
+      }
+    ]
+  },
+  {
+    "version": "0.43.0",
+    "date": "2026-04-13",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "dirty-input serialize skip + zone prediction + dead-reckoning"
+      },
+      {
+        "type": "fix",
+        "message": "input-change serialize gate + rollbackMax tuning"
+      },
+      {
+        "type": "feat",
+        "message": "input queue drain + freeze detection + comprehensive match analyzer"
+      },
+      {
+        "type": "fix",
+        "message": "log TAB-FOCUS gained/lost for input capture diagnosis"
+      },
+      {
+        "type": "feat",
+        "message": "BOOT-LOCKSTEP deadlock detection + --room flag"
+      },
+      {
+        "type": "fix",
+        "message": "eliminate BOOT-LOCKSTEP + coord-sync deadlock"
+      },
+      {
+        "type": "feat",
+        "message": "detect AUDIO-DEATH and ROLLBACK-RESTORE-CORRUPTION"
+      },
+      {
+        "type": "feat",
+        "message": "route hardDisconnectPeer through resetPeerState (MF1)"
+      },
+      {
+        "type": "feat",
+        "message": "route reconnect cleanup through resetPeerState (MF1)"
+      },
+      {
+        "type": "fix",
+        "message": "add RB_INIT_TIMEOUT_MS deadline on _rbPendingInit (MF2)"
+      },
+      {
+        "type": "fix",
+        "message": "add SYNC_COORD_TIMEOUT_MS deadline on coord sync (MF3)"
+      },
+      {
+        "type": "fix",
+        "message": "trigger resync on INPUT-STALL hard-timeout (MF4)"
+      },
+      {
+        "type": "fix",
+        "message": "late-join timeout tuning and worker stall guard (MF5)"
+      },
+      {
+        "type": "feat",
+        "message": "detection-only tick watchdog for residual deadlocks (MF6)"
+      },
+      {
+        "type": "feat",
+        "message": "detect new netplay recovery events from deadlock audit"
+      },
+      {
+        "type": "fix",
+        "message": "improve MF6 cause inference for pacing/wasm stalls"
+      },
+      {
+        "type": "feat",
+        "message": "client-side version-mismatch guard with force reload"
+      },
+      {
+        "type": "feat",
+        "message": "detect VERSION-MISMATCH from cache-bust guard"
+      },
+      {
+        "type": "feat",
+        "message": "visual-only desync, TAB-FOCUS correlation, pacing-safety-freeze"
+      },
+      {
+        "type": "feat",
+        "message": "R5 pre_tick return-value invariant assertion (RF3)"
+      },
+      {
+        "type": "feat",
+        "message": "R2 stepOneFrame invariant assertion (RF2)"
+      },
+      {
+        "type": "fix",
+        "message": "R1 re-capture rAF runner after retro_unserialize (RF1)"
+      },
+      {
+        "type": "feat",
+        "message": "R3 ring coverage invariant in dirty-input gate (RF4)"
+      },
+      {
+        "type": "feat",
+        "message": "R3 loud FATAL-RING-STALE on stale ring slot (RF7)"
+      },
+      {
+        "type": "feat",
+        "message": "R4 post-replay live-state hash verification (RF5)"
+      },
+      {
+        "type": "feat",
+        "message": "R6 Part A — strengthen AUDIO-DEATH diagnostics"
+      },
+      {
+        "type": "feat",
+        "message": "BF1-BF8 pre-gameplay boot reliability fixes"
+      },
+      {
+        "type": "fix",
+        "message": "defensive replay_remaining fixup + ring staleness ceiling"
+      },
+      {
+        "type": "feat",
+        "message": "C-level pacing gate in kn_pre_tick to prevent ring starvation"
+      },
+      {
+        "type": "feat",
+        "message": "defer pacing to C engine + handle return 3 in JS"
+      },
+      {
+        "type": "fix",
+        "message": "revert out-of-scope DataChannel onOpen changes"
+      },
+      {
+        "type": "feat",
+        "message": "C-level pacing gate + I1 throttle timeout + boot reliability DC fix"
+      },
+      {
+        "type": "fix",
+        "message": "eliminate DataChannel onopen race that blocked gesture prompt"
+      },
+      {
+        "type": "fix",
+        "message": "gate rollback on game_status to prevent menu state corruption"
+      },
+      {
+        "type": "fix",
+        "message": "correct RDRAM byte order for game_status read (HEAPU32 + shift)"
+      },
+      {
+        "type": "feat",
+        "message": "full serialize + mode 2 RSP audio for desync-free rollback"
+      },
+      {
+        "type": "feat",
+        "message": "save state every frame — eliminate ring coverage gaps"
+      },
+      {
+        "type": "feat",
+        "message": "add full state comparison section (game/full hash + region diff)"
+      },
+      {
+        "type": "fix",
+        "message": "clear replay_depth + broadcast game_state_hash for full desync detection"
+      },
+      {
+        "type": "feat",
+        "message": "add TICK-PERF logging for FPS diagnosis + input availability"
+      },
+      {
+        "type": "fix",
+        "message": "post-step RNG reseed to prevent random selection desync"
+      },
+      {
+        "type": "feat",
+        "message": "STATE-DRIFT triggers byte-level bisect + faster menu hash checks"
+      },
+      {
+        "type": "fix",
+        "message": "boot sync — guest requests host state after boot convergence"
+      },
+      {
+        "type": "fix",
+        "message": "reduce menu hash interval to 30 frames (was 1, flooded log buffer)"
+      },
+      {
+        "type": "fix",
+        "message": "keep latest entries on overflow + cap REGION-BYTES dumps"
+      },
+      {
+        "type": "fix",
+        "message": "skip boot lockstep stall during reconnect resync"
+      },
+      {
+        "type": "fix",
+        "message": "break boot lockstep stall after deadlock recovery fires"
+      },
+      {
+        "type": "fix",
+        "message": "set reconnecting flag when receiving reconnect offer"
+      },
+      {
+        "type": "fix",
+        "message": "don't enter boot stall when resync/recovery is active"
+      },
+      {
+        "type": "fix",
+        "message": "trigger boot sync at boot grace end, not gameplay transition"
+      },
+      {
+        "type": "fix",
+        "message": "flush sync logs every 5s instead of 30s"
+      },
+      {
+        "type": "feat",
+        "message": "real-time log flush for local dev, 5s for prod"
+      },
+      {
+        "type": "feat",
+        "message": "add tick performance + GP-DUMP comparison sections"
+      },
+      {
+        "type": "fix",
+        "message": "sync buffer too small — boot sync silently failed"
+      },
+      {
+        "type": "fix",
+        "message": "reset frame counter on boot sync (large frame gap)"
+      },
+      {
+        "type": "fix",
+        "message": "throttle logging for prod deployment"
+      }
+    ]
+  },
+  {
+    "version": "0.42.0",
+    "date": "2026-04-11",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "WASM core preload + client-side boot state cache (IndexedDB)"
+      },
+      {
+        "type": "fix",
+        "message": "increase RTT samples from 8 to 20 for stable IQR delay calculation"
+      },
+      {
+        "type": "fix",
+        "message": "sync _frameNum with rb.frame before replay step"
+      },
+      {
+        "type": "fix",
+        "message": "full RDRAM preservation + taint expansion for mobile determinism"
+      },
+      {
+        "type": "fix",
+        "message": "retry AudioContext resume on user gesture instead of silently swallowing"
+      },
+      {
+        "type": "fix",
+        "message": "remove orphan changelog entries from reset branch"
+      }
+    ]
+  },
+  {
+    "version": "0.41.2",
+    "date": "2026-04-10",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "use no-store for HTML to prevent stale cache-bust params"
+      }
+    ]
+  },
+  {
+    "version": "0.41.1",
+    "date": "2026-04-10",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "eliminate replay/normal pre-frame setup divergence"
+      },
+      {
+        "type": "fix",
+        "message": "use max_slot+1 for C engine num_players, not slot count"
+      },
+      {
+        "type": "fix",
+        "message": "use KN_MAX_PLAYERS (4) instead of max_slot+1"
+      },
+      {
+        "type": "fix",
+        "message": "reset pacing state after late-join pause"
+      },
+      {
+        "type": "fix",
+        "message": "re-apply cheats after late-join state load"
+      },
+      {
+        "type": "fix",
+        "message": "gate cheat re-application to vanilla SSB64 only"
+      },
+      {
+        "type": "fix",
+        "message": "clear stale EJS cheats for Smash Remix at game start"
+      },
+      {
+        "type": "fix",
+        "message": "remove skip_serialize diagnostic, clean up cheat logging"
+      },
+      {
+        "type": "fix",
+        "message": "reset pacing on late-join-resume for non-host peers"
+      },
+      {
+        "type": "fix",
+        "message": "increase late-join timeout to 15s, reset pacing on late ready"
+      },
+      {
+        "type": "fix",
+        "message": "skip boot convergence for late joiners"
+      }
+    ]
+  },
+  {
+    "version": "0.41.0",
+    "date": "2026-04-10",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "force preserveDrawingBuffer, screenshot error logging, immediate DC fallback"
+      },
+      {
+        "type": "fix",
+        "message": "taint N64 OS kernel area to eliminate cross-platform divergence"
+      },
+      {
+        "type": "feat",
+        "message": "rebuild WASM core with N64 OS kernel area taint"
+      },
+      {
+        "type": "feat",
+        "message": "event queue normalization + cross-engine taint blocks"
+      },
+      {
+        "type": "feat",
+        "message": "automated visual desync detection via server-side SSIM comparison"
+      },
+      {
+        "type": "feat",
+        "message": "surface SSIM visual desync detection in admin UI"
+      },
+      {
+        "type": "fix",
+        "message": "boot pacing freeze + stall/throttle release bugs"
+      },
+      {
+        "type": "fix",
+        "message": "prevent duplicate SSIM comparison when both slots arrive simultaneously"
+      },
+      {
+        "type": "feat",
+        "message": "interrupt quantization, boot stall, audio fix, session observability"
+      },
+      {
+        "type": "fix",
+        "message": "raise soft throttle thresholds to prevent steady-state framerate drops"
+      },
+      {
+        "type": "fix",
+        "message": "late join black screen — C engine frame counter started at 0"
+      }
+    ]
+  },
+  {
+    "version": "0.40.1",
+    "date": "2026-04-10",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "screenshot capture uses drawImage instead of readPixels"
+      }
+    ]
+  },
+  {
+    "version": "0.40.0",
+    "date": "2026-04-09",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "taint HUD sprite heap to eliminate last RDRAM divergence"
+      },
+      {
+        "type": "feat",
+        "message": "rebuild WASM core with HUD sprite heap taint"
+      },
+      {
+        "type": "feat",
+        "message": "screenshot capture diagnostic logging + DC rotation spec/plan docs"
+      }
+    ]
+  },
+  {
+    "version": "0.39.0",
+    "date": "2026-04-09",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "add rotateDc function for DC health recovery"
+      },
+      {
+        "type": "fix",
+        "message": "close old rbDc before assigning new one in ondatachannel"
+      },
+      {
+        "type": "feat",
+        "message": "track ack advance time for DC health detection"
+      },
+      {
+        "type": "feat",
+        "message": "DC health detection — bufferedAmount + ack staleness"
+      }
+    ]
+  },
+  {
+    "version": "0.38.3",
+    "date": "2026-04-09",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "use IF NOT EXISTS in match_metrics migration"
+      }
+    ]
+  },
+  {
+    "version": "0.38.2",
+    "date": "2026-04-09",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "use polars[rtcompat] instead of polars-lts-cpu for latest API"
+      }
+    ]
+  },
+  {
+    "version": "0.38.1",
+    "date": "2026-04-09",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "use polars-lts-cpu to avoid SIGILL on non-AVX2 swarm nodes"
+      }
+    ]
+  },
+  {
+    "version": "0.38.0",
+    "date": "2026-04-09",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "GGPO-style ack-driven redundancy + safety freeze"
+      },
+      {
+        "type": "feat",
+        "message": "JSONL→Parquet match rotation + precomputed match_metrics table"
+      }
+    ]
+  },
+  {
+    "version": "0.37.1",
+    "date": "2026-04-08",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "three diagnostic fixes from v0.37.0 match audit"
+      }
+    ]
+  },
+  {
+    "version": "0.37.0",
+    "date": "2026-04-08",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "rollback: jitter buffer, unreliable DC + redundancy, stick tolerance window, peer-stall freeze"
+      },
+      {
+        "type": "feat",
+        "message": "rollback determinism: SSB64 allocator pool taint, post-RDRAM hash exclusion, visible-rewind cap raised to 7"
+      },
+      {
+        "type": "feat",
+        "message": "diagnostics: knDiag.netsim / setTransport / replayBisect / replaySelfTest + C debug log flush"
+      },
+      {
+        "type": "feat",
+        "message": "reliability funnel telemetry + admin session timeline view"
+      },
+      {
+        "type": "feat",
+        "message": "JSONL session log export endpoint + DuckDB/Polars match analyzer (tools/analyze_match.py)"
+      },
+      {
+        "type": "feat",
+        "message": "screenshot capture path for admin timeline"
+      },
+      {
+        "type": "fix",
+        "message": "keep room alive when host disconnects mid-game (ownership transfers without reshuffling slot 0)"
+      },
+      {
+        "type": "fix",
+        "message": "ensure short / crashed matches still leave a session log row"
+      },
+      {
+        "type": "fix",
+        "message": "mtime-aware asset cache busting so hot reload works in local dev"
+      },
+      {
+        "type": "fix",
+        "message": "admin search uses unified server-side LIKE across room/player/match"
+      },
+      {
+        "type": "fix",
+        "message": "P0-2 + P1 launch-readiness UX polish + peer status indicator label dedup"
+      },
+      {
+        "type": "fix",
+        "message": "dev HTTPS migrated from Tailscale to Let's Encrypt via lego (Cloudflare DNS-01)"
+      }
+    ]
+  },
+  {
+    "version": "0.36.1",
+    "date": "2026-04-07",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "auto-discover WASM core URL via /api/core-info content hash"
+      },
+      {
+        "type": "fix",
+        "message": "restore isN64Core in core-redirector.js after auto-discovery refactor"
+      }
+    ]
+  },
+  {
+    "version": "0.35.1",
+    "date": "2026-04-07",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "C-level rollback netcode engine (#3) — replaces JS-level resync with prediction + replay in WASM"
+      },
+      {
+        "type": "feat",
+        "message": "host-authoritative roster — per-frame input application uses canonical roster"
+      },
+      {
+        "type": "feat",
+        "message": "proportional frame pacing for smoother 3+ player lockstep"
+      },
+      {
+        "type": "feat",
+        "message": "per-frame RNG seed sync for Smash Remix deterministic netplay"
+      },
+      {
+        "type": "feat",
+        "message": "HMAC time-limited TURN credentials for coturn"
+      },
+      {
+        "type": "feat",
+        "message": "spectator UI improvements: live stream + late-join state catch-up"
+      },
+      {
+        "type": "feat",
+        "message": "screenshot capture path for admin timeline"
+      },
+      {
+        "type": "feat",
+        "message": "session log streaming + alembic migrations for client_events table"
+      },
+      {
+        "type": "feat",
+        "message": "4-player roster coordination E2E test"
+      },
+      {
+        "type": "fix",
+        "message": "evict zombie peers to prevent roster duplication and CSS desync"
+      },
+      {
+        "type": "fix",
+        "message": "broadcast roster after late-join-ready (not before state transfer)"
+      },
+      {
+        "type": "fix",
+        "message": "bypass AUDIO_FLAG_SUSPENDED in deterministic mode for reliable lockstep audio"
+      },
+      {
+        "type": "fix",
+        "message": "cache-bust WASM core URL to force rollback fix rollout"
+      }
+    ]
+  },
+  {
+    "version": "0.34.0",
+    "date": "2026-04-06",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "C-level rollback netplay engine"
+      }
+    ]
+  },
+  {
+    "version": "0.33.0",
+    "date": "2026-04-04",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "proportional frame pacing for smoother 3+ player lockstep"
+      }
+    ]
+  },
+  {
+    "version": "0.32.0",
+    "date": "2026-04-04",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "per-frame RNG seed sync for Smash Remix deterministic netplay"
+      }
+    ]
+  },
+  {
+    "version": "0.31.2",
+    "date": "2026-04-04",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "HMAC time-limited TURN credentials for coturn"
+      },
+      {
+        "type": "fix",
+        "message": "evict zombie peers to prevent roster duplication and CSS desync"
+      },
+      {
+        "type": "fix",
+        "message": "bypass AUDIO_FLAG_SUSPENDED in deterministic mode for reliable lockstep audio"
+      }
+    ]
+  },
+  {
+    "version": "0.30.1",
+    "date": "2026-04-04",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "add 4-player roster coordination E2E test"
+      },
+      {
+        "type": "fix",
+        "message": "broadcast roster after late-join-ready, not before state transfer"
+      }
+    ]
+  },
+  {
+    "version": "0.29.0",
+    "date": "2026-04-04",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "rewrite input application to use host-authoritative roster"
+      }
+    ]
+  },
+  {
+    "version": "0.28.0",
+    "date": "2026-04-04",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "add host-authoritative roster state, broadcast, and message handling"
+      }
+    ]
+  },
+  {
+    "version": "0.27.1",
+    "date": "2026-04-04",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "screenshot capture, admin panel, 3+ player late-join fixes"
+      },
+      {
+        "type": "fix",
+        "message": "late-join mesh reliability + coordinated roster design"
+      }
+    ]
+  },
+  {
+    "version": "0.26.13",
+    "date": "2026-04-03",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "PostHog client-side analytics via reverse proxy"
+      },
+      {
+        "type": "fix",
+        "message": "allow PostHog proxy domains in CSP script-src and connect-src"
+      },
+      {
+        "type": "fix",
+        "message": "PostHog CSP wildcards and local dev support"
+      },
+      {
+        "type": "fix",
+        "message": "sync EJS keyboard defaults with WASD, rebuild controller panel on open"
+      },
+      {
+        "type": "fix",
+        "message": "C-buttons from digital button mappings now reach the emulator"
+      },
+      {
+        "type": "fix",
+        "message": "gamepad rebind uses rAF, skip cheats for non-SSB64 ROMs"
+      },
+      {
+        "type": "fix",
+        "message": "block Emscripten SDL gamepad while preserving native access"
+      },
+      {
+        "type": "fix",
+        "message": "silence EJS console warnings (en-US locale, gameID)"
+      },
+      {
+        "type": "fix",
+        "message": "suppress WebGL texParameteri warnings from mupen64plus core"
+      },
+      {
+        "type": "fix",
+        "message": "force preserveDrawingBuffer for PostHog canvas capture"
+      },
+      {
+        "type": "fix",
+        "message": "set EJS_gameID placeholder before EJS loads"
+      },
+      {
+        "type": "fix",
+        "message": "set EJS_gameID from ROM hash at hash time, not boot time"
+      },
+      {
+        "type": "fix",
+        "message": "set EJS gameId fallback in ejs-loader.js (no server cache)"
+      },
+      {
+        "type": "fix",
+        "message": "EJS_gameID must be a number, not a string"
+      }
+    ]
+  },
+  {
+    "version": "0.25.5",
+    "date": "2026-04-03",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "squash-style version bumping in post-commit hook"
+      },
+      {
+        "type": "feat",
+        "message": "multi-ROM library with hash verification and host picker UI"
+      },
+      {
+        "type": "feat",
+        "message": "controller settings UI panel, session log reliability fixes"
+      },
+      {
+        "type": "fix",
+        "message": "rebuild full changelog from git history, remove 20-entry cap"
+      },
+      {
+        "type": "fix",
+        "message": "auto-recover from orphaned Alembic revision on startup"
+      },
+      {
+        "type": "fix",
+        "message": "controller settings remapping, C-stick viz, and gamepad hot-plug"
+      },
+      {
+        "type": "fix",
+        "message": "controller settings UX — analog labels, gamepad status, toolbar overflow"
+      },
+      {
+        "type": "fix",
+        "message": "C-button remap, invite dropdown, ready text, mobile log flush"
+      }
+    ]
+  },
+  {
+    "version": "0.24.9",
+    "date": "2026-04-02",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "session-log rate limit too strict, ended_by overwrite on game-end"
+      },
+      {
+        "type": "feat",
+        "message": "v0.24.0 — feedback system, guaranteed session logging, PostHog integration"
+      },
+      {
+        "type": "fix",
+        "message": "add first-visit callout animation on feedback FAB button"
+      },
+      {
+        "type": "fix",
+        "message": "prompt feedback after game-end and leave"
+      },
+      {
+        "type": "fix",
+        "message": "comprehensive security hardening — session hijack, relay abuse, XSS, rate limiting"
+      },
+      {
+        "type": "fix",
+        "message": "pre-launch UX polish — validation, meta tags, console cleanup, copy improvements"
+      },
+      {
+        "type": "fix",
+        "message": "codebase health audit — 25 quick wins for hygiene and correctness"
+      },
+      {
+        "type": "fix",
+        "message": "test infrastructure overhaul — SSL tolerance, unique rooms, socket hooks, new UX tests"
+      },
+      {
+        "type": "fix",
+        "message": "Playwright shutdown crash, add 15 tests for security/feedback/logging/audit"
+      },
+      {
+        "type": "fix",
+        "message": "save state relay cap and mobile guest audio unlock"
+      }
+    ]
+  },
+  {
+    "version": "0.23.1",
+    "date": "2026-04-01",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "SoftFloat FPU determinism — bit-exact cross-platform lockstep"
+      },
+      {
+        "type": "fix",
+        "message": "security hardening — CF-Connecting-IP, CSP tightening, input validation"
+      }
+    ]
+  },
+  {
+    "version": "0.22.0",
+    "date": "2026-04-01",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "AI DMA determinism, RSP audio skip, reconnect-only resync"
+      }
+    ]
+  },
+  {
+    "version": "0.21.0",
+    "date": "2026-03-31",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "Agent's Version (#2) — named release marking the second AI-collaboration milestone"
+      },
+      {
+        "type": "feat",
+        "message": "proactive state push for near-instant desync corrections (separate sync DC, no delta corruption)"
+      },
+      {
+        "type": "feat",
+        "message": "partial RDRAM-region resync to eliminate visible state snaps"
+      },
+      {
+        "type": "feat",
+        "message": "ROM_SHARING_ENABLED and GAME_IMAGES_ENABLED env vars + per-domain feature flags"
+      },
+      {
+        "type": "feat",
+        "message": "About / Credits modal with Kaillera lineage and version dedications"
+      },
+      {
+        "type": "feat",
+        "message": "mobile share button, compact gamepad layout, full accessibility sweep"
+      },
+      {
+        "type": "feat",
+        "message": "Agent 21 lobby badge easter egg (with name-variant detection)"
+      },
+      {
+        "type": "fix",
+        "message": "9-region kn_sync_hash — exclude volatile ps0/ps1/ps2 RDRAM regions to stop iOS/desktop false-positive desyncs"
+      },
+      {
+        "type": "fix",
+        "message": "shape-accurate VGP touch hit testing (circular buttons get circular hit areas)"
+      },
+      {
+        "type": "fix",
+        "message": "VGP responsive sizing overhaul: larger analog stick, lower A/B/Z in portrait, floating stick center, hide for spectators"
+      },
+      {
+        "type": "fix",
+        "message": "vgp-z-portrait stacking-context bug — Z button no longer intercepts A taps"
+      },
+      {
+        "type": "fix",
+        "message": "ROM sharing prompt on join + cache received ROM"
+      },
+      {
+        "type": "fix",
+        "message": "init VGP for mobile host in streaming mode + streaming layout/lag fixes"
+      },
+      {
+        "type": "fix",
+        "message": "rename rollback → resync across the codebase to match what it actually does"
+      },
+      {
+        "type": "fix",
+        "message": "remove dynamic frame delay — keep delay fixed for muscle memory consistency"
+      },
+      {
+        "type": "fix",
+        "message": "force full resync on reconnect, fix sync-state DC race condition"
+      },
+      {
+        "type": "fix",
+        "message": "improve disconnect / reconnect messaging for users"
+      },
+      {
+        "type": "fix",
+        "message": "raise client-event rate limit to 60/min"
+      },
+      {
+        "type": "fix",
+        "message": "Invite menu replaces Share with Play / Watch options in overlay and toolbar"
+      }
+    ]
+  },
+  {
+    "version": "0.20.0",
+    "date": "2026-03-29",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "virtual gamepad overhaul + lockstep boot grace fix"
+      }
+    ]
+  },
+  {
+    "version": "0.19.2",
+    "date": "2026-03-29",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "add observability — client event beacon, health check, admin errors tab"
+      },
+      {
+        "type": "fix",
+        "message": "crash protection + frontend observability instrumentation"
+      },
+      {
+        "type": "fix",
+        "message": "pass game_id in share URLs so OG cards show game background"
+      }
+    ]
+  },
+  {
+    "version": "0.18.7",
+    "date": "2026-03-29",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "custom error pages and HMAC upload tokens (#1)"
+      },
+      {
+        "type": "feat",
+        "message": "OG image generation for shareable room URLs"
+      },
+      {
+        "type": "feat",
+        "message": "Playwright-based screenshot pipeline for OG cards"
+      },
+      {
+        "type": "fix",
+        "message": "CSP headers updated to permit OG card serving"
+      },
+      {
+        "type": "fix",
+        "message": "exempt /static/og/ from COEP, add og:image dimensions"
+      },
+      {
+        "type": "fix",
+        "message": "safe storage fallback for privacy browsers (Brave mobile)"
+      },
+      {
+        "type": "fix",
+        "message": "switch Playwright OG generation to async API"
+      },
+      {
+        "type": "fix",
+        "message": "set PLAYWRIGHT_BROWSERS_PATH so non-root user finds Chromium"
+      },
+      {
+        "type": "fix",
+        "message": "lobby landscape layout — scrollable with visible footer"
+      }
+    ]
+  },
+  {
+    "version": "0.17.1",
+    "date": "2026-03-28",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "finalize OG cards with Playwright HTML screenshots"
+      },
+      {
+        "type": "fix",
+        "message": "warm up Playwright browser on startup for fast first OG image"
+      }
+    ]
+  },
+  {
+    "version": "0.16.0",
+    "date": "2026-03-28",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "switch OG image generation from Pillow to Playwright HTML screenshots"
+      }
+    ]
+  },
+  {
+    "version": "0.15.1",
+    "date": "2026-03-28",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "scale up OG card text, arcade-style copy, spectate player matchups"
+      },
+      {
+        "type": "fix",
+        "message": "scale OG card fonts larger, fix version footer alignment"
+      }
+    ]
+  },
+  {
+    "version": "0.14.0",
+    "date": "2026-03-28",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "add homepage OG image and Playwright E2E tests"
+      }
+    ]
+  },
+  {
+    "version": "0.13.0",
+    "date": "2026-03-28",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "wire up OG card routes and COEP exemption"
+      }
+    ]
+  },
+  {
+    "version": "0.12.0",
+    "date": "2026-03-28",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "add OG image generation module"
+      }
+    ]
+  },
+  {
+    "version": "0.11.0",
+    "date": "2026-03-28",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "add Pillow dependency and OG card assets"
+      }
+    ]
+  },
+  {
+    "version": "0.10.2",
+    "date": "2026-03-28",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "EmuLinker easter eggs — admin welcome + MOTD console log"
+      },
+      {
+        "type": "fix",
+        "message": "add knitephox, near, and firo to admin easter egg names"
+      },
+      {
+        "type": "fix",
+        "message": "only bump version on main branch"
+      }
+    ]
+  },
+  {
+    "version": "0.9.1",
+    "date": "2026-03-28",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "Konami Code easter egg — HELLOD00D protocol tribute"
+      },
+      {
+        "type": "fix",
+        "message": "swap Konami Code for HELLO protocol trigger, enhance CRT effect"
+      }
+    ]
+  },
+  {
+    "version": "0.8.1",
+    "date": "2026-03-28",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "auto-versioning with changelog display"
+      },
+      {
+        "type": "fix",
+        "message": "prevent permanent freeze when a peer stops advancing in lockstep"
+      },
+      {
+        "type": "feat",
+        "message": "support multiple CORS origins via comma-separated ALLOWED_ORIGIN"
+      },
+      {
+        "type": "fix",
+        "message": "vertical alignment of version badge in lobby footer"
+      }
+    ]
+  },
+  {
+    "version": "0.7.0",
+    "date": "2026-03-27",
+    "changes": [
+      {
+        "type": "fix",
+        "message": "use content hash fallback for cache busting in Docker"
+      },
+      {
+        "type": "feat",
+        "message": "automatic cache busting for static assets via git hash"
+      },
+      {
+        "type": "feat",
+        "message": "admin page — group by room, copy logs, device info"
+      },
+      {
+        "type": "fix",
+        "message": "iOS lockstep (wrong WASM core) and streaming squish"
+      },
+      {
+        "type": "fix",
+        "message": "URL-encode Redis password to handle special characters"
+      },
+      {
+        "type": "fix",
+        "message": "use list-format depends_on for Swarm/Portainer compatibility"
+      },
+      {
+        "type": "feat",
+        "message": "emulator hibernate — keep WASM alive between games"
+      },
+      {
+        "type": "fix",
+        "message": "ROM hash validation, cache retry loop, streaming mode improvements"
+      },
+      {
+        "type": "fix",
+        "message": "show Tailscale hostname in dev server startup log"
+      },
+      {
+        "type": "fix",
+        "message": "faster resync, detached buffer fix, self-hosted EJS version check"
+      }
+    ]
+  },
+  {
+    "version": "0.6.0",
+    "date": "2026-03-27",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "deploy resilience: persist room state to Redis, hydrate on startup, silent reconnect across deploys"
+      },
+      {
+        "type": "feat",
+        "message": "Socket.IO Redis adapter for cross-instance event routing in Swarm"
+      },
+      {
+        "type": "feat",
+        "message": "deploy-resilient sessions with persistent client IDs and reconnect tokens"
+      },
+      {
+        "type": "feat",
+        "message": "self-hosted EmulatorJS + socket.io for cross-origin isolation (COOP/COEP)"
+      },
+      {
+        "type": "feat",
+        "message": "true analog gamepad input (Phase 1)"
+      },
+      {
+        "type": "feat",
+        "message": "virtual gamepad for mobile streaming guests with circular hit testing"
+      },
+      {
+        "type": "feat",
+        "message": "GGPO-style frame advantage cap to keep peers in sync"
+      },
+      {
+        "type": "feat",
+        "message": "audio streaming from host to guests in streaming mode"
+      },
+      {
+        "type": "feat",
+        "message": "set-mode event for switching between lockstep and streaming"
+      },
+      {
+        "type": "feat",
+        "message": "admin page with sync log management and pin/cleanup"
+      },
+      {
+        "type": "feat",
+        "message": "automatic sync log capture on browser close via sendBeacon"
+      },
+      {
+        "type": "feat",
+        "message": "per-region RDRAM hashing for fine-grained desync detection"
+      },
+      {
+        "type": "feat",
+        "message": "delta-based incremental state transfer (XOR sync)"
+      },
+      {
+        "type": "feat",
+        "message": "drift rate tracker with exponential summary logging"
+      },
+      {
+        "type": "feat",
+        "message": "C-level resync exports for lockstep netplay (kn-sync patch)"
+      },
+      {
+        "type": "feat",
+        "message": "iOS audio routing + mobile touch guard"
+      },
+      {
+        "type": "feat",
+        "message": "WASM determinism patches: strict IEEE 754, RNG seeds, NaN canonicalization"
+      },
+      {
+        "type": "feat",
+        "message": "configurable PORT, MAX_ROOMS, MAX_SPECTATORS via env vars + .env support"
+      },
+      {
+        "type": "feat",
+        "message": "Kaillera Easter eggs and credit footer across the frontend"
+      },
+      {
+        "type": "fix",
+        "message": "Safari streaming black screen (captureStream requestFrame)"
+      },
+      {
+        "type": "fix",
+        "message": "iOS streaming video display + audio autoplay compatibility"
+      },
+      {
+        "type": "fix",
+        "message": "mid-game reconnect skips lobby UI and shows spinner"
+      },
+      {
+        "type": "fix",
+        "message": "silent reconnection during games — no scary toasts"
+      },
+      {
+        "type": "fix",
+        "message": "zombie room cleanup after 5 minutes of no live sockets"
+      },
+      {
+        "type": "fix",
+        "message": "shutdown race — safe room deletion via signal handler"
+      }
+    ]
+  },
+  {
+    "version": "0.5.0",
+    "date": "2026-03-22",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "P2P ROM sharing — host shares ROM to guests over WebRTC, no server upload"
+      },
+      {
+        "type": "feat",
+        "message": "ROM readiness tracking + sharing prompt UI"
+      },
+      {
+        "type": "feat",
+        "message": "loading overlay during game boot/sync with progress states"
+      },
+      {
+        "type": "feat",
+        "message": "input type tracking per player (keyboard / gamepad / touch)"
+      },
+      {
+        "type": "feat",
+        "message": "per-player frame delay configuration"
+      },
+      {
+        "type": "feat",
+        "message": "enhanced info overlay with sync stats and peer details"
+      },
+      {
+        "type": "feat",
+        "message": "worker-based base64 encoding to keep main thread responsive"
+      },
+      {
+        "type": "feat",
+        "message": "deterministic timing patches for mupen64plus-next core"
+      },
+      {
+        "type": "feat",
+        "message": "save state delta sync to reduce resync bandwidth"
+      },
+      {
+        "type": "feat",
+        "message": "lockstep / streaming mode toggle in lobby"
+      },
+      {
+        "type": "fix",
+        "message": "ROM transfer reliability — resumable with backpressure timeout and retries"
+      },
+      {
+        "type": "fix",
+        "message": "game restart crash and ROM sharing prompt for cached ROMs"
+      },
+      {
+        "type": "fix",
+        "message": "deferred WebRTC signaling so ROM transfer works pre-game"
+      },
+      {
+        "type": "fix",
+        "message": "refresh start button when ROM sharing state changes"
+      }
+    ]
+  },
+  {
+    "version": "0.4.0",
+    "date": "2026-03-20",
+    "changes": [
+      {
+        "type": "feat",
+        "message": "lockstep determinism foundation: shared RNG, frame counter, audio scheduling rework"
+      },
+      {
+        "type": "feat",
+        "message": "OpenAL bypass + clean audio re-implementation to eliminate async callback desyncs"
+      },
+      {
+        "type": "feat",
+        "message": "AudioBufferSourceNode fallback for non-secure contexts (mobile HTTP)"
+      },
+      {
+        "type": "feat",
+        "message": "robust resync protocol with state hashing + cooldown"
+      },
+      {
+        "type": "feat",
+        "message": "guest pause/resume on background tab + visibility events"
+      },
+      {
+        "type": "feat",
+        "message": "automatic spectator stream from host canvas"
+      },
+      {
+        "type": "feat",
+        "message": "ROM hash verification on join to prevent mismatched-ROM desyncs"
+      },
+      {
+        "type": "feat",
+        "message": "per-player ping/RTT display"
+      },
+      {
+        "type": "feat",
+        "message": "in-game chat with /commands"
+      },
+      {
+        "type": "fix",
+        "message": "audio resume on first click after game start (browser autoplay policy)"
+      },
+      {
+        "type": "fix",
+        "message": "keep audio context alive across mode switches"
+      },
+      {
+        "type": "fix",
+        "message": "stable framepacing under variable network conditions"
+      }
+    ]
+  }
+]

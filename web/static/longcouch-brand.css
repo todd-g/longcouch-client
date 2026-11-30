@@ -1,0 +1,352 @@
+/*
+ * The couch and wordmark scale together with the lockup's width. The
+ * proportional top padding sets each slot's height from that same width.
+ * The couch's art is 496 x 327 inside a padded 640 x 400 poster.
+ */
+.lc-lockup {
+  --lc-max-h: 40px;
+  --lc-w: 5;
+  --lc-fit: var(--lc-w);
+  display: flex;
+  align-items: center;
+  width: min(100%, calc(var(--lc-max-h) * (1.817 + var(--lc-fit))));
+  min-width: 0;
+}
+.lc-lockup > .lc-couch,
+.lc-lockup > .lc-word {
+  --lc-height-ratio: calc(1 / (1.817 + var(--lc-fit)));
+  position: relative;
+  flex: none;
+  height: 0;
+  padding-top: calc(100% * var(--lc-height-ratio));
+}
+.lc-lockup > .lc-couch {
+  width: calc(100% * var(--lc-height-ratio) * 1.5168);
+}
+.lc-lockup > .lc-word {
+  width: calc(100% * var(--lc-height-ratio) * var(--lc-w));
+  margin-left: calc(100% * var(--lc-height-ratio) * 0.3);
+}
+.lc-couch > img,
+.lc-couch > .couch-mark {
+  position: absolute;
+  left: calc(-22.32% / 1.5168);
+  top: -7.34%;
+  width: calc(195.72% / 1.5168);
+  height: 122.32%;
+  max-width: none;
+  margin: 0;
+}
+.lc-word > img {
+  position: absolute;
+  left: calc(100% * var(--lc-bx, 0) / var(--lc-w));
+  top: calc(100% * var(--lc-by, 0));
+  width: calc(100% * var(--lc-bw, 5) / var(--lc-w));
+  height: calc(100% * var(--lc-bh, 1));
+  max-width: none;
+}
+
+/* Stacked: LONGCOUCH fills the width, and the couch is 2.6 times as tall. */
+.lc-lockup.lc-stack {
+  flex-direction: column;
+  width: min(100%, calc(var(--lc-max-h) * var(--lc-fit)));
+}
+.lc-stack > .lc-word {
+  --lc-height-ratio: calc(1 / var(--lc-fit));
+  margin: calc(100% * var(--lc-height-ratio) * 0.35) 0 0;
+}
+.lc-stack > .lc-couch {
+  --lc-height-ratio: calc(2.6 / var(--lc-fit));
+}
+.lc-couch > .couch-mark > img,
+.lc-couch > .couch-mark > canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Page headers. */
+body .brand.longcouch-brand,
+body .brand-sm.longcouch-brand {
+  margin-inline: auto;
+  text-decoration: none;
+  gap: 0;
+}
+body .brand-sm.longcouch-brand {
+  --lc-max-h: 30px;
+}
+.top .brand.longcouch-brand {
+  --lc-max-h: 34px;
+  margin: 0;
+  flex: 0 1 auto;
+}
+
+/* The room gate: the live 3D couch is the lockup's couch. */
+.room-brand-lockup {
+  width: min(488px, 100%);
+  margin-inline: auto;
+}
+.room-brand-lockup .lc-lockup {
+  --lc-max-h: 84px;
+  margin-inline: auto;
+}
+#brand {
+  display: none;
+}
+
+/* ── How things move ──────────────────────────────────────────────────────
+ * Every page loads this file, so the shared feel lives here: one easing,
+ * two speeds, and the one way a button looks and answers. Each page's
+ * stylesheet still owns a button's color, size and shape; this gives every
+ * one of them the same key.
+ *
+ *   Buttons are chunky keys, like a console's: a darker lip along the
+ *   bottom edge. Pressed, the key sinks into it in two steps (the face
+ *   drops 2px, the lip shrinks to 1px, so the bottom edge stays put).
+ *   Disabled keys are flat: no lip, nothing to press.
+ */
+:root {
+  --lc-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --lc-fast: 120ms;
+  --lc-mid: 200ms;
+  --lc-moves:
+    transform var(--lc-mid) var(--lc-ease), box-shadow var(--lc-mid) var(--lc-ease), filter var(--lc-fast) linear,
+    background-color var(--lc-mid) var(--lc-ease), border-color var(--lc-mid) var(--lc-ease),
+    color var(--lc-fast) linear, text-decoration-color var(--lc-mid) var(--lc-ease);
+  accent-color: #5aa8ff;
+  caret-color: #5aa8ff;
+}
+::selection {
+  background: rgb(90 168 255 / 0.34);
+}
+
+/* Links and buttons ease between states. Zero specificity, so any page
+   rule that sets its own transition wins; the emulator's UI is left alone. */
+:where(a, button, summary):where(:not(#game *)) {
+  transition: var(--lc-moves);
+}
+
+/* The key. Every button-like control on the site is listed here, across
+   every page's button system: when a page adds a new kind of button, add
+   it here too. Not keys: tabs, nav and menu items, text links, close and
+   help icons, picker tiles, the copy icon inside a field, the in-game
+   toolbar's icons. The feedback button draws its own key (feedback.js). */
+:root {
+  --key-lip: 3px;
+}
+:is(
+  .button:not(.link),
+  .lc-app button:not([class*='cl-'], .link, .lc-tab, .lc-me-btn, .clip-play, .copy-box-btn, .sk, .lc-me-menu *),
+  .btn,
+  .lc-btn:not(.quiet),
+  .small-btn,
+  .copy-btn,
+  #leave-btn,
+  .claim-slot-btn,
+  .host-start #start-btn,
+  .lobby-tour .tour-next,
+  #overlay .seat-upgrade,
+  #overlay .cam-nudge-on,
+  .booth-nudge-on,
+  .rom-choose,
+  .room-settings-toggle,
+  #enter,
+  .door button,
+  .clip .acts button,
+  .gm button.gm-retry,
+  .kk-dialog button:is(.kk-dialog-done, .kk-dialog-across),
+  #controller-settings .cs-btn:not(.cs-quiet),
+  #unsupported-browser button,
+  .rom-sharing-prompt-buttons button,
+  .ingame-remap-buttons button,
+  .cb-round-key,
+  .cb-round-send,
+  .cb-x-pick,
+  .dj-key,
+  .cl-formButtonPrimary
+) {
+  --key-lip-color: rgb(0 0 0 / 0.28);
+  box-shadow: inset 0 calc(-1 * var(--key-lip)) 0 var(--key-lip-color);
+  transition:
+    transform 90ms steps(2, jump-start),
+    box-shadow 90ms steps(2, jump-start),
+    filter var(--lc-fast) linear,
+    background-color var(--lc-mid) var(--lc-ease),
+    border-color var(--lc-mid) var(--lc-ease),
+    color var(--lc-fast) linear;
+}
+/* Outlined keys: the lip is the label's color, faint, so the bottom edge
+   reads thicker rather than as a dark band on the page. */
+:is(
+  .button.ghost,
+  .lc-app button.ghost,
+  .btn:not(.primary),
+  .copy-btn,
+  #leave-btn,
+  .room-settings-toggle,
+  .kk-dialog button.kk-dialog-across,
+  .cb-round-key.ghost
+) {
+  --key-lip-color: color-mix(in srgb, currentColor 20%, transparent);
+}
+:is(
+    .button:not(.link),
+    .lc-app button:not([class*='cl-'], .link, .lc-tab, .lc-me-btn, .clip-play, .copy-box-btn, .sk, .lc-me-menu *),
+    .btn,
+    .lc-btn:not(.quiet),
+    .small-btn,
+    .copy-btn,
+    #leave-btn,
+    .claim-slot-btn,
+    .host-start #start-btn,
+    #overlay .seat-upgrade,
+    #overlay .cam-nudge-on,
+    .booth-nudge-on,
+    .rom-choose,
+    .room-settings-toggle,
+    #enter,
+    .door button,
+    .clip .acts button,
+    .gm button.gm-retry,
+    .kk-dialog button:is(.kk-dialog-done, .kk-dialog-across),
+    #controller-settings .cs-btn:not(.cs-quiet),
+    #unsupported-browser button,
+    .rom-sharing-prompt-buttons button,
+    .ingame-remap-buttons button,
+    .cb-round-key,
+    .cb-round-send,
+    .cb-x-pick,
+    .dj-key,
+    .cl-formButtonPrimary
+  ):not(:disabled, [aria-disabled='true'], [aria-busy='true']):active {
+  transform: translateY(calc(var(--key-lip) - 1px));
+  box-shadow: inset 0 -1px 0 var(--key-lip-color);
+  filter: brightness(0.96);
+}
+:is(
+  .button:not(.link),
+  .lc-app button:not([class*='cl-'], .link, .lc-tab, .lc-me-btn, .clip-play, .copy-box-btn, .sk, .lc-me-menu *),
+  .btn,
+  .lc-btn:not(.quiet),
+  .small-btn,
+  .copy-btn,
+  #leave-btn,
+  .claim-slot-btn,
+  .host-start #start-btn,
+  #overlay .seat-upgrade,
+  #overlay .cam-nudge-on,
+  .booth-nudge-on,
+  .rom-choose,
+  .room-settings-toggle,
+  #enter,
+  .door button,
+  .clip .acts button,
+  .gm button.gm-retry,
+  .kk-dialog button:is(.kk-dialog-done, .kk-dialog-across),
+  #controller-settings .cs-btn:not(.cs-quiet),
+  #unsupported-browser button,
+  .rom-sharing-prompt-buttons button,
+  .ingame-remap-buttons button,
+  .cb-round-key,
+  .cb-round-send,
+  .cb-x-pick,
+  .dj-key,
+  .cl-formButtonPrimary
+):is(:disabled, [aria-disabled='true']) {
+  box-shadow: none;
+}
+/* Keys that already wore a shadow keep it beside the lip. */
+.kk-dialog button.kk-dialog-done.kk-ready {
+  box-shadow:
+    inset 0 calc(-1 * var(--key-lip)) 0 var(--key-lip-color),
+    0 0 0 4px rgb(63 185 80 / 0.25);
+}
+/* "Choose file" is drawn inside the drop zone, and the whole zone is the
+   button: pressing anywhere on it presses the key. */
+.lobby .rom-drop:not(.loaded):active .rom-choose {
+  transform: translateY(calc(var(--key-lip) - 1px));
+  box-shadow: inset 0 -1px 0 var(--key-lip-color);
+}
+.lobby .rom-drop:not(.loaded, .dragover):hover .rom-choose {
+  filter: brightness(1.08);
+}
+
+/* Menus and dialogs arrive; they leave at once. */
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: lc-arrive var(--lc-mid) var(--lc-ease);
+  }
+  dialog[open]::backdrop {
+    animation: lc-fade var(--lc-mid) linear;
+  }
+  .lc-me-menu:not([hidden]) {
+    animation: lc-drop 160ms var(--lc-ease);
+  }
+}
+@keyframes lc-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+}
+@keyframes lc-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes lc-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: nothing moves. A pressed key still shows it (its lip
+   shrinks), but the face doesn't drop. */
+@media (prefers-reduced-motion: reduce) {
+  :where(a, button, summary) {
+    transition-property: color, background-color, border-color, opacity, text-decoration-color;
+  }
+  :is(
+    .button:not(.link),
+    .lc-app button:not([class*='cl-'], .link, .lc-tab, .lc-me-btn, .clip-play, .copy-box-btn, .sk, .lc-me-menu *),
+    .btn,
+    .lc-btn:not(.quiet),
+    .small-btn,
+    .copy-btn,
+    #leave-btn,
+    .claim-slot-btn,
+    .host-start #start-btn,
+    #overlay .seat-upgrade,
+    #overlay .cam-nudge-on,
+    .booth-nudge-on,
+    .rom-choose,
+    .room-settings-toggle,
+    #enter,
+    .door button,
+    .clip .acts button,
+    .gm button.gm-retry,
+    .kk-dialog button:is(.kk-dialog-done, .kk-dialog-across),
+    #controller-settings .cs-btn:not(.cs-quiet),
+    #unsupported-browser button,
+    .rom-sharing-prompt-buttons button,
+    .ingame-remap-buttons button,
+    .cb-round-key,
+    .cb-round-send,
+    .cb-x-pick,
+    .dj-key,
+    .cl-formButtonPrimary
+  ):active {
+    transform: none !important;
+  }
+  .lobby .rom-drop:active .rom-choose,
+  .lc-app .back:hover::before,
+  .lc-app :is(.more, a.session):hover::after,
+  .gd-card a:hover .gd-card-prop,
+  .gd-card a:hover .gd-card-page::after {
+    transform: none !important;
+  }
+}

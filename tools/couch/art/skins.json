@@ -1,0 +1,800 @@
+[
+  {
+    "id": 1,
+    "name": "Purple original",
+    "family": "Dorm fabrics",
+    "body": "#8771bc",
+    "base": "#62517f",
+    "seat": "#a08bce",
+    "pattern": 13,
+    "props": [],
+    "detail": "The original purple, now treated as ordinary woven upholstery. Four soft seat buttons."
+  },
+  {
+    "id": 2,
+    "name": "Slate chenille",
+    "family": "Dorm fabrics",
+    "body": "#758494",
+    "base": "#4d5d6c",
+    "pattern": 13,
+    "props": [
+      [
+        "controller",
+        "rightArm",
+        {
+          "shell": "#8fb3c6"
+        }
+      ]
+    ],
+    "detail": "Quiet slate-blue chenille, with the matching controller left on the arm.",
+    "seat": "#9aa5af"
+  },
+  {
+    "id": 3,
+    "name": "Forest twill",
+    "family": "Dorm fabrics",
+    "body": "#647767",
+    "base": "#425446",
+    "seat": "#899a85",
+    "pattern": 15,
+    "props": [
+      [
+        "cartridge",
+        "leftArm",
+        {
+          "label": "#dcbd5f"
+        }
+      ]
+    ],
+    "detail": "A muted forest-green twill with a small cartridge on the arm."
+  },
+  {
+    "id": 4,
+    "name": "Charcoal microfiber",
+    "family": "Dorm fabrics",
+    "body": "#66696c",
+    "base": "#404548",
+    "pattern": 0,
+    "props": [
+      [
+        "controller",
+        "rightArm",
+        {
+          "shell": "#aeb2b2"
+        }
+      ]
+    ],
+    "detail": "Generic charcoal microfiber, pale worn seat tops, and a gray controller.",
+    "seat": "#929492"
+  },
+  {
+    "id": 5,
+    "name": "Oatmeal ticking",
+    "family": "Dorm fabrics",
+    "body": "#aea58c",
+    "base": "#766d57",
+    "pattern": 14,
+    "props": [["rental", "leftArm", {}]],
+    "detail": "Narrow woven stripes in oatmeal, with a yellow rental case left behind.",
+    "seat": "#c1b99f"
+  },
+  {
+    "id": 6,
+    "name": "Navy cord and one sock",
+    "family": "Dorm fabrics",
+    "body": "#4f5d77",
+    "base": "#354158",
+    "pattern": 9,
+    "props": [["sock", "seat2", {}]],
+    "detail": "Ordinary navy corduroy and a crumpled white crew sock with two faded cuff stripes.",
+    "seat": "#78849b"
+  },
+  {
+    "id": 7,
+    "name": "Sand chenille",
+    "family": "Dorm fabrics",
+    "body": "#beb49c",
+    "base": "#8c806c",
+    "pattern": 13,
+    "props": [["cd", "rightArm", {}]],
+    "detail": "Sand-colored chenille with a faint cross-weave and one loose CD case.",
+    "seat": "#d0c7b1"
+  },
+  {
+    "id": 8,
+    "name": "Borrowed floral cushion",
+    "family": "Dorm fabrics",
+    "body": "#78638f",
+    "base": "#514361",
+    "pattern": 13,
+    "props": [["controller", "leftArm", {}]],
+    "detail": "Purple woven fabric with one faded floral cushion borrowed from a different sofa.",
+    "seat": "#a18bad",
+    "mismatch": {
+      "seat": 2,
+      "color": "#b49c89",
+      "pattern": 10
+    }
+  },
+  {
+    "id": 9,
+    "name": "Delivery and arm rings",
+    "family": "Worn & repaired",
+    "body": "#8a7386",
+    "base": "#5a4758",
+    "pattern": 13,
+    "props": [
+      [
+        "pizza",
+        "seat4",
+        {
+          "style": "domino",
+          "open": false
+        }
+      ],
+      [
+        "can",
+        "leftArm",
+        {
+          "brand": "bud"
+        }
+      ]
+    ],
+    "detail": "A red-and-blue delivery box, a silver-and-blue can, and overlapping drink rings on the arms.",
+    "seat": "#ad939f",
+    "wear": 1.4,
+    "armRings": 2
+  },
+  {
+    "id": 10,
+    "name": "Seatback split",
+    "family": "Worn & repaired",
+    "body": "#a4898b",
+    "base": "#735d65",
+    "pattern": 10,
+    "props": [["remote", "rightArm", {}]],
+    "detail": "A faded floral couch with exposed yellow foam, frayed tears, and a long TV remote.",
+    "seat": "#bda2a0",
+    "wear": 1.1,
+    "rips": ["leftArm", "seat3"]
+  },
+  {
+    "id": 11,
+    "name": "One cushion wrong",
+    "family": "Worn & repaired",
+    "body": "#8e947b",
+    "base": "#61674e",
+    "pattern": 13,
+    "props": [
+      [
+        "sock",
+        "seat4",
+        {
+          "gray": true
+        }
+      ]
+    ],
+    "detail": "A single mustard-plaid cushion interrupts the olive chenille. A gray sock is left on the far seat.",
+    "seat": "#b0b29a",
+    "mismatch": {
+      "seat": 1,
+      "color": "#ae9870",
+      "pattern": 2
+    },
+    "wear": 0.8,
+    "rips": ["front"]
+  },
+  {
+    "id": 12,
+    "name": "Pizza and the throw",
+    "family": "Worn & repaired",
+    "body": "#756978",
+    "base": "#4b4051",
+    "pattern": 11,
+    "props": [
+      [
+        "pizza",
+        "seat4",
+        {
+          "style": "hut",
+          "open": true
+        }
+      ],
+      ["remote", "rightArm", {}]
+    ],
+    "detail": "A blanket hangs only over the backrest; a red-roof pizza box is open on the opposite cushion.",
+    "seat": "#a597a0",
+    "blanket": 1,
+    "wear": 0.8
+  },
+  {
+    "id": 13,
+    "name": "Curbside brown",
+    "family": "Worn & repaired",
+    "body": "#88715d",
+    "base": "#5d4b3e",
+    "pattern": 11,
+    "props": [["sock", "seat3", {}]],
+    "detail": "Brown velour, several irregular spills, three tears, and a solitary white sock.",
+    "seat": "#ac9580",
+    "wear": 2.4,
+    "armRings": 2,
+    "rips": ["leftArm", "seat2", "front"]
+  },
+  {
+    "id": 14,
+    "name": "Orange-box movie night",
+    "family": "Worn & repaired",
+    "body": "#9d9988",
+    "base": "#6c695a",
+    "pattern": 14,
+    "props": [
+      [
+        "pizza",
+        "seat1",
+        {
+          "style": "caesars",
+          "open": false
+        }
+      ],
+      [
+        "dvd",
+        "rightArm",
+        {
+          "stack": 2
+        }
+      ]
+    ],
+    "detail": "A loud orange takeout box against unremarkable striped upholstery, plus a short stack of DVD cases.",
+    "seat": "#beb9a7",
+    "wear": 1.6,
+    "armRings": 1
+  },
+  {
+    "id": 15,
+    "name": "Cheese-ball break",
+    "family": "Worn & repaired",
+    "body": "#a5724c",
+    "base": "#724e34",
+    "pattern": 13,
+    "props": [
+      ["cheese", "rightArm", {}],
+      ["remote", "seat2", {}]
+    ],
+    "detail": "A big clear snack tub with a purple lid and visible orange cheese balls. A remote lies across a seat.",
+    "seat": "#bf916c",
+    "wear": 1.5,
+    "rips": ["front"]
+  },
+  {
+    "id": 16,
+    "name": "Taped over the tear",
+    "family": "Worn & repaired",
+    "body": "#687b70",
+    "base": "#43584b",
+    "pattern": 13,
+    "props": [
+      [
+        "can",
+        "rightArm",
+        {
+          "brand": "natty"
+        }
+      ]
+    ],
+    "detail": "Silver tape bridges an actual tear on the near arm, with foam peeking out below the repair.",
+    "seat": "#93a190",
+    "wear": 1.2,
+    "armRings": 1,
+    "rips": ["leftArm", "seat4"],
+    "tape": true
+  },
+  {
+    "id": 17,
+    "name": "Thrift-store plaid",
+    "family": "Thrifted",
+    "body": "#bdad77",
+    "base": "#746741",
+    "seat": "#bdad77",
+    "pattern": 2,
+    "props": [],
+    "detail": "Plausible thrift-store plaid, lightly faded, with a brown ring left on the near arm.",
+    "wear": 0.4,
+    "armRings": 1
+  },
+  {
+    "id": 18,
+    "name": "Navy corduroy",
+    "family": "Thrifted",
+    "body": "#4b5b78",
+    "base": "#303d55",
+    "seats": ["#6d7b92", "#64748c", "#788297", "#68758d"],
+    "pattern": 9,
+    "props": [
+      ["remote", "rightArm", {}],
+      ["sock", "seat1", {}]
+    ],
+    "detail": "Navy corduroy with a TV remote and one loose sock. The near arm has an old cup ring.",
+    "wear": 0.6,
+    "armRings": 1
+  },
+  {
+    "id": 19,
+    "name": "Grandma's floral",
+    "family": "Thrifted",
+    "body": "#b59191",
+    "base": "#7f6168",
+    "seat": "#c5a6a0",
+    "pattern": 10,
+    "props": [],
+    "detail": "Faded rose floral, a blanket folded over the backrest only, and a small tear beneath the seats.",
+    "blanket": 2,
+    "wear": 0.9,
+    "rips": ["front"]
+  },
+  {
+    "id": 20,
+    "name": "Harvest velour",
+    "family": "Thrifted",
+    "body": "#b97545",
+    "base": "#805033",
+    "seats": ["#c58b51", "#c18a50", "#cf985e", "#bd8450"],
+    "pattern": 11,
+    "props": [
+      [
+        "pizza",
+        "seat4",
+        {
+          "style": "papa",
+          "open": true
+        }
+      ],
+      ["mug", "leftArm", {}]
+    ],
+    "detail": "Plain burnt-orange velour, an open green-trimmed pizza box, and an old coffee mug.",
+    "wear": 1.0
+  },
+  {
+    "id": 21,
+    "name": "Blue chenille, odd cushion",
+    "family": "Thrifted",
+    "body": "#657a8b",
+    "base": "#43576a",
+    "pattern": 13,
+    "props": [
+      [
+        "dvd",
+        "rightArm",
+        {
+          "stack": 2
+        }
+      ]
+    ],
+    "detail": "Blue chenille with one tan-plaid replacement cushion and two black DVD cases.",
+    "seat": "#8c9fac",
+    "mismatch": {
+      "seat": 3,
+      "color": "#aa9b72",
+      "pattern": 2
+    },
+    "wear": 1.0,
+    "rips": ["front"]
+  },
+  {
+    "id": 22,
+    "name": "One-arm repair",
+    "family": "Thrifted",
+    "body": "#808461",
+    "base": "#535a41",
+    "pattern": 13,
+    "props": [],
+    "detail": "Olive chenille, one purple corduroy cushion, and duct tape laid over the torn arm.",
+    "seat": "#a39f80",
+    "mismatch": {
+      "seat": 1,
+      "color": "#9b7d9b",
+      "pattern": 9
+    },
+    "wear": 1.6,
+    "armRings": 2,
+    "rips": ["leftArm", "seat3"],
+    "tape": true
+  },
+  {
+    "id": 23,
+    "name": "Moved six times",
+    "family": "Thrifted",
+    "body": "#8e8968",
+    "base": "#625f45",
+    "seats": ["#a49c79", "#aaa07f", "#96946f", "#aa9e77"],
+    "pattern": 13,
+    "props": [],
+    "detail": "Several rips, darker spills, and a patched arm. Three paperbacks still replace the front foot.",
+    "wear": 2.3,
+    "armRings": 2,
+    "rips": ["leftArm", "seat2", "front"],
+    "tape": true,
+    "bookLeg": true
+  },
+  {
+    "id": 24,
+    "name": "Blanket upgrade",
+    "family": "Thrifted",
+    "body": "#845769",
+    "base": "#573a4c",
+    "seats": ["#b4a58e", "#c1b29a", "#ae9d89", "#bbae96"],
+    "pattern": 13,
+    "props": [["mug", "rightArm", {}]],
+    "detail": "A rumpled striped blanket hangs over the backrest, with short fringe above the cushions.",
+    "blanket": 1,
+    "wear": 0.6
+  },
+  {
+    "id": 25,
+    "name": "Controller nest",
+    "family": "Game night",
+    "body": "#7a679f",
+    "base": "#504368",
+    "seat": "#a28db8",
+    "pattern": 13,
+    "props": [
+      [
+        "controller",
+        "seat2",
+        {
+          "shell": "#b9b9ae",
+          "cord": true
+        }
+      ]
+    ],
+    "detail": "A gray controller and looping cable on purple upholstery, with a worn arm and one small tear.",
+    "wear": 0.8,
+    "armRings": 1,
+    "rips": ["front"]
+  },
+  {
+    "id": 26,
+    "name": "Cartridge swap",
+    "family": "Game night",
+    "body": "#547d9b",
+    "base": "#365670",
+    "seat": "#88a7b5",
+    "pattern": 13,
+    "props": [
+      ["cartridges", "rightArm", {}],
+      ["sock", "seat2", {}]
+    ],
+    "detail": "Three overlapping cartridges and one discarded sock on a faded blue dorm couch.",
+    "wear": 0.6
+  },
+  {
+    "id": 27,
+    "name": "Memory pack",
+    "family": "Game night",
+    "body": "#74716c",
+    "base": "#4e4b47",
+    "pattern": 13,
+    "props": [
+      ["cheese", "leftArm", {}],
+      ["memory", "rightArm", {}]
+    ],
+    "detail": "Taupe chenille with a big plastic cheese-ball tub on one arm and a memory pack on the other.",
+    "seat": "#a29b91",
+    "wear": 1.1
+  },
+  {
+    "id": 28,
+    "name": "Rumble seat",
+    "family": "Game night",
+    "body": "#955a70",
+    "base": "#673a53",
+    "seats": ["#b47c8e", "#ad7889", "#bb8492", "#ad788d"],
+    "pattern": 11,
+    "props": [
+      [
+        "controller",
+        "rightArm",
+        {
+          "shell": "#b6b7aa",
+          "rumble": true
+        }
+      ]
+    ],
+    "detail": "A cream controller pack and a casual throw over the burgundy backrest; the seat buttons remain clear.",
+    "wear": 0.8,
+    "blanket": 1
+  },
+  {
+    "id": 29,
+    "name": "Game guide",
+    "family": "Game night",
+    "body": "#71856e",
+    "base": "#4b5d4c",
+    "seat": "#9fa88b",
+    "pattern": 13,
+    "props": [
+      ["guide", "leftArm", {}],
+      [
+        "dvd",
+        "rightArm",
+        {
+          "open": true
+        }
+      ]
+    ],
+    "detail": "An open game guide opposite an open black DVD case with a silver disc still clipped inside.",
+    "wear": 0.5
+  },
+  {
+    "id": 30,
+    "name": "DVD rental stack",
+    "family": "Game night",
+    "body": "#6e7790",
+    "base": "#49536d",
+    "seat": "#99a1b3",
+    "pattern": 13,
+    "props": [
+      [
+        "dvd",
+        "rightArm",
+        {
+          "stack": 3
+        }
+      ],
+      ["cartridge", "leftArm", {}]
+    ],
+    "detail": "Three black DVD cases with different cover colors and a gray game cartridge on worn blue fabric.",
+    "wear": 1.0
+  },
+  {
+    "id": 31,
+    "name": "Red-and-blue pizza pause",
+    "family": "Game night",
+    "body": "#859183",
+    "base": "#59665a",
+    "seats": ["#aeb19a", "#9ea78f", "#b2b39b", "#a4ad96"],
+    "pattern": 13,
+    "props": [
+      [
+        "pizza",
+        "seat1",
+        {
+          "style": "domino",
+          "open": true
+        }
+      ],
+      [
+        "can",
+        "rightArm",
+        {
+          "brand": "natty"
+        }
+      ]
+    ],
+    "detail": "An open red-and-blue delivery box with a slice, a grease spot, and a light-beer can.",
+    "wear": 1.5,
+    "armRings": 1
+  },
+  {
+    "id": 32,
+    "name": "Red-roof delivery",
+    "family": "Game night",
+    "body": "#7e699f",
+    "base": "#50436f",
+    "seat": "#aa95be",
+    "pattern": 13,
+    "props": [
+      [
+        "pizza",
+        "seat4",
+        {
+          "style": "hut",
+          "open": false
+        }
+      ],
+      ["cup", "leftArm", {}]
+    ],
+    "detail": "A closed white-and-red pizza box, a red cup, and several old drink rings on purple fabric.",
+    "wear": 1.4,
+    "armRings": 2
+  },
+  {
+    "id": 33,
+    "name": "After hours",
+    "family": "After hours",
+    "body": "#857091",
+    "base": "#55445d",
+    "seats": ["#9c889e", "#8e7892", "#a08b9e", "#90748e"],
+    "pattern": 13,
+    "props": [
+      [
+        "can",
+        "leftArm",
+        {
+          "brand": "natty"
+        }
+      ],
+      [
+        "can",
+        "rightArm",
+        {
+          "brand": "bud"
+        }
+      ]
+    ],
+    "detail": "Wordless 1998-style Natty and pre-2001 Bud can designs wobble beside old drink rings on faded purple arms.",
+    "wear": 2.0,
+    "armRings": 2,
+    "rips": ["front"]
+  },
+  {
+    "id": 34,
+    "name": "Burned mix",
+    "family": "After hours",
+    "body": "#61788b",
+    "base": "#405367",
+    "pattern": 13,
+    "props": [
+      ["cd", "rightArm", {}],
+      [
+        "can",
+        "leftArm",
+        {
+          "brand": "beast"
+        }
+      ]
+    ],
+    "detail": "A CD and jewel case opposite a wordless silver can with the blue-and-gold layout of the 1997 Best Light redesign.",
+    "seat": "#90a2ad",
+    "wear": 0.8,
+    "armRings": 1
+  },
+  {
+    "id": 35,
+    "name": "Orange box, last DVD",
+    "family": "After hours",
+    "body": "#5e5479",
+    "base": "#3c3654",
+    "seat": "#9185a3",
+    "pattern": 13,
+    "props": [
+      [
+        "pizza",
+        "seat1",
+        {
+          "style": "caesars",
+          "open": true
+        }
+      ],
+      [
+        "dvd",
+        "rightArm",
+        {
+          "stack": 2
+        }
+      ]
+    ],
+    "detail": "An orange-and-black pizza box is open beside a pair of black DVD cases on a faded purple couch.",
+    "wear": 1.6,
+    "rips": ["seat4"]
+  },
+  {
+    "id": 36,
+    "name": "Green-stripe delivery",
+    "family": "After hours",
+    "body": "#a19787",
+    "base": "#6e655c",
+    "seats": ["#bfb49b", "#baae97", "#b6aa95", "#c4b69d"],
+    "pattern": 13,
+    "props": [
+      [
+        "pizza",
+        "seat1",
+        {
+          "style": "papa",
+          "open": false
+        }
+      ],
+      [
+        "remote",
+        "seat4",
+        {
+          "buried": true
+        }
+      ]
+    ],
+    "detail": "A white pizza box with green edges and a red badge; the TV remote is disappearing into a seam.",
+    "wear": 1.8,
+    "armRings": 2
+  },
+  {
+    "id": 37,
+    "name": "The big snack tub",
+    "family": "After hours",
+    "body": "#938269",
+    "base": "#635743",
+    "pattern": 13,
+    "props": [
+      ["cheese", "rightArm", {}],
+      ["sock", "seat2", {}]
+    ],
+    "detail": "A purple-lidded clear tub full of cheese balls, a white sock, and a ripped tan couch arm.",
+    "seat": "#b5a38b",
+    "wear": 1.7,
+    "rips": ["leftArm"]
+  },
+  {
+    "id": 38,
+    "name": "Cases and missed calls",
+    "family": "After hours",
+    "body": "#658698",
+    "base": "#405c70",
+    "seat": "#91aab5",
+    "pattern": 13,
+    "props": [
+      ["phone", "leftArm", {}],
+      [
+        "dvd",
+        "rightArm",
+        {
+          "stack": 3
+        }
+      ]
+    ],
+    "detail": "A candybar phone and three DVD cases on ordinary blue-gray chenille.",
+    "wear": 1.1
+  },
+  {
+    "id": 39,
+    "name": "Finals tomorrow",
+    "family": "After hours",
+    "body": "#577569",
+    "base": "#385249",
+    "seats": ["#9fa88b", "#a8af92", "#969f83", "#a8ad91"],
+    "pattern": 13,
+    "props": [
+      ["notebook", "leftArm", {}],
+      [
+        "mug",
+        "rightArm",
+        {
+          "color": "#c6bca4"
+        }
+      ]
+    ],
+    "detail": "Coffee rings, a shallow spill, a notebook, and a mug. The forest-green couch has seen several finals weeks.",
+    "wear": 1.6,
+    "armRings": 2,
+    "rips": ["front"]
+  },
+  {
+    "id": 40,
+    "name": "Last one awake",
+    "family": "After hours",
+    "body": "#806b9f",
+    "base": "#55456f",
+    "seats": ["#a38db8", "#9b87ae", "#ab96bb", "#a08bb4"],
+    "pattern": 13,
+    "props": [
+      [
+        "can",
+        "leftArm",
+        {
+          "brand": "beast"
+        }
+      ],
+      [
+        "dvd",
+        "rightArm",
+        {
+          "open": true
+        }
+      ]
+    ],
+    "detail": "A throw hangs only over the backrest, a wordless 1997-style light-beer can remains on the arm, and the DVD case is still open.",
+    "wear": 2.1,
+    "armRings": 2,
+    "rips": ["front"],
+    "blanket": 2
+  }
+]

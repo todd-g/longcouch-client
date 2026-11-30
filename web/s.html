@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- A night on your phone, /s/<token> (next-app/app/s). The QR in the room
+     and on /sessions/<id> points here. The token is the only key: no
+     account, nothing listed. The night's snaps and clips in one row, in the
+     order they happened: each clip plays in place and can be shared or
+     saved (on iPhone, saving goes through the share sheet's "Save Video"),
+     each snap opens big to save. Under them, the night's results (beta).
+     Each part shows only when the night has it. Logic in static/s.js. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Your session · Long Couch</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#0e1218" />
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/static/couch.css" />
+    <link rel="stylesheet" href="/static/results.css" />
+    <script src="/static/clip-kit.js" defer></script>
+    <script src="/static/dist/results.js" defer></script>
+    <script src="/static/s.js" defer></script>
+    <link rel="stylesheet" href="/static/longcouch-brand.css" />
+    <link rel="stylesheet" href="/static/couchbots.css" />
+    <script src="/static/longcouch-brand.min.js" defer></script>
+    <script src="/lc-stats.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="/">Long Couch</a>
+
+      <section id="view-loading">
+        <p class="lede" role="status">One sec…</p>
+      </section>
+
+      <section id="view-clips" hidden>
+        <span class="label kicker" id="day"></span>
+        <h1 id="title"></h1>
+        <p class="lede" id="meta"></p>
+        <!-- The night's snaps and clips (KNResults.renderNight, web/src/results/night.ts). -->
+        <section class="night-moments" id="moments" hidden aria-labelledby="moments-title">
+          <div class="results-head">
+            <h2 class="label" id="moments-title">Highlights</h2>
+            <span class="night-count" id="moments-count"></span>
+          </div>
+          <div class="clips moments" id="clips"></div>
+        </section>
+        <p class="lede" id="nothing" hidden>Nothing was saved this time.</p>
+        <!-- Results (beta): that night's races (KNResults, web/src/results/night.ts). -->
+        <section class="night-results" id="results" hidden aria-labelledby="results-title">
+          <div class="results-head">
+            <h2 class="label" id="results-title">Results</h2>
+            <span class="results-beta">Beta</span>
+            <span class="night-count" id="results-count"></span>
+          </div>
+          <ol class="night-races" id="results-list"></ol>
+          <p class="results-note">Read from the game as you play. It's new, so it can get one wrong.</p>
+        </section>
+        <p class="foot">
+          Only people with this link can see these.<br />
+          <a href="/">Play N64 online on Long Couch</a><br />
+          Bring your own games. Long Couch is not affiliated with Nintendo.
+        </p>
+      </section>
+
+      <section id="view-gone" hidden>
+        <h1>This link doesn't work anymore.</h1>
+        <p class="lede">
+          Clips are cleared after a while. If they were yours, they may still be in
+          <a href="/sessions">your sessions</a>.
+        </p>
+        <div class="acts center"><a class="button ghost" href="/">Go to Long Couch</a></div>
+      </section>
+
+      <section id="view-error" hidden>
+        <h1>Couldn't load this session</h1>
+        <p class="lede">Check your connection and try again.</p>
+        <div class="acts center"><button type="button" id="retry">Try again</button></div>
+      </section>
+    </main>
+  </body>
+</html>

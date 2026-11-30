@@ -1,0 +1,550 @@
+/* keys-guide.css — the keyboard guide (web/src/keys/guide.ts) and the room's
+   keys helper dialog (helper.ts). Used by /keys and the room (play.html).
+   Everything is under .kk / .kk-dialog with its own tokens, so it looks the
+   same on both pages and nothing leaks either way. */
+
+.kk,
+.kk-dialog {
+  --kk-bg: #0e1218;
+  --kk-bg2: #151b25;
+  --kk-line: #242c39;
+  --kk-text: #e8ecf1;
+  --kk-muted: #8b95a5;
+  --kk-accent: #5aa8ff;
+  --kk-ok: #3fb950;
+  --kk-bad: #ff7b72;
+  --kk-radius: 4px;
+  --kk-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --kk-body: 'IBM Plex Sans', system-ui, sans-serif;
+  /* Button colours, matched to the controller's. */
+  --k-a: #5b7cfa;
+  --k-b: #34b45c;
+  --k-c: #f5c518;
+  --k-start: #ef5a35;
+  --k-trig: #b4bcc8;
+  --k-stick: #e8ecf1;
+  --k-dpad: #8b95a5;
+}
+.kk {
+  display: block;
+  color: var(--kk-text);
+  font: 400 15px/1.45 var(--kk-body);
+}
+.kk [data-kind='a'] {
+  --tone: var(--k-a);
+}
+.kk [data-kind='b'] {
+  --tone: var(--k-b);
+}
+.kk [data-kind='c'] {
+  --tone: var(--k-c);
+}
+.kk [data-kind='start'] {
+  --tone: var(--k-start);
+}
+.kk [data-kind='trig'] {
+  --tone: var(--k-trig);
+}
+.kk [data-kind='stick'] {
+  --tone: var(--k-stick);
+}
+.kk [data-kind='dpad'] {
+  --tone: var(--k-dpad);
+}
+.kk kbd {
+  display: inline-block;
+  min-width: 1.9em;
+  padding: 1px 6px;
+  border: 1px solid var(--kk-line);
+  border-bottom-width: 2px;
+  border-radius: var(--kk-radius);
+  background: var(--kk-bg);
+  color: var(--kk-text);
+  font:
+    600 13px/1.2 ui-monospace,
+    monospace;
+  text-align: center;
+}
+.kk-label {
+  margin: 0 0 8px;
+  font: 600 13px/1 var(--kk-display);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--kk-muted);
+}
+
+/* ── Layout picker: one row of choices, the chosen one's line under it ── */
+
+.kk-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 6px;
+}
+.kk button.kk-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 0;
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--kk-line);
+  border-radius: var(--kk-radius);
+  background: var(--kk-bg);
+  color: var(--kk-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  filter: none;
+}
+.kk button.kk-pick:hover {
+  border-color: var(--kk-muted);
+}
+.kk button.kk-pick[aria-checked='true'] {
+  border-color: var(--kk-accent);
+  box-shadow: inset 0 0 0 1px var(--kk-accent);
+  background: rgb(90 168 255 / 0.08);
+}
+.kk button.kk-pick:focus-visible {
+  outline: 2px solid var(--kk-accent);
+  outline-offset: 2px;
+}
+.kk-pick-title {
+  font: 700 19px/1 var(--kk-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.kk-pick-tag {
+  color: var(--kk-muted);
+  font-size: 12px;
+  line-height: 1.2;
+}
+.kk-pick-tag.kk-suggested {
+  color: var(--kk-accent);
+  font-weight: 600;
+}
+.kk-pick-say {
+  margin: 8px 0 0;
+  color: var(--kk-muted);
+  font-size: 14px;
+}
+.kk-note {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+.kk-note:empty {
+  display: none;
+}
+.kk-note[data-tone='ok'] {
+  color: var(--kk-ok);
+}
+.kk-note[data-tone='bad'] {
+  color: var(--kk-bad);
+}
+
+/* ── Controller beside the readout and the drill ─────────────────────── */
+
+.kk-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 24px;
+  margin-top: 14px;
+  outline: none;
+}
+.kk-pad {
+  aspect-ratio: 1480 / 1240;
+}
+.kk-pad svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.kk-pad.kk-failed {
+  display: none;
+}
+.kk-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-height: 40px;
+  margin: 0 0 14px;
+  color: var(--kk-muted);
+}
+.kk-readout kbd {
+  font-size: 17px;
+  padding: 2px 10px;
+}
+.kk-readout-part {
+  font: 700 28px/1 var(--kk-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--tone, var(--kk-text));
+}
+.kk-readout[data-kind='a'] {
+  --tone: var(--k-a);
+}
+.kk-readout[data-kind='b'] {
+  --tone: var(--k-b);
+}
+.kk-readout[data-kind='c'] {
+  --tone: var(--k-c);
+}
+.kk-readout[data-kind='start'] {
+  --tone: var(--k-start);
+}
+.kk-drill {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kk-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--kk-line);
+  border-radius: var(--kk-radius);
+  background: var(--kk-bg);
+}
+.kk-step::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--kk-line);
+  border-radius: 50%;
+}
+.kk-step-say {
+  flex: 1;
+  font-weight: 600;
+}
+.kk-step-keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  color: var(--kk-muted);
+  font-size: 13px;
+}
+.kk-step.kk-done {
+  border-color: color-mix(in srgb, var(--kk-ok) 55%, var(--kk-line));
+}
+.kk-step.kk-done::before {
+  border-color: var(--kk-ok);
+  background: var(--kk-ok)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%23061020' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 12px no-repeat;
+}
+.kk-drill-done {
+  margin: 10px 0 0;
+  color: var(--kk-ok);
+  font-weight: 600;
+}
+.kk-drill-done:empty {
+  display: none;
+}
+
+/* ── Keyboard ────────────────────────────────────────────────────────── */
+
+/* Keys are placed in key units (--x, --y, --w, --h) on a board --cols
+   wide, so the whole board scales with its container. */
+.kk-board {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: var(--cols) / var(--rows);
+  margin-top: 16px;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.kk-key,
+.kk-zone {
+  position: absolute;
+  left: calc(var(--x) / var(--cols) * 100%);
+  top: calc(var(--y) / var(--rows) * 100%);
+  width: calc(var(--w) / var(--cols) * 100%);
+  height: calc(var(--h) / var(--rows) * 100%);
+}
+.kk-key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2cqw;
+  border: 1px solid var(--kk-line);
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  background: rgb(17 22 30 / 0.55);
+  /* Dimmed, but still readable: the key's name is information (4.9:1). */
+  color: #7a8494;
+  font: 600 clamp(9px, 1.55cqw, 15px) / 1 var(--kk-body);
+  cursor: default;
+  transition:
+    background 60ms,
+    border-color 60ms,
+    color 60ms,
+    transform 60ms;
+}
+.kk-key.kk-wide .kk-key-name {
+  font-size: max(9px, 0.8em);
+  font-weight: 400;
+}
+.kk-key-does:empty {
+  display: none;
+}
+.kk-key.kk-mapped {
+  border-color: color-mix(in srgb, var(--tone) 55%, var(--kk-line));
+  background: color-mix(in srgb, var(--tone) 12%, var(--kk-bg2));
+  color: var(--kk-text);
+  cursor: pointer;
+}
+.kk-key.kk-mapped .kk-key-name {
+  font: 700 clamp(11px, 2.1cqw, 21px) / 1 var(--kk-display);
+  letter-spacing: 0.02em;
+}
+.kk-key-does {
+  color: var(--tone);
+  font: 600 clamp(8px, 1.3cqw, 13px) / 1 var(--kk-body);
+  white-space: nowrap;
+}
+.kk-key.kk-down {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+  background: color-mix(in srgb, var(--tone, var(--kk-muted)) 80%, #000);
+  border-color: var(--tone, var(--kk-muted));
+  color: #0b0f15;
+}
+.kk-key.kk-down .kk-key-does {
+  color: #0b0f15;
+}
+.kk-key.kk-mapped:hover:not(.kk-down) {
+  border-color: var(--tone);
+}
+
+/* Where the hands go: an outline behind each hand's keys. */
+.kk-zone {
+  border: 2px dashed rgb(90 168 255 / 0.7);
+  border-radius: 12px;
+  background: rgb(90 168 255 / 0.12);
+}
+.kk-zone[data-hand='1'] {
+  border-color: rgb(196 160 255 / 0.75);
+  background: rgb(196 160 255 / 0.12);
+}
+.kk-hands {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 22px;
+  margin-top: 12px;
+}
+.kk-hand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 600 14px/1 var(--kk-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #8ec2ff;
+}
+.kk-hand::before {
+  content: '';
+  width: 18px;
+  height: 12px;
+  border: 2px dashed currentColor;
+  border-radius: 4px;
+}
+.kk-hand[data-hand='1'] {
+  color: #cdb2ff;
+}
+
+/* ── Key list (the /keys page) ───────────────────────────────────────── */
+
+.kk-list-wrap {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid var(--kk-line);
+  border-radius: var(--kk-radius);
+  background: var(--kk-bg2);
+}
+.kk-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 16px;
+  margin: 0;
+}
+.kk-list dt {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  font-weight: 600;
+}
+.kk-dot {
+  align-self: center;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+.kk-list-role {
+  color: var(--kk-muted);
+  font-weight: 400;
+  font-size: 14px;
+}
+.kk-list dd {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+}
+
+/* ── The room's helper dialog ────────────────────────────────────────── */
+
+.kk-dialog {
+  width: min(960px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--kk-line);
+  border-radius: 10px;
+  background: var(--kk-bg);
+  color: var(--kk-text);
+  font: 400 15px/1.45 var(--kk-body);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 0.6);
+}
+.kk-dialog::backdrop {
+  background: rgb(4 7 12 / 0.72);
+}
+.kk-dialog-head {
+  position: relative;
+  padding: 18px 56px 0 22px;
+}
+.kk-dialog-title {
+  margin: 0;
+  font: 700 30px/1 var(--kk-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.kk-dialog-sub {
+  margin: 6px 0 0;
+  color: var(--kk-muted);
+}
+.kk-dialog button.kk-dialog-x {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--kk-radius);
+  background: none;
+  color: var(--kk-muted);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.kk-dialog button.kk-dialog-x:hover {
+  border-color: var(--kk-line);
+  color: var(--kk-text);
+}
+.kk-dialog-body {
+  padding: 16px 22px 0;
+}
+/* In the dialog the keyboard matters most: a smaller controller keeps it on screen. */
+.kk-dialog .kk-stage {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  margin-top: 10px;
+}
+.kk-dialog .kk-pad {
+  max-height: 280px;
+  margin: 0 auto;
+}
+.kk-dialog .kk-board {
+  margin-top: 10px;
+}
+.kk-dialog-foot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 18px;
+  padding: 12px 22px;
+  border-top: 1px solid var(--kk-line);
+  background: var(--kk-bg);
+}
+.kk-dialog-hint {
+  flex: 1;
+  margin: 0;
+  color: var(--kk-muted);
+  font-size: 14px;
+}
+.kk-dialog button.kk-dialog-across {
+  min-height: 40px;
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  color: var(--kk-accent);
+  font: 500 15px/1.2 var(--kk-body);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.kk-dialog button.kk-dialog-across:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.kk-dialog button.kk-dialog-done {
+  min-height: 40px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: var(--kk-radius);
+  background: var(--kk-accent);
+  color: #061020;
+  font: 600 15px/1.2 var(--kk-body);
+  cursor: pointer;
+}
+.kk-dialog button.kk-dialog-done:hover {
+  filter: brightness(1.08);
+}
+.kk-dialog button.kk-dialog-done.kk-ready {
+  background: var(--kk-ok);
+  box-shadow: 0 0 0 4px rgb(63 185 80 / 0.25);
+}
+.kk-dialog button:focus-visible {
+  outline: 2px solid var(--kk-accent);
+  outline-offset: 2px;
+}
+
+/* Narrow screens: the controller stacks over the drill, and the cap labels go. */
+@media (max-width: 640px) {
+  .kk-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kk-pad {
+    max-width: 360px;
+    margin: 0 auto;
+  }
+  .kk-key-does {
+    display: none;
+  }
+  .kk-dialog-hint {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kk-key {
+    transition: none;
+  }
+}

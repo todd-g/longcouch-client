@@ -1,0 +1,142 @@
+{
+  "controller": {
+    "src": "/static/props/controller-7978faa4792d.webp",
+    "width": 120,
+    "height": 96
+  },
+  "rumble": {
+    "src": "/static/props/rumble-74a820cc60fe.webp",
+    "width": 120,
+    "height": 96
+  },
+  "cartridge": {
+    "src": "/static/props/cartridge-ce314a97a106.webp",
+    "width": 120,
+    "height": 96
+  },
+  "cartridges": {
+    "src": "/static/props/cartridges-a39cda4dc48c.webp",
+    "width": 120,
+    "height": 96
+  },
+  "memory": {
+    "src": "/static/props/memory-2c12ad1a6aea.webp",
+    "width": 120,
+    "height": 96
+  },
+  "rental": {
+    "src": "/static/props/rental-081de6a43687.webp",
+    "width": 120,
+    "height": 96
+  },
+  "remote": {
+    "src": "/static/props/remote-487f87046c92.webp",
+    "width": 120,
+    "height": 96
+  },
+  "pizza": {
+    "src": "/static/props/pizza-739005e16877.webp",
+    "width": 120,
+    "height": 96
+  },
+  "vhs": {
+    "src": "/static/props/vhs-ec1239b5014a.webp",
+    "width": 120,
+    "height": 96
+  },
+  "cassette": {
+    "src": "/static/props/cassette-fa91739e1cba.webp",
+    "width": 120,
+    "height": 96
+  },
+  "cd": {
+    "src": "/static/props/cd-ea3336e5b05b.webp",
+    "width": 120,
+    "height": 96
+  },
+  "dvd": {
+    "src": "/static/props/dvd-9cb7f8d7af7e.webp",
+    "width": 120,
+    "height": 96
+  },
+  "discman": {
+    "src": "/static/props/discman-85309ffc88a3.webp",
+    "width": 120,
+    "height": 96
+  },
+  "mug": {
+    "src": "/static/props/mug-5048e651604f.webp",
+    "width": 120,
+    "height": 96
+  },
+  "cup": {
+    "src": "/static/props/cup-823b864fc6cd.webp",
+    "width": 120,
+    "height": 96
+  },
+  "can": {
+    "src": "/static/props/can-17530a509689.webp",
+    "width": 120,
+    "height": 96
+  },
+  "bottle": {
+    "src": "/static/props/bottle-7501d338b1ac.webp",
+    "width": 120,
+    "height": 96
+  },
+  "cheese": {
+    "src": "/static/props/cheese-d91dcf24f62b.webp",
+    "width": 120,
+    "height": 96
+  },
+  "guide": {
+    "src": "/static/props/guide-3fdc94802462.webp",
+    "width": 120,
+    "height": 96
+  },
+  "notebook": {
+    "src": "/static/props/notebook-b6c2249f2112.webp",
+    "width": 120,
+    "height": 96
+  },
+  "zine": {
+    "src": "/static/props/zine-ff128e660735.webp",
+    "width": 120,
+    "height": 96
+  },
+  "marker": {
+    "src": "/static/props/marker-5b331178c3c9.webp",
+    "width": 120,
+    "height": 96
+  },
+  "phone": {
+    "src": "/static/props/phone-a88bb0fbf132.webp",
+    "width": 120,
+    "height": 96
+  },
+  "keys": {
+    "src": "/static/props/keys-f7e64827066c.webp",
+    "width": 120,
+    "height": 96
+  },
+  "camera": {
+    "src": "/static/props/camera-a95b11f43e63.webp",
+    "width": 120,
+    "height": 96
+  },
+  "bracelet": {
+    "src": "/static/props/bracelet-1d6706a284bf.webp",
+    "width": 120,
+    "height": 96
+  },
+  "sock": {
+    "src": "/static/props/sock-cbb1d0d8a48e.webp",
+    "width": 120,
+    "height": 96
+  },
+  "bookLeg": {
+    "src": "/static/props/bookLeg-c505e2ed5397.webp",
+    "width": 120,
+    "height": 96
+  }
+}

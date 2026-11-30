@@ -1,0 +1,120 @@
+<!doctype html>
+<!-- Account, /account (served by api/app.py, which adds the Clerk key
+     as <meta name="n65-clerk">, as on /sessions). Reached from the account
+     menu in the header. Signed in: the name you go by (PATCH /api/me/name),
+     your plan and what you can do about it
+     (cancel or keep Clubhouse, update the card in Stripe's portal, buy a Day
+     pass or Clubhouse), then everything you've bought, with Stripe's
+     receipts. Everything comes from GET /api/me/billing, which reads our own
+     tables, never Stripe. The header and footer are the signed-in pages'
+     (static/lc-shell.js, static/lc-app.css); who's here comes from
+     static/lc-account.js; logic in static/account.js. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Account · Long Couch</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0e1218" />
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <link rel="preload" href="/static/fonts/barlow-condensed-700-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/static/fonts/ibm-plex-sans-var-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/static/lc-app.css" />
+    <script src="/static/lc-account.js" defer></script>
+    <script src="/static/lc-enter.js" defer></script>
+    <script src="/static/lc-shell.js" defer></script>
+    <script src="/static/account.js" defer></script>
+    <link rel="stylesheet" href="/static/longcouch-brand.css" />
+    <script src="/static/longcouch-brand.min.js" defer></script>
+    <script src="/lc-stats.js" defer></script>
+  </head>
+  <body class="lc-app">
+    <div class="lc-page">
+      <header class="lc-top" id="lc-shell" data-shell="app"></header>
+
+      <main class="lc-main" id="main" aria-busy="true">
+        <h1>Account</h1>
+
+        <section id="view-signin" hidden>
+          <p class="lede">Sign in to see your plan and what you've bought.</p>
+          <div class="signin-slot" id="signin"></div>
+        </section>
+
+        <!-- Shown once someone's signed in, even if the plan doesn't load. -->
+        <section class="sec" id="view-name" aria-labelledby="name-title" hidden>
+          <div class="sec-head"><h2 id="name-title">Your name</h2></div>
+          <form class="card name-box" id="name-form" novalidate>
+            <label class="field">
+              <span>What friends call you</span>
+              <input
+                type="text"
+                id="name-input"
+                name="name"
+                maxlength="24"
+                autocomplete="given-name"
+                spellcheck="false"
+                aria-describedby="name-hint"
+              />
+            </label>
+            <p class="hint" id="name-hint">
+              It goes on your seat in the room, on your room's invite, and in our emails.
+            </p>
+            <p class="note" id="name-note" role="status" aria-live="polite"></p>
+            <div class="acts"><button type="submit" class="button" id="name-save">Save name</button></div>
+          </form>
+        </section>
+
+        <div id="view-main">
+          <section class="sec" aria-labelledby="plan-title">
+            <div class="sec-head"><h2 id="plan-title">Your plan</h2></div>
+            <div class="card plan-box" id="plan-card" data-loading>
+              <p class="plan-name" id="plan-name"><span class="sk sk-plan" aria-hidden="true"></span></p>
+              <p class="plan-words" id="plan-line">
+                <span class="sk sk-line" aria-hidden="true"></span
+                ><span class="sk sk-line short" aria-hidden="true"></span>
+              </p>
+              <div class="acts" id="plan-acts"><span class="sk sk-button" aria-hidden="true"></span></div>
+              <!-- Cancelling Clubhouse asks once, in plain words, before it goes to Stripe. -->
+              <div class="confirm" id="confirm" hidden>
+                <p id="confirm-text"></p>
+                <label class="field" for="cancel-reason">
+                  <span>Why are you leaving? <span class="optional">(optional)</span></span>
+                  <textarea id="cancel-reason" rows="2" maxlength="500"></textarea>
+                </label>
+                <div class="acts">
+                  <button type="button" class="button" id="confirm-yes">Yes, cancel Clubhouse</button>
+                  <button type="button" class="button ghost" id="confirm-no">Never mind</button>
+                </div>
+              </div>
+              <p class="note" id="plan-note" role="status" aria-live="polite"></p>
+            </div>
+          </section>
+
+          <section class="sec" aria-labelledby="buys-title">
+            <div class="sec-head"><h2 id="buys-title">Purchases</h2></div>
+            <ul class="sessions buys" id="buys">
+              <li class="sk-row" aria-hidden="true">
+                <span class="sk sk-when"></span><span class="sk sk-title"></span>
+              </li>
+              <li class="sk-row" aria-hidden="true">
+                <span class="sk sk-when"></span><span class="sk sk-title"></span>
+              </li>
+            </ul>
+            <p class="empty-line" id="buys-empty" hidden>Nothing yet.</p>
+            <p class="small-print">
+              Payments go through Stripe. Questions or a refund:
+              <a href="mailto:hello@longcouch.com">hello@longcouch.com</a>.
+            </p>
+          </section>
+        </div>
+
+        <p class="load-error" id="error" role="status" hidden>
+          <span id="error-text">Couldn't load your plan.</span>
+          <button type="button" class="link" id="retry">Try again</button>
+        </p>
+      </main>
+
+      <footer class="lc-foot" id="lc-foot"></footer>
+    </div>
+  </body>
+</html>

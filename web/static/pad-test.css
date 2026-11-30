@@ -1,0 +1,105 @@
+/* pad-test.css — /pad-test, on top of couch.css. */
+
+.waiting {
+  margin-top: 26px;
+  text-align: center;
+}
+.waiting-title,
+.save-now,
+.mac-say {
+  margin: 0;
+  font-weight: 600;
+}
+.waiting-title {
+  font: 700 22px/1.1 var(--display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+#pads .pad:first-child {
+  margin-top: 26px;
+}
+.pad-name {
+  margin: 0;
+  font: 700 24px/1.1 var(--display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.pad-facts {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.pad-facts code {
+  font-size: 12px;
+}
+.pad .label {
+  margin-bottom: 8px;
+}
+
+/* The last button pressed, big. */
+.last {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.last-num {
+  min-width: 2ch;
+  font: 700 48px/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.last-what {
+  color: var(--muted);
+}
+
+.chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+.chip {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--muted);
+  font: 700 18px/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  transition:
+    background 0.06s,
+    color 0.06s;
+}
+.chip.chosen {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.chip.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: var(--radius);
+  background: var(--bg);
+  font:
+    600 13px/1.2 ui-monospace,
+    monospace;
+  color: var(--text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .chip {
+    transition: none;
+  }
+}

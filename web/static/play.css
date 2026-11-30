@@ -1,0 +1,4339 @@
+/* Room overlay tokens (docs/landing-design.md §7.5, direction A) — shared
+   with web/static/landing.css and join.js/join.html. Only the pre-game
+   overlay and its states are restyled to this direction (§7.2 M3); the
+   in-game toolbar/HUD keep their existing look. */
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/static/fonts/barlow-condensed-600-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/static/fonts/barlow-condensed-700-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/static/fonts/ibm-plex-sans-var-latin.woff2') format('woff2');
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #0e1218;
+  --bg2: #151b25;
+  --line: #242c39;
+  --text: #e8ecf1;
+  --muted: #8b95a5;
+  --accent: #5aa8ff;
+  --accent-ink: #061020;
+  --radius: 4px;
+  --p1: #e5484d;
+  --p2: #3b82f6;
+  --p3: #f5c518;
+  --p4: #3fb950;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+body {
+  background: #111;
+  color: #eee;
+  font-family: sans-serif;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* Game canvas — fills remaining space above the in-flow toolbar.
+   flex:1 means the game gets all the height the toolbar doesn't need,
+   regardless of how many rows the toolbar wraps to on small screens.
+   max-aspect-ratio: EJS sets the canvas buffer to the element size, so
+   the div must stay ≤4:3 to avoid black bars below the game content.
+   On wide screens (landscape) it fills the height and narrows the width;
+   on tall screens (portrait) it fills the width and limits the height. */
+#game {
+  width: 100vw;
+  max-width: 100vw;
+  flex: 1 1 0;
+  min-height: 0;
+  margin: auto 0; /* vertical center when max-height caps the flex growth */
+  order: 1;
+}
+
+#stream-overlay {
+  width: 100vw;
+  max-width: 100vw;
+  max-height: calc(100vw * 3 / 4);
+  aspect-ratio: 4 / 3;
+  flex: 1 1 0;
+  min-height: 0;
+  margin: auto 0;
+  order: 1;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Desktop (no touch): cap game area to 4:3 so the canvas buffer matches
+   the N64 aspect ratio and the game is centered vertically. */
+@media (hover: hover) and (pointer: fine) {
+  #game,
+  #stream-overlay {
+    max-height: calc(100vw * 3 / 4);
+  }
+}
+
+/* Mobile: when physical gamepad connected and virtual gamepad hidden,
+   constrain game to 4:3 so margin:auto can vertically center it. */
+#game.gamepad-connected {
+  max-height: calc(100vw * 3 / 4);
+}
+
+/* Gamepad connected indicator (mobile, during gameplay) —
+   in-flow flex child just above the toolbar */
+#gamepad-indicator {
+  order: 9; /* just before toolbar (order:10) */
+  flex-shrink: 0;
+  align-self: center;
+  background: rgba(0, 0, 0, 0.6);
+  color: #999;
+  font-size: 12px;
+  padding: 4px 14px;
+  border-radius: 12px;
+  pointer-events: none;
+  margin-bottom: 4px;
+}
+#gamepad-indicator.hidden {
+  display: none;
+}
+
+/* Tap-to-unmute banner (streaming guests, mobile) */
+#unmute-banner {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  font-size: 14px;
+  padding: 8px 20px;
+  border-radius: 20px;
+  z-index: 60;
+  cursor: pointer;
+}
+#unmute-banner.hidden {
+  display: none;
+}
+
+/* During lockstep, force-hide all EJS overlays (cheats, netplay, toolbar menus).
+   Only the canvas matters — our lockstep engine handles all UI.
+   CSS !important overrides EJS inline styles regardless of EJS internal state. */
+#game.kn-playing > div > *:not(canvas) {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+#game canvas,
+#game video {
+  max-width: 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+#stream-overlay video {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Streaming video: force 4:3 so iOS doesn't stretch WebRTC srcObject.
+   Not applied to canvas — EJS manages canvas sizing directly. */
+#game video {
+  height: auto;
+  max-height: 100%;
+  aspect-ratio: 4 / 3;
+  margin: auto;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.overlay-card h2 {
+  margin: 0;
+  font-family: var(--font-label, var(--font-display));
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+#room-display {
+  font-size: 1.1rem;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+.name-label {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.name-input {
+  flex: 1;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text);
+  padding: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  min-height: 44px;
+}
+
+.name-input:focus {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.name-hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin: -4px 0 8px;
+  padding: 0 2px;
+}
+
+.copy-btn {
+  padding: 8px 14px !important;
+  font-size: 14px !important;
+  min-height: 44px !important;
+  background: var(--line) !important;
+  color: var(--text) !important;
+  white-space: nowrap;
+}
+.copy-btn:hover {
+  background: #2f3a4d !important;
+}
+
+.gamepad-detected {
+  color: var(--p4) !important;
+}
+
+/* Host controls */
+#host-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.host-options-row[hidden] {
+  display: none;
+}
+
+.host-options-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #ccc;
+}
+
+.mode-label {
+  font-size: 14px;
+  color: #888;
+  white-space: nowrap;
+}
+
+#mode-select {
+  background: #0d0d1a;
+  border: 1px solid #333;
+  border-radius: 5px;
+  color: #eee;
+  padding: 6px 8px;
+  font-size: 14px;
+  flex: 1;
+}
+
+#rollback-options,
+#lockstep-options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.advanced-options {
+  margin-top: 8px;
+}
+
+.advanced-options summary {
+  color: #cbd5e1;
+  cursor: pointer;
+  font-size: 13px;
+  list-style: none;
+  padding: 6px 0;
+}
+
+.advanced-options summary::-webkit-details-marker {
+  display: none;
+}
+
+.advanced-options summary::before {
+  color: #888;
+  content: '▸';
+  display: inline-block;
+  margin-right: 6px;
+  transition: transform 0.15s ease;
+}
+
+.advanced-options[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.advanced-options .summary-status {
+  color: #8a8a8a;
+  font-size: 12px;
+  margin-left: 8px;
+}
+
+#rollback-options label,
+#lockstep-options label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  min-height: 44px;
+}
+#rollback-options input[type='checkbox'],
+#lockstep-options input[type='checkbox'],
+.overlay-card input[type='checkbox'] {
+  accent-color: #7c5cff;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.opt-hint {
+  color: #8a8a8a;
+  font-size: 12px;
+}
+
+/* Buttons */
+button {
+  padding: 12px 20px;
+  border: none;
+  border-radius: var(--radius);
+  background: #3a5a8a;
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+button:hover {
+  background: #4a6fa5;
+}
+
+.overlay-card button,
+#unsupported-browser button {
+  border-radius: var(--radius);
+  font-family: inherit;
+}
+
+.small-btn {
+  padding: 8px 12px !important;
+  font-size: 14px !important;
+  min-height: 44px !important;
+  background: var(--line) !important;
+  color: var(--text) !important;
+}
+.small-btn:hover {
+  background: #2f3a4d !important;
+}
+/* Guides and the "?" help buttons (static/guides.css draws the "?"). */
+.card-header-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+/* A link dressed as the header's buttons (Guides, beside Invite). */
+a.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius);
+  font-family: inherit;
+  line-height: 1.2;
+  text-decoration: none;
+}
+/* A button and its "?" wrap as one. */
+.with-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+#keys-open-btn[hidden] + .keys-help {
+  display: none;
+}
+.info-head-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* The info panel lets clicks through to the game; its "?" takes them. */
+.info-head-row .help-q {
+  width: 18px;
+  height: 18px;
+  font-size: 11px;
+  pointer-events: auto;
+}
+
+/* Controller / Keys: one button for the input in use (play.js renderControlsButton). */
+#toolbar .toolbar-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+#toolbar .toolbar-controls[hidden] {
+  display: none;
+}
+.toolbar-controls-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: var(--tb-icon-keys) center / contain no-repeat;
+  mask: var(--tb-icon-keys) center / contain no-repeat;
+}
+.toolbar-controls[data-input='gamepad'] .toolbar-controls-icon {
+  -webkit-mask-image: var(--tb-icon-pad);
+  mask-image: var(--tb-icon-pad);
+}
+#toolbar {
+  --tb-icon-pad: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 7h10a5 5 0 0 1 4.9 6l-.8 4a2.6 2.6 0 0 1-4.6 1.1L14.8 16H9.2l-1.7 2.1A2.6 2.6 0 0 1 2.9 17l-.8-4A5 5 0 0 1 7 7zm0 3v1.5H5.5v1.5H7v1.5h1.5V13H10v-1.5H8.5V10H7zm9.5 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm-2 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z'/%3E%3C/svg%3E");
+  --tb-icon-keys: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 6h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm2 3v2h2V9H5zm3 0v2h2V9H8zm3 0v2h2V9h-2zm3 0v2h2V9h-2zm3 0v2h2V9h-2zM5 12v2h2v-2H5zm12 0v2h2v-2h-2zM8 15v1h8v-1H8zm0-3v2h8v-2H8z'/%3E%3C/svg%3E");
+}
+#toolbar-controls-more {
+  display: none;
+}
+@media (max-width: 600px) {
+  #toolbar #toolbar-controls {
+    display: none;
+  }
+  #toolbar-controls-more:not([hidden]) {
+    display: block;
+  }
+}
+
+/* Leave the game? (play.js confirmLeave): the room's card, as a modal dialog. */
+.leave-confirm {
+  width: min(420px, calc(100vw - 32px));
+  max-width: none;
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-body);
+}
+.leave-confirm .lc-card {
+  width: 100%;
+}
+.leave-confirm::backdrop {
+  background: rgba(6, 8, 12, 0.62);
+}
+.leave-confirm .lc-card-lead {
+  margin-bottom: 18px;
+}
+.leave-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.leave-confirm-actions .lc-btn {
+  flex: 1 1 140px;
+  min-height: 44px;
+}
+.lc-btn.danger {
+  border-color: #8a3a3a;
+  background: transparent;
+  color: #ff8a7a;
+}
+.lc-btn.danger:hover {
+  background: #8a3a3a;
+  color: #fff;
+}
+
+#remap-wizard {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+  font-size: 13px;
+}
+#remap-prompt {
+  color: #6af;
+  flex: 1;
+}
+#remap-progress {
+  color: #8a8a8a;
+  font-size: 11px;
+}
+
+/* Footer links */
+.overlay-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 4px 0;
+}
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  color: #8a8a8a;
+  text-decoration: none;
+  font-size: 11px;
+  transition: color 0.2s;
+}
+.footer-link:hover {
+  color: #aaa;
+}
+.footer-dot {
+  color: #333;
+  font-size: 11px;
+}
+.footer-icon {
+  width: 13px;
+  height: 13px;
+}
+
+/* In-game toolbar — in-flow bar below the game area.
+   Part of the body flex column so it naturally takes only
+   the height it needs, and the game gets the rest.
+   order:10 pushes it to the bottom regardless of HTML order. */
+#toolbar {
+  width: 100%;
+  flex-shrink: 0;
+  order: 10;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 6px 8px;
+  background: rgba(17, 17, 17, 0.95);
+  z-index: 50;
+  align-items: center;
+  font-family: var(--font-body);
+}
+
+#toolbar.hidden {
+  display: none;
+}
+
+#toolbar-room {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: #888;
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: min(24vw, 180px);
+  min-width: 0;
+}
+.toolbar-context {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  max-width: 36vw;
+  margin-left: 6px;
+  padding-left: 14px;
+  border-left: 1px solid #303239;
+}
+#toolbar-room.is-crew {
+  flex-shrink: 1;
+  max-width: min(22vw, 240px);
+  padding: 3px 8px 3px 5px;
+  border: 1px solid color-mix(in srgb, var(--crew-primary) 40%, #303239);
+  border-left: 3px solid var(--crew-secondary);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--crew-primary) 12%, #1a1c21);
+  color: var(--text);
+  font: 600 15px/1.1 var(--font-display);
+}
+.toolbar-crew-crest {
+  flex: none;
+  width: 22px;
+  height: 26px;
+  object-fit: contain;
+}
+.toolbar-room-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toolbar-couch.lc-lockup {
+  --lc-max-h: 20px;
+  flex: 0 1 auto;
+  align-self: center;
+}
+
+/* Desktop: room to breathe. The mark stands apart from the buttons and
+   indicators after it (phones keep their own grid below). */
+@media (min-width: 601px) {
+  #toolbar {
+    gap: 8px;
+    padding: 8px 14px;
+  }
+  .toolbar-couch.lc-lockup {
+    margin-inline-end: 14px;
+  }
+}
+
+/* Keep the mark, recording notice, and all controls visible on phones. */
+@media (max-width: 600px) {
+  .toolbar-context {
+    display: contents;
+  }
+  #toolbar {
+    display: grid;
+    grid-template-columns: minmax(88px, 1fr) 44px 44px 50px 44px;
+    row-gap: 4px;
+  }
+  .toolbar-couch {
+    grid-area: 1 / 1;
+  }
+  .toolbar-couch.lc-lockup {
+    --lc-max-h: 16px;
+  }
+  #toolbar-room {
+    grid-area: 1 / 2 / 2 / 4;
+    max-width: none;
+    font-size: 12px;
+  }
+  #toolbar-status,
+  #toolbar-voice {
+    grid-area: 1 / 4 / 2 / 6;
+    max-width: 100%;
+    font-size: 11px;
+  }
+  #toolbar:has(#toolbar-voice:not([hidden])) #toolbar-status {
+    display: none;
+  }
+  #toolbar-clips {
+    grid-area: 1 / 1;
+    justify-self: end;
+    font-size: 10px;
+    gap: 4px;
+  }
+  #toolbar .toolbar-spacer {
+    display: none;
+  }
+  #toolbar-clip {
+    grid-area: 2 / 1;
+  }
+  #toolbar-cam {
+    grid-area: 2 / 2;
+  }
+  #toolbar-mic {
+    grid-area: 2 / 3;
+  }
+  #toolbar #toolbar-leave {
+    grid-area: 2 / 4;
+    padding-inline: 6px;
+  }
+  #more-wrapper {
+    grid-area: 2 / 5;
+  }
+}
+
+#toolbar-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #a8aeb9;
+  max-width: 24ch;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex-shrink: 1;
+}
+#toolbar-status:empty {
+  display: none;
+}
+#toolbar-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: #858d99;
+}
+#toolbar-status[data-state='playing']::before {
+  background: #81a88b;
+}
+#toolbar-status[data-state='attention']::before {
+  background: #c2a16a;
+}
+#toolbar-status[data-state='error']::before {
+  background: #cb818b;
+}
+
+.toolbar-spacer {
+  flex: 1;
+  min-width: 0;
+}
+
+#toolbar button {
+  padding: 6px 10px;
+  font-size: 13px;
+  min-height: 44px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* One neutral button family. Leave is the only destructive action. */
+#toolbar > button,
+#toolbar .clips-wrap > button,
+#toolbar #toolbar-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #383b43;
+  border-radius: 6px;
+  background: #292c32;
+  color: #e4e7ed;
+  font-family: inherit;
+  font-weight: 500;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+#toolbar > button:not(:disabled):hover,
+#toolbar .clips-wrap > button:not(:disabled):hover,
+#toolbar #toolbar-more:hover,
+#toolbar #toolbar-more[aria-expanded='true'],
+#toolbar #toolbar-clips-tray[aria-expanded='true'] {
+  background: #3b3f48;
+  border-color: #565c68;
+  color: #fff;
+}
+#toolbar > button:not(:disabled):active,
+#toolbar .clips-wrap > button:not(:disabled):active,
+#toolbar #toolbar-more:active {
+  background: #454a55;
+}
+#toolbar > button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#toolbar > button[hidden] {
+  display: none;
+}
+#toolbar #toolbar-leave {
+  background: #3d252b;
+  border-color: #63363f;
+  color: #e5b2bd;
+}
+#toolbar #toolbar-leave:hover,
+#toolbar #toolbar-leave:active {
+  background: #59303b;
+  border-color: #8f4f60;
+  color: #ffe1e8;
+}
+#toolbar-leave::before,
+#toolbar-clips-tray::before {
+  content: '';
+  width: 17px;
+  height: 17px;
+  flex: none;
+  background: currentColor;
+  mask: var(--toolbar-icon) center / contain no-repeat;
+}
+#toolbar-leave {
+  --toolbar-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4H4v16h5M10 12h11m-5-5 5 5-5 5'/%3E%3C/svg%3E");
+}
+#toolbar-clips-tray {
+  --toolbar-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8V4h16v4'/%3E%3Crect x='2' y='8' width='20' height='14' rx='2'/%3E%3Cpath d='m10 12 5 3-5 3z'/%3E%3C/svg%3E");
+}
+
+.toolbar-toggle {
+  background: #333;
+  font-size: 13px !important;
+  padding: 6px 10px !important;
+  min-height: 44px !important;
+}
+.toolbar-toggle.active {
+  background: #4a6;
+}
+
+/* Game volume, at the top of the more dropdown (src/game-volume.ts) */
+.more-volume {
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid #383b43;
+}
+/* A quiet line about your spot (solo spots), above everything else. */
+.more-note {
+  margin: 0;
+  padding: 8px 10px 10px;
+  border-bottom: 1px solid #383b43;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #9aa3b2;
+}
+.more-note[hidden] {
+  display: none;
+}
+.more-volume-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  color: #eee;
+}
+.more-volume-value {
+  color: #94a3b8;
+  font-variant-numeric: tabular-nums;
+}
+.more-volume input[type='range'] {
+  display: block;
+  width: 100%;
+  min-width: 180px;
+  height: 28px;
+  margin: 4px 0 0;
+  accent-color: #5aa8ff;
+  cursor: pointer;
+}
+
+/* More (overflow) dropdown */
+#more-wrapper {
+  position: relative;
+  flex-shrink: 0;
+  z-index: 70;
+}
+#toolbar-more {
+  min-width: 44px;
+  text-align: center;
+  font-size: 18px !important;
+  letter-spacing: 2px;
+}
+.more-dropdown {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  margin-bottom: 6px;
+  background: #202329;
+  border: 1px solid #383b43;
+  border-radius: 10px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: min(300px, calc(100vw - 16px));
+  z-index: 55;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55);
+}
+.more-dropdown.floating {
+  position: fixed;
+  right: auto;
+  bottom: auto;
+  margin: 0;
+  z-index: 2147483647;
+}
+.more-dropdown[popover] {
+  inset: auto;
+  color: #eee;
+}
+.more-dropdown:popover-open {
+  display: flex;
+}
+.more-dropdown.hidden {
+  display: none;
+}
+
+/* Groups: a small heading over what it's about. Wide screens get two columns. */
+.more-groups {
+  column-gap: 6px;
+}
+@media (min-width: 720px) {
+  .more-dropdown {
+    width: 580px;
+  }
+  .more-groups {
+    columns: 2;
+    column-rule: 1px solid #2d3038;
+  }
+}
+.more-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0;
+  break-inside: avoid;
+}
+/* Nothing to show (a free room has no clips or video chat): no heading either. */
+.more-group:not(:has(> .more-option:not([hidden]):not([style*='display: none']))) {
+  display: none;
+}
+.more-group-label {
+  padding: 4px 10px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #8b95a7;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.more-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 8px 10px !important;
+  font-size: 14px !important;
+  min-height: 44px !important;
+  background: transparent !important;
+  color: #eee;
+  text-align: left;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.more-option:hover,
+.more-option:focus-visible {
+  background: #343943 !important;
+}
+.more-option:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.more-option:disabled:hover {
+  background: transparent !important;
+}
+.more-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.more-option-label {
+  line-height: 1.25;
+}
+.more-option-hint {
+  font-size: 12px;
+  line-height: 1.3;
+  color: #9aa3b2;
+  white-space: normal;
+}
+.more-option-out {
+  color: #9aa3b2;
+  font-size: 13px;
+}
+
+/* A switch: on/off settings (role menuitemcheckbox, aria-checked). */
+.more-switch {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 22px;
+  border-radius: 11px;
+  background: #474c57;
+  box-shadow: inset 0 0 0 1px #5a606c;
+  transition: background 160ms var(--lc-ease, ease-out);
+}
+.more-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #d5dae3;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  transition: transform 160ms var(--lc-ease, ease-out);
+}
+.more-toggle[aria-checked='true'] .more-switch {
+  background: #3d8cf0;
+  box-shadow: none;
+}
+.more-toggle[aria-checked='true'] .more-switch::after {
+  transform: translateX(14px);
+  background: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .more-switch,
+  .more-switch::after {
+    transition: none;
+  }
+}
+
+.more-end {
+  justify-content: center;
+  margin-top: 4px;
+  color: #f19a9a !important;
+  border-top: 1px solid #383b43;
+  border-radius: 0 0 6px 6px;
+}
+.more-end:hover,
+.more-end:focus-visible {
+  background: #4a2a30 !important;
+  color: #ffd9d9 !important;
+}
+
+/* Room-full banner */
+.room-full-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 250;
+  background: rgba(42, 42, 64, 0.95);
+  color: #ccc;
+  font-size: 13px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  animation: bannerSlideIn 0.3s ease;
+}
+.room-full-banner .banner-close {
+  background: transparent !important;
+  border: none;
+  color: #888;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 0 4px !important;
+  min-height: auto !important;
+  line-height: 1;
+}
+.room-full-banner .banner-close:hover {
+  color: #eee;
+}
+@keyframes bannerSlideIn {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* In-game info overlay */
+#info-overlay {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: 'Menlo', 'Consolas', monospace;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.8);
+  background: rgba(0, 0, 0, 0.6);
+  padding: 6px 10px;
+  border-radius: 6px;
+  pointer-events: none;
+  line-height: 1.4;
+}
+#info-overlay.hidden {
+  display: none;
+}
+#info-header {
+  font-weight: bold;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.95);
+}
+#info-peers {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* Mobile: info overlay stays fixed so it never enters flex flow and resizes #game */
+@media (hover: none) and (pointer: coarse) {
+  #info-overlay {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    z-index: 60;
+    padding: 4px 8px;
+    font-size: 10px;
+    pointer-events: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    max-height: none;
+    overflow: visible;
+  }
+  #info-overlay.expanded {
+    /* no longer needed — info is fully visible */
+  }
+  #info-header {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+  #info-stats {
+    white-space: nowrap;
+  }
+  #info-peers {
+    width: 100%;
+    font-size: 9px;
+  }
+  #info-overlay #dump-logs-btn {
+    font-size: 9px;
+    padding: 2px 6px;
+    margin-top: 4px;
+  }
+}
+
+/* Reconnecting banner */
+#reconnecting-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 8px 16px;
+  background: rgba(30, 30, 50, 0.95);
+  color: #ccc;
+  text-align: center;
+  font-size: 0.85rem;
+  z-index: 250;
+  animation: fadeIn 0.3s ease;
+}
+#reconnecting-banner.hidden {
+  display: none;
+}
+#reconnecting-banner .spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #555;
+  border-top-color: #aaf;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Reduced motion: still turning, so it still says "working", but slowly. */
+@media (prefers-reduced-motion: reduce) {
+  #reconnecting-banner .spinner {
+    animation-duration: 2.4s;
+  }
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Toast notifications */
+#toast-container {
+  position: fixed;
+  top: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+#menu-wait-overlay {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 64px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 180;
+  max-width: min(420px, calc(100vw - 24px));
+  padding: 10px 14px;
+  border: 1px solid rgba(115, 170, 255, 0.42);
+  border-radius: 8px;
+  background: rgba(8, 11, 18, 0.9);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+  color: #f4f7fb;
+  text-align: center;
+  pointer-events: none;
+}
+
+#menu-wait-overlay.hidden {
+  display: none;
+}
+
+#menu-wait-title {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+#menu-wait-detail {
+  margin-top: 3px;
+  color: #bcc8d8;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.toast {
+  background: rgba(0, 0, 0, 0.8);
+  color: #eee;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  animation: toastIn 0.3s ease;
+}
+
+.toast.fade-out {
+  animation: toastOut 0.3s ease forwards;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toastOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* In-game remap overlay */
+#ingame-remap {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 150;
+}
+#ingame-remap.hidden {
+  display: none;
+}
+
+.ingame-remap-card {
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: var(--font-body);
+  padding: 1.25rem;
+  max-width: 360px;
+  width: 85vw;
+  text-align: center;
+}
+
+#ingame-remap-prompt {
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+#ingame-remap-progress {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 14px;
+}
+
+.ingame-remap-buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+/* Error overlay */
+#error-msg {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.9);
+  z-index: 300;
+}
+
+#error-msg.hidden {
+  display: none;
+}
+
+.error-card {
+  background: #2a1a1a;
+  border: 1px solid #5a3a3a;
+  border-radius: 12px;
+  padding: 2rem;
+  text-align: center;
+  max-width: 400px;
+  width: 90vw;
+}
+
+.error-card h3 {
+  margin-bottom: 1rem;
+  color: #f88;
+}
+.error-card a:not(.error-back) {
+  color: #6af;
+}
+.error-back {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 10px 24px;
+  background: #3a5a8a;
+  color: #fff;
+  text-decoration: none;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.error-back:hover {
+  background: #4a6fa5;
+}
+
+/* ROM drop zone (W4 §4) */
+.rom-drop {
+  border: 1px dashed var(--muted);
+  border-radius: var(--radius);
+  padding: 1rem;
+  text-align: center;
+  cursor: pointer;
+  background: var(--bg2);
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+
+.rom-drop p {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+}
+.rom-drop .rom-hint {
+  font-family: var(--font-body);
+  font-weight: 400;
+}
+
+.rom-drop.dragover {
+  border-color: var(--accent);
+  background: rgba(90, 168, 255, 0.06);
+}
+
+.rom-drop.loaded {
+  border-color: var(--p4);
+  background: rgba(63, 185, 80, 0.06);
+}
+
+.rom-hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.rom-status.rom-unsupported {
+  color: var(--p3);
+}
+
+/* Wrong-ROM banner (W4 variant) — names both games, persists until fixed */
+.rom-mismatch {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--p1);
+  background: color-mix(in srgb, var(--p1) 12%, var(--bg2));
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.rom-mismatch[hidden] {
+  display: none;
+}
+
+/* "Watch instead" — the no-ROM path that stays in the room (§7.2 M3 #1) */
+.watch-instead-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  color: var(--text);
+  font-size: 13px;
+  margin-top: 8px;
+}
+.watch-instead-row[hidden] {
+  display: none;
+}
+.watch-instead-hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.host-rom-info {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text);
+  background: rgba(90, 168, 255, 0.06);
+  overflow-wrap: anywhere;
+}
+
+.host-rom-info.pending {
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.host-rom-info.ready {
+  border-color: var(--accent);
+}
+
+/* ROM Library — also shown to guests, matched entries marked (§7.2 M3 #1) */
+.rom-library {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.rom-library-header {
+  padding: 6px 10px;
+  background: var(--bg2);
+  color: var(--muted);
+  font-size: 11px;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rom-library-header .rom-count {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.rom-library-list {
+  max-height: 160px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.rom-library-item {
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  border-top: 1px solid var(--line);
+  transition: background 0.15s;
+}
+
+.rom-library-item:first-child {
+  border-top: none;
+}
+
+.rom-library-item:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.rom-library-item.active {
+  background: rgba(63, 185, 80, 0.08);
+  border-left: 3px solid var(--p4);
+  padding-left: 7px;
+}
+
+.rom-library-item.matches-host:not(.active) {
+  background: rgba(90, 168, 255, 0.06);
+  border-left: 3px solid var(--accent);
+  padding-left: 7px;
+}
+
+.rom-library-item .rom-check {
+  color: transparent;
+  font-size: 14px;
+  width: 18px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.rom-library-item.active .rom-check {
+  color: var(--p4);
+}
+
+.rom-library-item .rom-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.rom-library-item .rom-name {
+  color: var(--text);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rom-library-item.active .rom-name {
+  color: var(--text);
+}
+
+.rom-library-item .rom-meta {
+  color: var(--muted);
+  font-size: 10px;
+  display: flex;
+  gap: 8px;
+}
+
+.rom-library-item .rom-meta .verified {
+  color: var(--p4);
+}
+
+.rom-library-item.matches-host .rom-meta .verified {
+  color: var(--accent);
+}
+
+.rom-library-item .rom-meta .unverified {
+  color: var(--muted);
+}
+
+.rom-library-item .rom-use {
+  flex-shrink: 0;
+}
+
+.rom-library-item .rom-delete {
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 11px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
+}
+
+.rom-library-item .rom-delete:hover {
+  border-color: var(--p1);
+  color: var(--p1);
+}
+
+.rom-status {
+  font-size: 12px;
+  color: var(--accent);
+  margin-top: 8px;
+}
+
+/* ROM sharing */
+.rom-sharing-disclaimer {
+  font-size: 11px;
+  color: #a88;
+  margin: 2px 0 4px 0;
+  line-height: 1.3;
+}
+
+#rom-sharing-prompt {
+  text-align: center;
+  padding: 1rem;
+}
+
+.rom-sharing-prompt-text {
+  font-size: 14px;
+  color: #999;
+  margin-bottom: 6px;
+}
+
+.rom-sharing-prompt-legal {
+  display: block;
+  font-size: 12px;
+  color: #999;
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+.rom-sharing-prompt-buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.rom-progress-bar-container {
+  background: #2a2a40;
+  border-radius: 4px;
+  height: 8px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.rom-progress-bar {
+  background: #6af;
+  height: 100%;
+  width: 0%;
+  transition: width 0.2s;
+  border-radius: 4px;
+}
+
+#rom-transfer-progress {
+  text-align: center;
+  padding: 1rem;
+}
+
+/* Game loading overlay.
+ * Opaque (not 0.8) so the EmulatorJS canvas stays fully hidden during boot
+ * and late-join state transfer — otherwise the N64 boot logo / first
+ * pre-state-load frames bleed through and confuse joiners. */
+#game-loading {
+  --loading-accent: #b7a1e4;
+  --loading-body: #8771bc;
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 30% 42%, color-mix(in srgb, var(--loading-body) 14%, transparent), transparent 65%),
+    var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 90;
+  transition: opacity 0.4s;
+  pointer-events: auto;
+  padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+}
+
+#game-loading.hidden {
+  display: none;
+}
+
+#game-loading.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* What this screen is for, in order: read the tip; see you're in the right
+   room with the right people; know it's loading. So the tip is the headline,
+   the couch spins beside it with the progress in a card over its middle, and
+   the room and everyone's faces are one small line. */
+.game-loading-content {
+  display: grid;
+  grid-template: 'who' auto 'couch' auto 'tip' auto / minmax(0, 1fr);
+  justify-items: center;
+  align-content: center;
+  width: 100%;
+  max-height: 100%;
+  text-align: center;
+  font-family: var(--font-body);
+}
+
+.couch-mark {
+  position: relative;
+  contain: layout paint;
+}
+.couch-mark img,
+.couch-mark canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.couch-mark canvas {
+  position: absolute;
+  inset: 0;
+}
+.couch-mark [hidden] {
+  display: none;
+}
+.game-loading-couch {
+  grid-area: couch;
+  width: min(340px, 72vw, 32svh);
+  aspect-ratio: 8 / 5;
+  opacity: var(--loading-opacity, 0.35);
+  transition: opacity 0.6s ease;
+}
+.game-loading-couch[data-loading='busy'] {
+  animation: couch-loading-breathe 2.8s ease-in-out infinite alternate;
+}
+.game-loading-couch[data-loading='complete'],
+.game-loading-couch[data-loading='idle'] {
+  opacity: 1;
+  transition-duration: 0.18s;
+}
+@keyframes couch-loading-breathe {
+  from {
+    opacity: calc(var(--loading-opacity, 0.35) * 0.65);
+  }
+  to {
+    opacity: var(--loading-opacity, 0.35);
+  }
+}
+
+/* The progress: a small see-through card over the middle of the couch. */
+#game-loading-text {
+  grid-area: couch;
+  align-self: center;
+  z-index: 1;
+  max-width: min(100%, 30ch);
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgba(14, 18, 24, 0.28);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  color: #e0e5ec;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  font-size: 13px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.game-loading-content:has(.game-loading-stuck:not([hidden])) #game-loading-text {
+  visibility: hidden;
+}
+
+/* A Clubhouse room's sign (web/src/loading-room.ts): its two colors light the
+   screen, its own behind the couch and its trim behind the tip. */
+#game-loading[data-room] {
+  background:
+    radial-gradient(ellipse 60% 80% at 26% 50%, color-mix(in srgb, var(--room-main) 20%, transparent), transparent 70%),
+    radial-gradient(ellipse 60% 80% at 78% 50%, color-mix(in srgb, var(--room-trim) 9%, transparent), transparent 70%),
+    var(--bg);
+}
+#game-loading[data-room] .game-loading-tip-kicker {
+  color: color-mix(in srgb, var(--room-accent) 80%, #fff);
+}
+
+/* Where you are and who's with you, as one small line: the room's crest and
+   name, then the faces. A room without a sign has only the faces. */
+.game-loading-who {
+  grid-area: who;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 24px;
+  max-width: 100%;
+  min-width: 0;
+}
+.game-loading-room {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+}
+.game-loading-room svg {
+  flex: none;
+  display: block;
+  width: 32px;
+  height: auto;
+}
+.game-loading-room-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  text-align: left;
+}
+.game-loading-room-name {
+  max-width: 100%;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.08em;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.game-loading-room-est {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+/* Everyone's faces (faces.js): people can already hear each other, so they
+   see each other too, small. */
+#game-loading-faces {
+  display: flex;
+  gap: 8px;
+}
+#game-loading-faces[hidden] {
+  display: none;
+}
+.load-face {
+  --seat: var(--muted);
+  position: relative;
+  container-type: size;
+  flex: none;
+  width: 64px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #000;
+  box-shadow: 0 0 0 2px var(--seat);
+  transition: box-shadow 0.12s;
+}
+.load-face[hidden] {
+  display: none;
+}
+.load-face.gone {
+  visibility: hidden;
+}
+.load-face.talking {
+  box-shadow:
+    0 0 0 2px var(--seat),
+    0 0 0 4px #fff;
+}
+.load-face video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Too small for a name: the photo or initial is enough. */
+.load-face .face-name,
+.load-face .face-cam-off {
+  display: none;
+}
+.load-face .face-avatar {
+  width: 30px;
+  height: 30px;
+  font-size: 16px;
+}
+
+/* The game never came up: what happened, and the way back out, where the
+   progress was. */
+.game-loading-stuck {
+  grid-area: couch;
+  align-self: center;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 36ch;
+  padding: 20px 24px;
+  border-radius: 10px;
+  background: rgba(14, 18, 24, 0.88);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  text-align: center;
+}
+.game-loading-stuck[hidden] {
+  display: none;
+}
+.game-loading-stuck-title {
+  margin: 0;
+  font: 700 26px/1.1 var(--display, 'Barlow Condensed', sans-serif);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.game-loading-stuck-body {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--text);
+  text-wrap: pretty;
+}
+.game-loading-stuck .lc-btn {
+  min-height: 44px;
+  margin-top: 6px;
+  padding-inline: 20px;
+}
+
+.game-loading-tip {
+  grid-area: tip;
+  width: 100%;
+  margin-top: 20px;
+}
+.game-loading-tip[hidden],
+.game-loading-tip-image[hidden] {
+  display: none;
+}
+.game-loading-tip-image {
+  display: block;
+  width: 100%;
+  height: clamp(64px, 12svh, 112px);
+  margin-bottom: 14px;
+  border-radius: 8px;
+  object-fit: contain;
+}
+.game-loading-tip-kicker {
+  color: var(--loading-accent);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.game-loading-tip h2 {
+  margin-top: 14px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: clamp(40px, 7vw, 56px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.game-loading-tip-body {
+  margin: 16px auto 0;
+  max-width: 34ch;
+  color: #d3d9e2;
+  font-size: clamp(17px, 2.6vw, 21px);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.game-loading-tip kbd {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 0 0.3em;
+  border: 1px solid #596171;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--bg2);
+  color: var(--text);
+  font:
+    600 0.95em/1.25 ui-monospace,
+    monospace;
+}
+/* Desktop: couch and tip side by side in the middle of the screen. */
+@media (min-width: 960px), (max-height: 540px) and (min-width: 600px) {
+  .game-loading-content {
+    grid-template: 'couch tip' 1fr 'who who' auto / min(34vw, 620px) min(39vw, 720px);
+    column-gap: clamp(24px, 4vw, 64px);
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+  }
+  .game-loading-couch {
+    width: min(100%, 70svh);
+  }
+  .game-loading-who {
+    padding-bottom: clamp(0px, 2.5svh, 24px);
+  }
+  .game-loading-tip {
+    margin: 0;
+    text-align: left;
+  }
+  .game-loading-tip-kicker {
+    font-size: 15px;
+  }
+  .game-loading-tip h2 {
+    font-size: clamp(48px, 6.1vw, 108px);
+  }
+  .game-loading-tip-body {
+    margin-inline: 0;
+    font-size: clamp(19px, 1.8vw, 30px);
+  }
+  .game-loading-tip-image {
+    object-position: left center;
+  }
+}
+@media (max-height: 540px) and (min-width: 600px) {
+  .game-loading-tip h2 {
+    font-size: clamp(36px, 5vw, 48px);
+  }
+  .game-loading-tip-body {
+    margin-top: 12px;
+    font-size: 16px;
+  }
+  .game-loading-tip-kicker {
+    font-size: 12px;
+  }
+}
+/* Stacked: the line of faces clears the couch. */
+@media (max-width: 959px) and (min-height: 541px), (max-width: 599px) {
+  .game-loading-who:not(:empty) {
+    margin-bottom: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-loading-couch,
+  .game-loading-couch[data-loading] {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* ── Unsupported-browser screen (docs/landing-design.md §7.2 M3 #2) ────── */
+#unsupported-browser {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(70% 50% at 50% 0%, #121a26, var(--bg) 70%);
+  color: var(--text);
+  font-family: var(--font-body);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 20px;
+}
+#unsupported-browser.hidden {
+  display: none;
+}
+.ub-card {
+  max-width: 440px;
+  width: 100%;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px 20px;
+  text-align: center;
+}
+.ub-card h1 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.ub-card p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+.ub-card .ub-hint {
+  color: var(--text);
+}
+.ub-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 16px;
+}
+#unsupported-copy {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+#unsupported-watch[hidden] {
+  display: none;
+}
+
+/* Gesture prompt overlay — above everything including EmulatorJS */
+#gesture-prompt {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#gesture-prompt.hidden {
+  display: none;
+}
+
+.gesture-prompt-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  user-select: none;
+}
+
+.gesture-prompt-icon {
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 30px 0 30px 52px;
+  border-color: transparent transparent transparent #6af;
+  filter: drop-shadow(0 0 16px rgba(102, 170, 255, 0.4));
+}
+
+.gesture-prompt-text {
+  font-size: 18px;
+  color: #ccc;
+  letter-spacing: 0.5px;
+}
+
+/* Diagnostic image preference stays available to every player, not just hosts. */
+.capture-options label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.capture-options .opt-hint {
+  margin-top: 8px;
+  line-height: 1.5;
+}
+.capture-options a {
+  color: inherit;
+  text-decoration: underline;
+}
+a.more-option {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Crew room (play.html?auto=1, set by play.js): five friends who all open the
+   same link. The room is always Rollback with default settings, the link is
+   the site itself, and nobody needs the front page, feedback or about links.
+   Everything a player uses stays: name, slots, spectators, Watch instead,
+   ROM drop and library, controller settings, Start, Leave. */
+body.kn-crew .room-label,
+body.kn-crew #mode-row,
+body.kn-crew:not(.kn-hosted) #listed-row,
+body.kn-crew #host-controls .advanced-options,
+body.kn-crew #player-controls,
+body.kn-crew .capture-options,
+body.kn-crew .overlay-footer,
+body.kn-crew #share-watch,
+body.kn-crew #switch2-connect-btn,
+body.kn-crew #host-rom-info,
+body.kn-crew .kn-feedback-fab,
+body.kn-crew .kn-feedback-toolbar-item,
+body.kn-crew .kn-feedback-session-prompt,
+body.kn-crew.kn-watching #rom-section {
+  display: none !important;
+}
+
+/* The room header and game bar use still couches while the game runs. */
+.crew-mark {
+  display: none;
+}
+body.kn-crew .crew-mark {
+  display: block;
+  width: 96px;
+  height: 60px;
+  object-fit: contain;
+  margin: -12px -4px -12px -8px;
+}
+/* The room's mark beside its title: a slot for the Long Couch mark (drawn
+   separately). Empty, it takes no space. */
+.room-mark:empty {
+  display: none;
+}
+body.kn-crew .card-header h2 {
+  margin-right: auto;
+}
+
+/* Voice chat (static/voice.js). The lobby row sits under the player list;
+   .voice-ind marks each name: in voice, talking, or muted. Space for the
+   marks is kept only while someone in the room is in voice. */
+:root {
+  --icon-mic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z'/%3E%3C/svg%3E");
+  --icon-mic-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3 3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z'/%3E%3C/svg%3E");
+}
+
+.voice-row .small-btn[hidden] {
+  display: none !important;
+}
+#voice-mute.muted {
+  background: color-mix(in srgb, var(--p1) 30%, var(--line)) !important;
+}
+.voice-note {
+  font-size: 12px;
+  color: var(--muted);
+}
+.voice-note.warn {
+  color: var(--p3);
+}
+
+.voice-ind {
+  display: none;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  border-radius: 50%;
+  color: var(--muted);
+  vertical-align: middle;
+  transition:
+    background-color 0.12s,
+    color 0.12s;
+}
+.voice-ind::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: var(--icon-mic) center / contain no-repeat;
+  mask: var(--icon-mic) center / contain no-repeat;
+}
+body.kn-voice-any .voice-ind {
+  display: inline-flex;
+  visibility: hidden;
+}
+body.kn-voice-any .voice-ind[data-voice] {
+  visibility: visible;
+}
+.voice-ind[data-voice='speaking'] {
+  color: var(--p4);
+  background: color-mix(in srgb, var(--p4) 22%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--p4) 55%, transparent);
+}
+.voice-ind[data-voice='muted'] {
+  color: var(--p1);
+}
+.voice-ind[data-voice='muted']::before {
+  -webkit-mask-image: var(--icon-mic-off);
+  mask-image: var(--icon-mic-off);
+}
+#spectator-list .voice-ind {
+  width: 14px;
+  height: 14px;
+  margin-right: 3px;
+}
+#spectator-list .voice-ind::before {
+  width: 10px;
+  height: 10px;
+}
+
+/* In-game toolbar: who's talking, and your mic. */
+/* Who's talking outranks the status text when the bar runs out of room. */
+.toolbar-voice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  max-width: 30vw;
+  font-size: 13px;
+  color: var(--p4);
+  white-space: nowrap;
+}
+.toolbar-voice[hidden] {
+  display: none;
+}
+.toolbar-voice::before {
+  content: '';
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.toolbar-voice.warn {
+  color: var(--p3);
+}
+#toolbar-voice-names {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#toolbar-mic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  background: #333;
+}
+#toolbar-mic[hidden] {
+  display: none;
+}
+#toolbar-mic::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: var(--icon-mic) center / contain no-repeat;
+  mask: var(--icon-mic) center / contain no-repeat;
+}
+#toolbar-mic.speaking {
+  box-shadow: inset 0 0 0 2px var(--p4);
+}
+#toolbar-mic.muted {
+  color: #969daa;
+}
+#toolbar-mic.muted::before {
+  -webkit-mask-image: var(--icon-mic-off);
+  mask-image: var(--icon-mic-off);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-ind {
+    transition: none;
+  }
+}
+
+/* Faces (static/faces.js): each player's camera, small. In game, tiles float
+   over the picture and can be dragged and resized; in the lobby, a tiny one
+   leads each occupied slot. Seat colors match the slots: P1 red to P4 green. */
+:root {
+  --icon-cam: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z'/%3E%3C/svg%3E");
+  --icon-bot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5a1.5 1.5 0 0 1 .75 2.8V6H17a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h4.25V4.3A1.5 1.5 0 0 1 12 1.5zM9 10.5a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5zm6 0a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5zM9 16.25v1.25h6v-1.25zM1 11h2v5H1zm20 0h2v5h-2z' fill-rule='evenodd'/%3E%3C/svg%3E");
+  --icon-cam-off: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 6.5l-4 4V7c0-.55-.45-1-1-1H9.82L21 17.18V6.5zM3.27 2 2 3.27 4.73 6H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.21 0 .39-.08.54-.18L19.73 21 21 19.73 3.27 2z'/%3E%3C/svg%3E");
+}
+
+#faces {
+  position: fixed;
+  inset: 0;
+  z-index: 45; /* over the game, under the toolbar's menus */
+  pointer-events: none;
+}
+/* Flying in from the loading screen, over it while it fades. */
+#faces.arriving {
+  z-index: 91;
+}
+.face {
+  --seat: var(--muted);
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #000;
+  box-shadow:
+    0 0 0 2px var(--seat),
+    0 4px 14px rgba(0, 0, 0, 0.5);
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transform-origin: 0 0;
+  transition:
+    box-shadow 0.12s,
+    opacity 0.12s;
+}
+/* Over the game: a little see-through, so the game shows through the face.
+   Beside the picture there's nothing under it to see. */
+.face.over {
+  opacity: 0.8;
+}
+.face.over:hover,
+.face.dragging {
+  opacity: 1;
+}
+.face[hidden] {
+  display: none;
+}
+.face[data-seat='0'],
+.load-face[data-seat='0'] {
+  --seat: var(--p1);
+}
+.face[data-seat='1'],
+.load-face[data-seat='1'] {
+  --seat: var(--p2);
+}
+.face[data-seat='2'],
+.load-face[data-seat='2'] {
+  --seat: var(--p3);
+}
+.face[data-seat='3'],
+.load-face[data-seat='3'] {
+  --seat: var(--p4);
+}
+.face.dragging {
+  cursor: grabbing;
+}
+.face.talking {
+  box-shadow:
+    0 0 0 2px var(--seat),
+    0 0 0 4px #fff,
+    0 4px 14px rgba(0, 0, 0, 0.5);
+}
+.face video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.face.self video,
+.load-face.self video,
+.face-mini.self {
+  transform: scaleX(-1); /* your own face as a mirror, like every video call */
+}
+.face-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 1px 5px 2px;
+  border-bottom-right-radius: 6px;
+  background: var(--seat);
+  color: #0e1218;
+  font: 700 11px/1.1 var(--font-display);
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+.face-grip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  opacity: 0;
+  background: linear-gradient(135deg, transparent 50%, rgba(255, 255, 255, 0.85) 50%);
+  transition: opacity 0.12s;
+}
+.face:hover .face-grip,
+.face.dragging .face-grip {
+  opacity: 1;
+}
+/* No camera: who's in the seat. A CouchBot ("CouchBot · Hard"), or someone with their
+   camera off: their photo or initial, and their name. */
+.face {
+  container-type: size;
+}
+.face-card {
+  display: none;
+  position: absolute;
+  inset: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6cqh;
+  padding: 0 6px;
+  background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--seat) 18%, #1a2029), #0e1218 75%);
+  pointer-events: none;
+}
+.face.card .face-card,
+.load-face.card .face-card {
+  display: flex;
+}
+.face.card video,
+.load-face.card video {
+  display: none;
+}
+.face-avatar {
+  display: grid;
+  place-items: center;
+  width: 44cqh;
+  height: 44cqh;
+  overflow: hidden;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--seat) 22%, #0e1218);
+  box-shadow: 0 0 0 2px var(--seat);
+  color: var(--seat);
+  font: 700 24cqh/1 var(--font-display);
+}
+.face-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* A CouchBot: its face for its level (couchbots.css face()), in the seat's colour.
+   The plain robot only where the level marks aren't loaded. */
+.face-avatar.bot:not(:has(svg))::before {
+  content: '';
+  width: 64%;
+  height: 64%;
+  background: currentColor;
+  -webkit-mask: var(--icon-bot) center / contain no-repeat;
+  mask: var(--icon-bot) center / contain no-repeat;
+}
+.face-avatar.bot .cb-face {
+  width: 64%;
+  height: 64%;
+}
+.face-name {
+  max-width: 100%;
+  overflow: hidden;
+  color: #e8ecf2;
+  font: 600 clamp(10px, 14cqh, 18px) / 1.15 var(--font-display);
+  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* "CouchBot · Hard ▮▮▮": the name gives way before its bars do. */
+.face .face-name:has(.face-bot-bars) {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35em;
+}
+.face-name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.face-bot-bars {
+  flex: none;
+}
+.face-bot-bars .cb-bars {
+  --cb-size: 0.8em;
+  vertical-align: baseline;
+}
+.face-cam-off {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: clamp(10px, 13cqh, 16px);
+  height: clamp(10px, 13cqh, 16px);
+  background: var(--muted);
+  -webkit-mask: var(--icon-cam-off) center / contain no-repeat;
+  mask: var(--icon-cam-off) center / contain no-repeat;
+}
+/* Video chat can't reach them (faces.js fillCard, KNVoice.trouble): said where
+   their face would be, in place of their photo and name. */
+.face-trouble,
+.face-trouble-detail {
+  max-width: 100%;
+  text-align: center;
+}
+.face-trouble {
+  color: #e8ecf2;
+  font: 600 clamp(10px, 12cqh, 16px) / 1.15 var(--font-display);
+  letter-spacing: 0.02em;
+}
+.face-trouble-detail {
+  color: var(--muted);
+  font: 400 clamp(9px, 9cqh, 13px) / 1.2 var(--font-body);
+}
+/* Kills (faces.js setScores), while a bot match reports them: the count rides
+   in the seat's tab ("P2 ⌖ 12"), a crosshair in the seat's colour. */
+.face {
+  --icon-kills: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='7'/%3E%3Cpath d='M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5'/%3E%3C/svg%3E");
+}
+.face-label:has(.face-kills:not([hidden])) {
+  display: flex;
+  align-items: center;
+  padding-right: 0;
+}
+.face-kills {
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  gap: 0.2em;
+  margin: -1px 0 -2px 5px;
+  padding: 0.1em 0.4em 0.1em 0.3em;
+  border-bottom-right-radius: 6px;
+  background: rgba(14, 18, 24, 0.9);
+  color: #fff;
+  font: 700 clamp(14px, 17cqh, 22px) / 1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.face-kills[hidden] {
+  display: none;
+}
+.face-kills::before {
+  content: '';
+  width: 0.72em;
+  height: 0.72em;
+  background: var(--seat);
+  -webkit-mask: var(--icon-kills) center / contain no-repeat;
+  mask: var(--icon-kills) center / contain no-repeat;
+}
+.face-kills.bump {
+  animation: face-kill 0.45s var(--lc-ease, ease-out);
+}
+@keyframes face-kill {
+  30% {
+    color: var(--seat);
+    transform: scale(1.3);
+  }
+}
+/* A seat with no tile but a count (yours with the camera off, or a room
+   without video chat): only its tab. */
+.face.chip {
+  container-type: normal;
+  background: none;
+}
+.face.chip video,
+.face.chip .face-card,
+.face.chip .face-grip {
+  display: none;
+}
+.face.chip .face-label {
+  position: static;
+  border-radius: 6px;
+  overflow: hidden;
+  font-size: 13px;
+}
+.face.chip .face-kills {
+  border-radius: 0;
+  font-size: 18px;
+}
+
+#voice-cam[hidden] {
+  display: none !important;
+}
+
+#toolbar-cam {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  background: #333;
+}
+#toolbar-cam[hidden] {
+  display: none;
+}
+#toolbar-cam::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: var(--icon-cam) center / contain no-repeat;
+  mask: var(--icon-cam) center / contain no-repeat;
+}
+#toolbar-cam.off {
+  color: var(--muted);
+}
+#toolbar-cam.off::before {
+  -webkit-mask-image: var(--icon-cam-off);
+  mask-image: var(--icon-cam-off);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .face,
+  .face-grip {
+    transition: none;
+  }
+  .face-kills.bump {
+    animation: none;
+  }
+}
+
+/* Clips (static/clips.js), paid rooms only: "Save clip" with its key and pad
+   hints, a small note that this browser keeps the last seconds, the Clips
+   button with this session's count, its tray (thumbnails + one QR code), the
+   picture that flies into it on a save, and the lobby's in/out toggle. */
+:root {
+  --clip-paper: #f3ecdc; /* the warm white of a printed photo: the grab's frame, the QR code */
+  --clip-badge: var(--p3);
+}
+#clips-me[hidden],
+#toolbar-clips-me[hidden] {
+  display: none !important;
+}
+/* Older game-page markup may still contain the former passive indicator. */
+.toolbar-clips {
+  display: none !important;
+}
+#toolbar-clip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #333;
+  font-weight: 600;
+}
+#toolbar-clip::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  background: currentColor;
+  -webkit-mask: var(--icon-save-clip) center / contain no-repeat;
+  mask: var(--icon-save-clip) center / contain no-repeat;
+}
+#toolbar-clip[hidden] {
+  display: none;
+}
+#toolbar-clip:not(:disabled):hover {
+  background: #444;
+}
+#toolbar-clip:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+#toolbar-clip[data-state='off'] {
+  color: #969daa;
+  border-style: dashed;
+}
+#toolbar-clip kbd {
+  min-width: 20px;
+  padding: 0 5px;
+  border: 1px solid #555;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: #262626;
+  color: #c9c9c9;
+  font: 600 13px/17px var(--font-body);
+  text-align: center;
+}
+#toolbar-clip-pad {
+  font-size: 11px;
+}
+#toolbar-clip kbd + kbd {
+  margin-left: -4px;
+}
+#toolbar-clip kbd[hidden] {
+  display: none;
+}
+:root {
+  /* A viewfinder: four corners and a dot. */
+  --icon-save-clip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M1.5 5V2.5a1 1 0 0 1 1-1H5M11 1.5h2.5a1 1 0 0 1 1 1V5M14.5 11v2.5a1 1 0 0 1-1 1H11M5 14.5H2.5a1 1 0 0 1-1-1V11'/%3E%3Ccircle cx='8' cy='8' r='2' fill='%23000' stroke='none'/%3E%3C/svg%3E");
+}
+
+.clips-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+.clips-wrap[hidden] {
+  display: none;
+}
+#toolbar-clips-tray {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #333;
+  font-weight: 600;
+}
+#toolbar-clips-tray:hover,
+#toolbar-clips-tray[aria-expanded='true'] {
+  background: #444;
+}
+.clips-count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #555d6b;
+  color: #f0f2f5;
+  font: 700 12px/20px var(--font-body);
+  text-align: center;
+}
+.clips-count.zero {
+  background: #4a4a4a;
+  color: #bbb;
+}
+
+.clips-tray {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  width: 320px;
+  max-width: calc(100vw - 16px);
+  padding: 12px 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg2);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.55);
+  color: var(--text);
+  font-family: var(--font-body);
+  z-index: 75;
+}
+.clips-tray[hidden] {
+  display: none;
+}
+.clips-tray-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.clips-tray-head h2 {
+  font: 600 19px/1.1 var(--font-display);
+  letter-spacing: 0.02em;
+}
+#toolbar .clips-tray-close {
+  min-height: 32px;
+  padding: 4px 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#toolbar .clips-tray-close:hover {
+  color: var(--text);
+}
+.clips-tray-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  max-height: min(380px, 50vh);
+  overflow-y: auto;
+  list-style: none;
+}
+.clips-tray-list:empty {
+  display: none;
+}
+.clip-thumb {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+#toolbar .clip-thumb-play,
+.clip-thumb-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #0b0f15;
+  overflow: hidden;
+}
+.clip-thumb-play img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.15s ease;
+}
+#toolbar .clip-thumb-play:hover {
+  border-color: #3a4556;
+}
+.clip-thumb-play:hover img {
+  transform: scale(1.03);
+}
+.clip-thumb-video {
+  object-fit: contain;
+}
+.clip-thumb-cap {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.clip-thumb-state {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.clip-thumb-state.local {
+  color: var(--p3);
+}
+.clips-tray-empty {
+  margin: 2px 0 4px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.clips-tray-empty[hidden] {
+  display: none;
+}
+.clips-tray-phone {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.clips-tray-phone[hidden] {
+  display: none;
+}
+.clips-tray-qr {
+  flex-shrink: 0;
+  width: 92px;
+  height: 92px;
+  border-radius: 6px;
+  background: var(--clip-paper);
+}
+.clips-tray-qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+}
+.clips-tray-qr .qr-bg {
+  fill: var(--clip-paper);
+}
+.clips-tray-qr .qr-ink {
+  fill: #12161d;
+}
+.clips-tray-qr.loading {
+  opacity: 0.35;
+}
+.clips-tray-phone p {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.clips-note {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(14, 18, 24, 0.94);
+  color: var(--text);
+  font: 13px/1.3 var(--font-body);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 74;
+  animation: clipNoteIn 0.22s ease-out;
+}
+.clips-note[hidden],
+.clips-tray:not([hidden]) ~ .clips-note {
+  display: none;
+}
+.clips-note.out {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+@keyframes clipNoteIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* The game's picture on its way into the Clips button (moved by clips.js). */
+.clip-grab {
+  position: fixed;
+  z-index: 65;
+  transform-origin: 0 0;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 4px var(--clip-paper),
+    0 14px 36px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* No keyboard on touch screens; on narrow ones, keep the bar to its buttons. */
+@media (hover: none) and (pointer: coarse) {
+  #toolbar-clip-key {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  #toolbar-clip kbd,
+  #toolbar-room {
+    display: none;
+  }
+  .toolbar-clips {
+    font-size: 0;
+    gap: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clips-note,
+  .clip-thumb-play img {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ── The room's plan (static/lc-room.js) ────────────────────────────────
+   The free clock in the bar, notices over the top of the game, the "Fill
+   the couch" and "Time's up" cards, the "Video chat and clips are on" box,
+   the lobby's locked video chat row, and the end screen. Same tokens and
+   type as the lobby; everything moves by transform and opacity only. */
+:root {
+  --lc-good: var(--p4);
+  --lc-warn: var(--p3);
+  --lc-raise: 0 16px 44px rgba(0, 0, 0, 0.55);
+}
+.more-option[hidden] {
+  display: none !important;
+}
+
+/* The lobby row in a free room: what video chat comes with, not its buttons. */
+.voice-locked {
+  display: none;
+  font-size: 13px;
+  color: var(--muted);
+}
+.voice-row.locked .voice-locked {
+  display: inline;
+}
+.voice-row.locked > .small-btn:not(#voice-unlock),
+.voice-row.locked > .voice-note {
+  display: none !important;
+}
+#voice-unlock[hidden] {
+  display: none !important;
+}
+#voice-unlock {
+  margin-left: auto;
+  padding: 6px 12px !important;
+  min-height: 36px !important;
+  font-size: 13px !important;
+}
+
+/* The free clock: "Todd · Sam   38 min left". */
+.lc-clock {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-shrink: 1;
+  min-width: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(21, 27, 37, 0.85);
+  font: 13px/1.2 var(--font-body);
+  white-space: nowrap;
+}
+.lc-clock[hidden] {
+  display: none;
+}
+.lc-clock-names {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+.lc-clock-time {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.lc-clock.low {
+  border-color: color-mix(in srgb, var(--lc-warn) 45%, var(--line));
+}
+.lc-clock.low .lc-clock-time {
+  color: var(--lc-warn);
+}
+#toolbar-room:not(:empty) + .lc-clock {
+  margin-left: 4px;
+}
+
+/* Buttons for these cards (the bar's own buttons keep theirs). */
+.lc-btn,
+#toolbar .lc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--line);
+  color: var(--text);
+  font: 600 14px/1.2 var(--font-body);
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  cursor: pointer;
+}
+.lc-btn:hover {
+  background: #2f3a4d;
+}
+.lc-btn.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.lc-btn.primary:hover {
+  background: var(--accent);
+  filter: brightness(1.08);
+}
+.lc-btn.quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 400;
+}
+.lc-btn.quiet:hover {
+  background: transparent;
+  color: var(--text);
+}
+
+/* Notices: small cards over the top of the game, in the toasts' column. */
+.lc-notice {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  width: max-content;
+  max-width: min(520px, calc(100vw - 24px));
+  padding: 10px 40px 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(14, 18, 24, 0.94);
+  box-shadow: var(--lc-raise);
+  color: var(--text);
+  font: 14px/1.4 var(--font-body);
+  pointer-events: auto;
+  animation: lcNoticeIn 0.22s ease-out;
+}
+.lc-notice.out {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+.lc-notice[data-tone='good'] {
+  border-color: color-mix(in srgb, var(--lc-good) 45%, var(--line));
+}
+.lc-notice[data-tone='clock'] {
+  border-color: color-mix(in srgb, var(--lc-warn) 45%, var(--line));
+}
+.lc-notice[data-tone='knock'] {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+.lc-notice-text {
+  flex: 1 1 220px;
+  margin: 0;
+}
+/* "Your mic is on" and its Mute: short enough for one line. */
+.lc-notice[data-key='av-on'] .lc-notice-text {
+  flex-basis: auto;
+}
+.lc-notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lc-notice .lc-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.lc-notice-close,
+#toolbar .lc-notice-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: 18px/28px var(--font-body);
+}
+.lc-notice-close:hover {
+  background: var(--line);
+  color: var(--text);
+}
+@keyframes lcNoticeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* Cards in the middle: "Sam wants in", "Fill the couch", "Time's up". */
+.lc-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(6, 8, 12, 0.62);
+  font-family: var(--font-body);
+  color: var(--text);
+  animation: lcFade 0.18s ease-out;
+}
+.lc-card {
+  width: min(420px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 22px 22px 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg2);
+  box-shadow: var(--lc-raise);
+  animation: lcRise 0.22s ease-out;
+}
+.lc-card h2 {
+  margin: 0 0 8px;
+  font: 700 28px/1.05 var(--font-display);
+  letter-spacing: 0.01em;
+  color: var(--text);
+}
+.lc-card-lead {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.lc-perks {
+  margin: 0 0 16px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.lc-perks summary {
+  padding: 10px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+.lc-perks ul {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.lc-perks strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.lc-card-actions {
+  display: grid;
+  gap: 8px;
+}
+.lc-card-actions .lc-btn {
+  width: 100%;
+  min-height: 44px;
+}
+.lc-card-status {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+.lc-card-status:empty {
+  display: none;
+}
+.lc-modal.still,
+.lc-modal.still .lc-card {
+  animation: none;
+}
+@keyframes lcFade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lcRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* The end of the night: "Good game." (the session page, when this browser has one). */
+body.lc-ended #toolbar,
+body.lc-ended #overlay,
+body.lc-ended #game-loading,
+body.lc-ended #toast-container,
+body.lc-ended #menu-wait-overlay,
+body.lc-ended .kn-feedback-fab,
+body.lc-ended .kn-feedback-session-prompt,
+body.lc-ended .kn-feedback-callout {
+  display: none !important;
+}
+.lc-end {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px 16px;
+  background: radial-gradient(70% 50% at 50% 0%, #121a26, var(--bg) 70%);
+  color: var(--text);
+  font-family: var(--font-body);
+  animation: lcFade 0.3s ease-out;
+}
+.lc-end-card {
+  width: min(440px, 100%);
+  text-align: center;
+}
+.lc-end h1 {
+  margin: 0 0 10px;
+  font: 700 clamp(44px, 9vw, 64px) / 1 var(--font-display);
+  letter-spacing: 0.01em;
+}
+.lc-end-meta {
+  margin: 0 0 28px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.lc-end-actions {
+  display: grid;
+  gap: 8px;
+}
+/* "Save your seat" (lc-room.js), for a player who isn't signed in. */
+.lc-end-seat {
+  margin: 0 0 20px;
+  padding: 16px 18px 18px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+  border-radius: 8px;
+  background: var(--bg2);
+  text-align: left;
+}
+.lc-end-seat h2 {
+  margin: 0 0 6px;
+  font: 700 24px/1.05 var(--font-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.lc-end-seat p {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.lc-end-seat .lc-btn {
+  width: 100%;
+  min-height: 48px;
+}
+.lc-end-actions .lc-btn {
+  min-height: 48px;
+}
+.lc-end-foot {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.lc-end.checking .lc-end-meta,
+.lc-end.checking .lc-end-seat,
+.lc-end.checking .lc-end-actions {
+  opacity: 0;
+}
+.lc-end-meta,
+.lc-end-seat,
+.lc-end-actions {
+  transition: opacity 0.25s ease;
+}
+
+@media (max-width: 760px) {
+  .lc-clock-names {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-notice,
+  .lc-notice.out,
+  .lc-modal,
+  .lc-card,
+  .lc-end {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* The combined room toolbar keeps the clock, clip tray, and lockup on phones.
+   Row one: the lockup over the first three buttons, then clips and status. */
+@media (max-width: 600px) {
+  #toolbar {
+    grid-template-columns: 44px 44px 44px minmax(70px, 1fr) 50px 44px;
+    column-gap: 2px;
+    padding-inline: 4px;
+  }
+  #toolbar-couch {
+    grid-area: 1 / 1 / 2 / 4;
+  }
+  #toolbar-status {
+    grid-area: 1 / 5 / 2 / 7;
+    justify-self: end;
+  }
+  #toolbar-voice {
+    grid-area: 1 / 5 / 2 / 7;
+  }
+  #toolbar-clips {
+    grid-area: 1 / 4;
+    justify-self: start;
+  }
+  #lc-clock {
+    grid-area: 1 / 4 / 2 / 7;
+    margin: 0;
+    padding: 4px 8px;
+  }
+  #toolbar:has(#lc-clock:not([hidden])) #toolbar-status {
+    display: none;
+  }
+  #toolbar-mic {
+    grid-area: 2 / 1;
+  }
+  #toolbar-cam {
+    grid-area: 2 / 2;
+  }
+  #toolbar-clip {
+    grid-area: 2 / 3;
+    min-width: 44px;
+  }
+  #toolbar-clip .toolbar-clip-label {
+    display: none;
+  }
+  #toolbar-clips-wrap {
+    grid-area: 2 / 4;
+    min-width: 0;
+  }
+  #toolbar-clips-tray {
+    width: 100%;
+    padding-inline: 6px;
+    justify-content: center;
+  }
+  #toolbar #toolbar-leave {
+    grid-area: 2 / 5;
+  }
+  #toolbar-leave .toolbar-button-label,
+  #toolbar-clips-tray .toolbar-button-label {
+    display: none;
+  }
+  #more-wrapper {
+    grid-area: 2 / 6;
+  }
+}
+
+/* Perf readout (perf-hud.js): ?perf=1 or Ctrl+Shift+P */
+.perf-hud {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 10000;
+  display: grid;
+  gap: 2px;
+  max-width: min(420px, calc(100vw - 16px));
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: rgb(14 18 24 / 0.86);
+  color: var(--text);
+  font: 12px/1.35 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.perf-hud > div {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 8px;
+}
+.perf-hud-k {
+  color: var(--muted);
+}
+
+/* The winner's photobooth (web/src/photobooth.ts): right after a win, the
+   winner's camera in the middle of the screen, a little bigger than their
+   face tile, edged in their seat's colour. "Winner's photobooth in 3, 2, 1",
+   a flash, and the card becomes a print with their name under the shot.
+   Over the faces and the lobby (a result can land after the game ends),
+   under toasts and dialogs; clicks go through to the game. */
+.booth {
+  --seat: var(--accent);
+  --print: #f4f0e6;
+  --print-ink: #1b1d22;
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms var(--lc-ease, ease-out);
+}
+/* The dim around it: its own layer, so it can go while the print flies. */
+.booth::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at center, rgb(8 10 14 / 0.25), rgb(8 10 14 / 0.62) 70%);
+  transition: opacity 260ms linear;
+}
+.booth.in {
+  opacity: 1;
+}
+.booth.out {
+  opacity: 0;
+  transition-duration: 320ms;
+}
+.booth[data-port='0'] {
+  --seat: var(--p1);
+}
+.booth[data-port='1'] {
+  --seat: var(--p2);
+}
+.booth[data-port='2'] {
+  --seat: var(--p3);
+}
+.booth[data-port='3'] {
+  --seat: var(--p4);
+}
+.booth-kicker {
+  color: #fff;
+  font: 700 clamp(18px, 2.6vmin, 26px) / 1 var(--font-display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 0.6);
+}
+.booth-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: clamp(240px, 30vw, 400px);
+  padding: 0;
+  border-radius: 4px;
+  transform: scale(0.94);
+  transition:
+    transform 420ms var(--lc-ease, ease-out),
+    padding 260ms var(--lc-ease, ease-out),
+    background-color 200ms linear,
+    box-shadow 260ms var(--lc-ease, ease-out);
+}
+.booth.in .booth-card {
+  transform: none;
+}
+.booth.out .booth-card {
+  transform: translateY(-10px) rotate(-2.5deg) scale(0.96);
+}
+.booth-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #000;
+  box-shadow:
+    0 0 0 3px var(--seat),
+    0 18px 50px rgb(0 0 0 / 0.6);
+  container-type: inline-size;
+}
+.booth-live,
+.booth-shot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.booth-live[data-self] {
+  transform: scaleX(-1); /* your own face as a mirror; the shot isn't */
+}
+.booth-live[hidden],
+.booth-shot[hidden] {
+  display: none;
+}
+.booth-count {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font: 700 46cqw / 1 var(--font-display);
+  text-shadow: 0 4px 24px rgb(0 0 0 / 0.55);
+  opacity: 0;
+}
+.booth-count.tick {
+  animation: booth-tick 900ms var(--lc-ease, ease-out) both;
+}
+@keyframes booth-tick {
+  0% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+  18% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  80% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+.booth.snapped .booth-count {
+  font-size: 24cqw;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  animation: booth-snap 700ms var(--lc-ease, ease-out) both;
+}
+@keyframes booth-snap {
+  0% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+.booth-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+.booth.snapped .booth-flash {
+  animation: booth-flash 450ms ease-out both;
+}
+@keyframes booth-flash {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.booth-name {
+  margin-top: 6px;
+  color: #fff;
+  font: 700 clamp(26px, 3.6vmin, 38px) / 1 var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 0.6);
+  transition: color 200ms linear;
+}
+.booth-caption {
+  color: #c9d2de;
+  font: 400 13px/1.3 var(--font-body);
+  text-align: center;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 0.6);
+  transition: color 200ms linear;
+}
+/* Into the snaps holder (photobooth.ts sets the transform): the dim and the
+   heading go, the print speeds up as it shrinks and fades as it lands. */
+.booth.fly::before,
+.booth.fly .booth-kicker {
+  opacity: 0;
+}
+.booth-kicker {
+  transition: opacity 200ms linear;
+}
+.booth.fly .booth-card {
+  opacity: 0;
+  transition:
+    transform 560ms cubic-bezier(0.55, 0, 0.75, 0.2),
+    opacity 150ms linear 410ms;
+}
+
+.booth:not(.snapped) .print-place {
+  display: none;
+}
+.booth.snapped .print-place {
+  animation: print-place-on 380ms var(--lc-ease, ease-out) 260ms both;
+}
+@keyframes print-place-on {
+  from {
+    opacity: 0;
+    transform: rotate(-14deg) scale(1.6);
+  }
+}
+
+/* The print. */
+.booth.snapped .booth-card {
+  padding: 12px 12px 14px;
+  background: var(--print);
+  box-shadow: 0 22px 60px rgb(0 0 0 / 0.55);
+  transform: rotate(-2.5deg);
+}
+.booth.snapped .booth-frame {
+  border-radius: 2px;
+  box-shadow: none;
+}
+.booth.snapped .booth-name {
+  color: var(--print-ink);
+  text-shadow: none;
+}
+.booth.snapped .booth-name::after {
+  content: '';
+  display: block;
+  height: 3px;
+  margin-top: 5px;
+  border-radius: 2px;
+  background: var(--seat);
+}
+.booth.snapped .booth-caption {
+  color: #5a5e66;
+  text-shadow: none;
+}
+
+/* The winner whose camera was off: where the booth would have been. */
+.booth-nudge {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 150;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(340px, calc(100vw - 32px));
+  padding: 20px 18px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg2);
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.55);
+  color: var(--text);
+  text-align: center;
+  font-family: var(--font-body);
+  opacity: 0;
+  transform: translate(-50%, -46%);
+  transition:
+    opacity 240ms var(--lc-ease, ease-out),
+    transform 320ms var(--lc-ease, ease-out);
+}
+.booth-nudge.in {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+.booth-nudge.out {
+  opacity: 0;
+}
+/* An empty booth frame with the camera-off mark. */
+.booth-nudge-frame {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 66px;
+  margin-bottom: 4px;
+  border: 2px dashed #3a4456;
+  border-radius: 6px;
+}
+.booth-nudge-frame::before {
+  content: '';
+  width: 30px;
+  height: 30px;
+  background: #5b6678;
+  -webkit-mask: var(--icon-cam-off) center / contain no-repeat;
+  mask: var(--icon-cam-off) center / contain no-repeat;
+}
+.booth-nudge-title {
+  font: 700 26px/1 var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.booth-nudge-text {
+  font-size: 14px;
+  line-height: 1.4;
+  color: #c9d2de;
+}
+.booth-nudge-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+.booth-nudge-on {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 600 14px/1.2 var(--font-body);
+  cursor: pointer;
+}
+.booth-nudge-on::before {
+  content: '';
+  width: 17px;
+  height: 17px;
+  background: currentColor;
+  -webkit-mask: var(--icon-cam) center / contain no-repeat;
+  mask: var(--icon-cam) center / contain no-repeat;
+}
+.booth-nudge-on:hover {
+  filter: brightness(1.08);
+}
+.booth-nudge-later {
+  min-height: 28px;
+  padding: 2px 8px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 400 13px/1.2 var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.booth-nudge-later:hover {
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booth,
+  .booth-card,
+  .booth-nudge {
+    transition: opacity 150ms linear;
+  }
+  .booth .booth-card,
+  .booth.in .booth-card,
+  .booth.out .booth-card,
+  .booth.snapped .booth-card {
+    transform: none;
+  }
+  .booth-count.tick,
+  .booth.snapped .booth-count {
+    animation: none;
+    opacity: 0.95;
+  }
+  .booth.snapped .booth-count {
+    opacity: 0;
+  }
+  .booth.snapped .booth-flash {
+    animation: none;
+  }
+  .booth-nudge,
+  .booth-nudge.in {
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* The toolbar's snaps holder (play.js renderSnaps): the latest print, a
+   little crooked, and how many tonight. The booth's print flies into it and
+   it hops (.bump). Off the phone toolbar, whose grid has no room; there the
+   snaps are in the lobby. */
+#toolbar-snaps[hidden] {
+  display: none;
+}
+#toolbar-snaps {
+  font-weight: 600;
+}
+.toolbar-snaps-print {
+  display: block;
+  width: 19px;
+  padding: 1.5px 1.5px 3px;
+  border-radius: 1px;
+  background: #f4f0e6;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+  transform: rotate(-6deg);
+}
+.toolbar-snaps-print img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: #2a2e36;
+}
+#toolbar-snaps.bump {
+  animation: snaps-bump 420ms var(--lc-ease, ease-out);
+}
+@keyframes snaps-bump {
+  0% {
+    transform: none;
+  }
+  35% {
+    transform: translateY(-5px) scale(1.06);
+  }
+  100% {
+    transform: none;
+  }
+}
+@media (max-width: 600px) {
+  #toolbar #toolbar-snaps {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #toolbar-snaps.bump {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .booth.snapped .print-place {
+    animation: none;
+  }
+}
+
+/* ── Clicked out of the window (web/src/focus-block.ts) ─────────────────────
+ * The controls stop reaching the game, so this can't be missed: the game
+ * dimmed and a card dead centre. A click anywhere brings them back. Over the
+ * game and the faces, under toasts. */
+.focus-block {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(6 9 14 / 0.62);
+  backdrop-filter: blur(3px);
+  cursor: pointer;
+  animation: focus-block-in 160ms var(--lc-ease, ease-out);
+}
+.focus-block[hidden] {
+  display: none;
+}
+.focus-block-card {
+  width: min(480px, 100%);
+  padding: 32px 36px 28px;
+  border: 2px solid var(--p3);
+  border-radius: 14px;
+  background: var(--bg2);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.6);
+  color: var(--text);
+  font-family: var(--font-body);
+  text-align: center;
+}
+.focus-block-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: rgb(245 197 24 / 0.14);
+  color: var(--p3);
+  animation: focus-block-pulse 1.6s ease-in-out infinite;
+}
+.focus-block-icon svg {
+  width: 44px;
+  height: 44px;
+}
+.focus-block-title {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.focus-block-line {
+  margin: 0 0 8px;
+  font-size: 18px;
+  line-height: 1.4;
+}
+.focus-block-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+@keyframes focus-block-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes focus-block-pulse {
+  50% {
+    box-shadow: 0 0 0 10px rgb(245 197 24 / 0);
+    transform: scale(1.06);
+  }
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(245 197 24 / 0.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .focus-block,
+  .focus-block-icon {
+    animation: none;
+  }
+}
+
+/* ── CouchBots: the round-over card (KNCore.roomBots.roundOver) ─────────────
+   Over the dimmed game after a round against CouchBots: who won, this round's
+   standings, the ways on as chunky keys, a friend's challenge, and a quiet way
+   back to the room. Under the toolbar, over the face tiles; on touch screens
+   over the on-screen controls too. */
+.cb-round {
+  position: fixed;
+  inset: 0;
+  z-index: 48;
+  display: flex;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px 16px 72px;
+  background: rgb(6 9 13 / 0.72);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+@media (pointer: coarse) {
+  .cb-round {
+    z-index: 60;
+    padding-bottom: 16px;
+  }
+}
+.cb-round-card {
+  --seat: var(--line);
+  width: min(780px, 100%);
+  margin: auto;
+  padding: 40px 46px 30px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg2);
+  box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.9);
+  color: var(--text);
+  font-family: var(--font-body);
+}
+.cb-round-kicker {
+  margin: 0;
+  color: var(--muted);
+  font: 700 17px/1.1 var(--font-display);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.cb-round-head {
+  margin: 12px 0 0;
+  font: 700 88px/0.92 var(--font-display);
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.cb-round-sub {
+  margin: 12px 0 0;
+  color: #c3cad4;
+  font-size: 21px;
+  line-height: 1.45;
+}
+.cb-round-sub.cheer {
+  color: var(--cb-lamp, #f2b880);
+  font: 700 36px/1.1 var(--font-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* This round's standings, each row edged in its player's colour. */
+.cb-round-table {
+  display: grid;
+  gap: 6px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cb-round-row {
+  --seat: var(--line);
+  display: grid;
+  grid-template-columns: 1.4em 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-left: 3px solid var(--seat);
+  border-radius: 4px;
+  background: #1b2330;
+  font-size: 20px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.cb-round-row[data-seat='0'] {
+  --seat: var(--p1);
+}
+.cb-round-row[data-seat='1'] {
+  --seat: var(--p2);
+}
+.cb-round-row[data-seat='2'] {
+  --seat: var(--p3);
+}
+.cb-round-row[data-seat='3'] {
+  --seat: var(--p4);
+}
+.cb-round-place {
+  color: var(--muted);
+  font: 700 22px/1 var(--font-display);
+}
+.cb-round-row:first-child .cb-round-place {
+  color: var(--text);
+}
+/* Who: your initial, or the CouchBot's face, in the text colour inside the player's ring. */
+.cb-round-avatar,
+.cb-round-face {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--seat);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--seat) 22%, #0e1218);
+  color: var(--text);
+}
+.cb-round-avatar {
+  font: 700 22px/1 var(--font-display);
+}
+.cb-round-face .cb-face {
+  --cb-size: 26px;
+}
+.cb-round-name {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cb-round-bars {
+  margin-left: 0.45em;
+}
+.cb-round-bars .cb-bars {
+  --cb-size: 0.8em;
+}
+.cb-round-score {
+  font: 700 28px/1 var(--font-display);
+}
+.cb-round .vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The ways on: the one blue key, and an outlined one. */
+.cb-round-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+}
+.cb-round-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 62px;
+  padding: 0 28px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  cursor: pointer;
+  font: 700 27px/1 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cb-round-key:hover {
+  filter: brightness(1.08);
+}
+.cb-round-key.ghost {
+  border-color: #3a4659;
+  background: transparent;
+  color: var(--text);
+}
+.cb-round-key.ghost:hover {
+  border-color: #56647a;
+  filter: none;
+}
+.cb-round-key-bars .cb-bars {
+  --cb-size: 0.85em;
+}
+.cb-round-kbd {
+  padding: 1px 5px;
+  border: 1px solid currentColor;
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  font:
+    600 15px/1.3 ui-monospace,
+    monospace;
+  letter-spacing: 0;
+  text-transform: none;
+  opacity: 0.7;
+}
+@media (pointer: coarse) {
+  .cb-round-kbd {
+    display: none;
+  }
+}
+/* "What's Unfair like?", quiet beside the keys: the level dialog, at the level they go to. */
+.cb-round-about {
+  min-height: 0;
+  margin-left: 6px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  font: 500 17px/1.4 var(--font-body);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+}
+.cb-round-about:hover {
+  background: none;
+  color: var(--text);
+  text-decoration-color: currentColor;
+}
+.cb-round-note {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 17px;
+}
+
+/* Send a friend the challenge. */
+.cb-round-dave {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.cb-round-dave-line {
+  margin: 0 0 10px;
+  color: #c3cad4;
+  font-size: 19px;
+  line-height: 1.4;
+}
+.cb-round-copy {
+  display: flex;
+}
+.cb-round-copy input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 50px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-right: 0;
+  border-radius: 4px 0 0 4px;
+  background: var(--bg);
+  color: var(--text);
+  font: 500 18px/1 var(--font-body);
+}
+.cb-round-send {
+  flex: none;
+  min-width: 96px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 0 4px 4px 0;
+  background: #253042;
+  color: var(--text);
+  cursor: pointer;
+  font: 600 17px/1 var(--font-body);
+}
+.cb-round-send:hover {
+  background: #2d3a50;
+}
+.cb-round-back {
+  display: block;
+  margin: 18px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  font: 400 17px/1.4 var(--font-body);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+}
+.cb-round-back:hover {
+  color: var(--text);
+}
+
+@media (max-width: 600px) {
+  .cb-round-card {
+    padding: 24px 18px 20px;
+  }
+  .cb-round-kicker {
+    font-size: 14px;
+  }
+  .cb-round-head {
+    font-size: clamp(40px, 12vw, 56px);
+  }
+  .cb-round-sub {
+    font-size: 17px;
+  }
+  .cb-round-sub.cheer {
+    font-size: 26px;
+  }
+  .cb-round-table {
+    margin-top: 18px;
+  }
+  .cb-round-row {
+    grid-template-columns: 1.2em 34px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 8px 12px;
+    font-size: 17px;
+  }
+  .cb-round-avatar,
+  .cb-round-face {
+    width: 34px;
+    height: 34px;
+  }
+  .cb-round-face .cb-face {
+    --cb-size: 22px;
+  }
+  .cb-round-score {
+    font-size: 24px;
+  }
+  .cb-round-acts {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .cb-round-key {
+    min-height: 54px;
+    font-size: 23px;
+  }
+  .cb-round-about {
+    align-self: flex-start;
+    margin: 0;
+    font-size: 16px;
+  }
+  .cb-round-dave-line {
+    font-size: 16px;
+  }
+  .cb-round-copy input {
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cb-round {
+    animation: lc-fade var(--lc-mid, 200ms) linear;
+  }
+  .cb-round-card {
+    animation: lc-arrive var(--lc-mid, 200ms) var(--lc-ease, ease-out);
+  }
+}

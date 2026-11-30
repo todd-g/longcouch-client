@@ -1,0 +1,168 @@
+/* A Clubhouse room (/r/… or /<slug>): its look on top of the gate, and the door
+   code. Tokens come from room.html; gate/door.js fills these in. */
+
+.crew-head {
+  margin: 2px 0 14px;
+  text-align: center;
+}
+.crew-crest:empty {
+  display: none;
+}
+.crew-crest svg {
+  display: block;
+  width: 96px;
+  height: 112px;
+  margin: 0 auto 12px;
+}
+.crew-name {
+  margin: 0;
+  font: 700 40px/1 var(--display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.crew-est {
+  margin: 8px 0 0;
+  min-height: 1em;
+  font: 600 15px/1 var(--display);
+  letter-spacing: 0.18em;
+  color: var(--muted);
+}
+/* /<slug> with no crew behind it: a sentence, not a year. */
+.crew-head.is-missing .crew-est {
+  font:
+    400 15px/1.45 'IBM Plex Sans',
+    system-ui,
+    sans-serif;
+  letter-spacing: 0;
+}
+/* The crew's two colors, the way a jersey would show them. */
+.crew-stripe {
+  display: block;
+  width: 72px;
+  height: 4px;
+  margin: 14px auto 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--crew-1) 50%, var(--crew-2) 50%);
+}
+.crew-stripe[hidden] {
+  display: none;
+}
+
+/* On a crew page the controller is just the server's clock. */
+.is-crew .loader {
+  width: 150px;
+  height: 146px;
+}
+
+.door {
+  margin-top: 28px;
+}
+.door .section-label {
+  display: block;
+  margin-bottom: 10px;
+}
+.door-row {
+  display: flex;
+  gap: 8px;
+}
+.door input {
+  flex: 1;
+  width: 0; /* else its intrinsic width widens the page on phones */
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px 14px;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: 700 26px/1 var(--display);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+.door input[aria-invalid='true'] {
+  border-color: #ff7b72;
+}
+.door input:disabled {
+  opacity: 0.6;
+}
+.door button {
+  min-height: 48px;
+  padding: 8px 20px;
+}
+.door button:disabled {
+  background: var(--line);
+  color: var(--muted);
+  cursor: default;
+  filter: none;
+}
+.door-note {
+  margin: 8px 0 0;
+  min-height: 1.45em;
+  color: var(--muted);
+}
+.door-note[data-tone='bad'] {
+  color: #ff7b72;
+}
+
+@media (max-width: 400px) {
+  .crew-name {
+    font-size: 34px;
+  }
+}
+
+/* Who plays here: everyone who has played in the crew's room, most games
+   first. A face is the account's photo, or the initial as on a seat. */
+.regulars {
+  margin-top: 28px;
+}
+.regulars[hidden] {
+  display: none;
+}
+.regulars .section-label {
+  margin-bottom: 12px;
+}
+.regulars-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 16px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.regular {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  text-align: center;
+}
+.regular-face {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  color: #c9d2de;
+  font: 700 26px/1 var(--display);
+}
+.regular-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.regular-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.regular-games {
+  font-size: 13px;
+  color: var(--muted);
+}

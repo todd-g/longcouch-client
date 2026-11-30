@@ -1,0 +1,18 @@
+diff --git a/mupen64plus-core/src/device/memory/memory.c b/mupen64plus-core/src/device/memory/memory.c
+--- a/mupen64plus-core/src/device/memory/memory.c
++++ b/mupen64plus-core/src/device/memory/memory.c
+@@ -242,8 +242,12 @@ void* init_mem_base(void)
+ {
+     void* mem_base;
+
+-    /* First try the full mem base alloc */
+-#ifdef _WIN32
++    /* The full 512 MiB address map leaves little room for later allocations
++     * in a browser tab. Use the existing compact map for the WebAssembly core.
++     */
++#if defined(__EMSCRIPTEN__)
++    mem_base = NULL;
++#elif defined(_WIN32)
+     mem_base = _aligned_malloc(MB_MAX_SIZE_FULL, MB_RDRAM_DRAM_ALIGNMENT_REQUIREMENT);
+ #else
+ #ifdef HAVE_LIBNX

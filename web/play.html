@@ -1,0 +1,1086 @@
+<!doctype html>
+<!-- Netplay powered by the spirit of EmuLinker and SupraClient -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <title>Long Couch</title>
+    <meta name="description" content="Play N64 games online with friends in your browser — no download needed." />
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
+    <script>
+      if (!new URLSearchParams(location.search).has('debug')) {
+        console.log = () => {};
+        console.debug = () => {};
+      }
+    </script>
+    <link rel="stylesheet" href="/static/play.css" />
+    <link rel="stylesheet" href="/static/lobby.css" />
+    <link rel="stylesheet" href="/static/results.css" />
+    <link rel="stylesheet" href="/static/keys-guide.css" />
+    <link rel="stylesheet" href="/static/guides.css" />
+    <link rel="stylesheet" href="/static/longcouch-brand.css" />
+    <link rel="stylesheet" href="/static/couchbots.css" />
+  </head>
+  <body>
+    <!-- Unsupported-browser screen — shown before anything else loads when
+         RTCPeerConnection, WebAssembly or crossOriginIsolated is missing. -->
+    <div id="unsupported-browser" class="hidden" role="dialog" aria-labelledby="unsupported-title">
+      <div class="ub-card">
+        <h1 id="unsupported-title">This browser can't run the game</h1>
+        <p id="unsupported-detail"></p>
+        <p class="ub-hint">Open this link in Safari or Chrome.</p>
+        <div class="ub-actions">
+          <button id="unsupported-copy" type="button">Copy link</button>
+          <button id="unsupported-watch" type="button" class="small-btn" hidden>or Watch instead</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pre-game overlay: the room before a game. Desktop first: player tiles on
+         the left (each player's face, name and readiness), the game and your own
+         setup on the right. Element ids are play.js's, voice.js's and faces.js's
+         hooks; keep them. -->
+    <div id="overlay" class="hidden">
+      <div class="overlay-card lobby">
+        <header class="card-header lobby-head">
+          <!-- game-brand.ts (web/src) puts this load's Longcouch lockup here. -->
+          <span id="lobby-couch" class="lobby-couch" role="img" aria-label="Longcouch"></span>
+          <img class="crew-mark" src="/static/couch-fallback.webp" width="96" height="60" alt="" />
+          <h1 class="lobby-room"><span class="room-label">Room </span><span id="room-display"></span></h1>
+          <!-- A Clubhouse room's sign in place of the plain name: its crest, name and
+               Established year (play.js renderLobbyRoom). -->
+          <h1 id="room-sign" class="room-sign" hidden></h1>
+          <!-- Guides and "?" ([data-guide]) open the guides dialog over the room (play.js, dist/guides.js);
+               without it they open the page in a new tab, never in place of the room. -->
+          <div class="card-header-acts">
+            <!-- The first-time tour again (web/src/lobby-tour.ts), this player's version. -->
+            <button id="lobby-tour-btn" class="copy-btn quiet-btn" type="button">Tutorial</button>
+            <a id="lobby-guides" class="copy-btn quiet-btn" href="/guides" data-guide="" target="_blank" rel="noopener"
+              >Guides</a
+            >
+            <span class="with-help">
+              <button id="copy-link" class="copy-btn invite-btn" type="button" title="Invite players">Invite</button>
+              <a
+                class="help-q"
+                href="/guides/invite"
+                data-guide="invite"
+                target="_blank"
+                rel="noopener"
+                aria-label="Help: inviting friends"
+                title="How inviting works"
+                >?</a
+              >
+            </span>
+            <button id="leave-btn" class="quiet-btn" type="button">Leave room</button>
+          </div>
+        </header>
+
+        <!-- We're playing: the host's game, and the exact file everyone needs
+             (play.js renderNowPlaying). -->
+        <section
+          id="now-playing"
+          class="card-section now-playing"
+          aria-labelledby="now-playing-label"
+          aria-live="polite"
+        >
+          <span id="now-playing-label" class="now-playing-label panel-title">We're playing</span>
+          <span class="now-playing-title"></span>
+          <span class="now-playing-detail"></span>
+          <div class="game-file" hidden>
+            <span class="game-file-label">Filename<span id="game-file-size" class="game-file-size"></span></span>
+            <code id="game-file-name" class="game-file-name"></code>
+            <button id="game-file-copy" class="small-btn game-file-copy" type="button">Copy</button>
+          </div>
+          <span class="now-playing-status"></span>
+        </section>
+        <div class="lobby-main">
+          <!-- A tile per player; faces.js puts their camera in it. -->
+          <section class="lobby-couch-panel" aria-label="Players">
+            <div id="player-list" role="list" aria-label="Players">
+              <div class="player-slot" data-slot="0" role="listitem" aria-label="Player 1 slot">
+                <div class="seat-view">
+                  <span class="slot-num" aria-hidden="true">P1</span>
+                  <span class="seat-initial" aria-hidden="true"></span>
+                  <span class="voice-ind" aria-hidden="true"></span>
+                  <button class="claim-slot-btn" data-slot="0" type="button" hidden>
+                    Join &middot; needs your copy
+                  </button>
+                </div>
+                <div class="seat-info">
+                  <span class="seat-name"
+                    ><span class="seat-mark" hidden></span><span class="name empty">Open</span
+                    ><span class="seat-tag"></span
+                  ></span>
+                  <span class="seat-checks">
+                    <span class="rom-status" role="status" aria-live="polite"></span>
+                    <span class="gamepad" role="img" aria-label="Input type" title="Input method"></span>
+                    <span class="device" role="img" aria-label="Device type" title="Device"></span>
+                  </span>
+                </div>
+              </div>
+              <div class="player-slot" data-slot="1" role="listitem" aria-label="Player 2 slot">
+                <div class="seat-view">
+                  <span class="slot-num" aria-hidden="true">P2</span>
+                  <span class="seat-initial" aria-hidden="true"></span>
+                  <span class="voice-ind" aria-hidden="true"></span>
+                  <button class="claim-slot-btn" data-slot="1" type="button" hidden>
+                    Join &middot; needs your copy
+                  </button>
+                  <!-- The invite link, in the next open seat only; it moves as seats fill
+                       (play.js renderSeatInvite). A click anywhere on the box copies it. -->
+                  <div id="seat-invite" class="seat-invite" hidden>
+                    <p class="seat-invite-line">Send this link to a friend</p>
+                    <div id="seat-invite-box" class="seat-invite-box" title="Click to copy">
+                      <input id="seat-invite-url" type="text" readonly spellcheck="false" aria-label="Invite link" />
+                      <button id="seat-invite-copy" type="button" aria-label="Copy invite link">
+                        <span class="seat-invite-copy-text">Copy</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div class="seat-info">
+                  <span class="seat-name"
+                    ><span class="seat-mark" hidden></span><span class="name empty">Open</span
+                    ><span class="seat-tag"></span
+                  ></span>
+                  <span class="seat-checks">
+                    <span class="rom-status" role="status" aria-live="polite"></span>
+                    <span class="gamepad" role="img" aria-label="Input type" title="Input method"></span>
+                    <span class="device" role="img" aria-label="Device type" title="Device"></span>
+                  </span>
+                </div>
+              </div>
+              <div class="player-slot" data-slot="2" role="listitem" aria-label="Player 3 slot">
+                <div class="seat-view">
+                  <span class="slot-num" aria-hidden="true">P3</span>
+                  <span class="seat-initial" aria-hidden="true"></span>
+                  <span class="voice-ind" aria-hidden="true"></span>
+                  <button class="claim-slot-btn" data-slot="2" type="button" hidden>
+                    Join &middot; needs your copy
+                  </button>
+                  <!-- A free room's host: what the seats past its limit come with, in the
+                       first locked tile; the way to them in the last (play.js renderSeatUpgrade;
+                       the choice and checkout are lc-room.js openCouch). -->
+                  <div id="seat-pitch" class="seat-pitch" hidden>
+                    <p class="seat-pitch-title">Fill the couch</p>
+                    <ul class="seat-pitch-list">
+                      <li>4 players</li>
+                      <li>No time limit</li>
+                      <li>Only you pay, never your friends</li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="seat-info">
+                  <span class="seat-name"
+                    ><span class="seat-mark" hidden></span><span class="name empty">Open</span
+                    ><span class="seat-tag"></span
+                  ></span>
+                  <span class="seat-checks">
+                    <span class="rom-status" role="status" aria-live="polite"></span>
+                    <span class="gamepad" role="img" aria-label="Input type" title="Input method"></span>
+                    <span class="device" role="img" aria-label="Device type" title="Device"></span>
+                  </span>
+                </div>
+              </div>
+              <div class="player-slot" data-slot="3" role="listitem" aria-label="Player 4 slot">
+                <div class="seat-view">
+                  <span class="slot-num" aria-hidden="true">P4</span>
+                  <span class="seat-initial" aria-hidden="true"></span>
+                  <span class="voice-ind" aria-hidden="true"></span>
+                  <button class="claim-slot-btn" data-slot="3" type="button" hidden>
+                    Join &middot; needs your copy
+                  </button>
+                  <div id="seat-buy" class="seat-buy" hidden>
+                    <button
+                      id="seat-upgrade"
+                      class="seat-upgrade"
+                      type="button"
+                      title="3-day pass $9, or Clubhouse $4.99/mo. Checkout opens in a new tab."
+                    >
+                      Upgrade now
+                    </button>
+                    <p class="seat-buy-price">3-day pass $9 &middot; Clubhouse $4.99/mo</p>
+                  </div>
+                </div>
+                <div class="seat-info">
+                  <span class="seat-name"
+                    ><span class="seat-mark" hidden></span><span class="name empty">Open</span
+                    ><span class="seat-tag"></span
+                  ></span>
+                  <span class="seat-checks">
+                    <span class="rom-status" role="status" aria-live="polite"></span>
+                    <span class="gamepad" role="img" aria-label="Input type" title="Input method"></span>
+                    <span class="device" role="img" aria-label="Device type" title="Device"></span>
+                  </span>
+                </div>
+              </div>
+            </div>
+            <!-- On Free, while the host could add CouchBots: which places need a pass for a friend. -->
+            <p id="bot-friend-line" class="bot-friend-line" hidden></p>
+            <div id="spectator-list"></div>
+            <!-- Video chat: open before anyone has loaded a game (voice.js). -->
+            <div id="voice-row" class="voice-row">
+              <span class="voice-row-label">Video chat</span>
+              <button id="voice-join" class="small-btn vc-btn vc-join" type="button">Join</button>
+              <button id="voice-mute" class="small-btn vc-btn vc-mic" type="button" hidden>Mute</button>
+              <button id="voice-cam" class="small-btn vc-btn vc-cam" type="button" aria-pressed="false">
+                Start video
+              </button>
+              <span id="voice-note" class="voice-note" role="status"></span>
+              <!-- Quiet actions on the right; settings expand below this bar. -->
+              <span class="voice-tip" title="Game sound from speakers leaks into everyone's voices."
+                >Headphones help.</span
+              >
+              <button
+                id="voice-leave"
+                class="small-btn vc-btn vc-leave vc-quiet"
+                type="button"
+                title="Leave video chat"
+                hidden
+              >
+                <span class="vc-label">Leave video chat</span>
+              </button>
+              <!-- A free room (lc-room.js): what video chat comes with, and the host's way to it. -->
+              <span id="voice-locked" class="voice-locked"></span>
+              <button id="voice-unlock" class="small-btn" type="button" hidden>Fill the couch</button>
+              <button
+                id="room-settings-toggle"
+                class="room-settings-toggle"
+                type="button"
+                aria-label="Room settings"
+                aria-controls="room-options"
+                aria-expanded="false"
+                title="Show room settings"
+              >
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <circle cx="8" cy="8" r="2.2" />
+                  <circle cx="8" cy="8" r="4.6" />
+                  <path
+                    stroke-linecap="round"
+                    d="M8 1.6v2M8 12.4v2M1.6 8h2M12.4 8h2M3.5 3.5l1.4 1.4M11.1 11.1l1.4 1.4M3.5 12.5l1.4-1.4M11.1 4.9l1.4-1.4"
+                  />
+                </svg>
+              </button>
+            </div>
+            <!-- The gear in the voice bar opens these settings. Native details
+                 also lets play.js open them when the name still needs picking. -->
+            <details id="room-options" class="lobby-extras" aria-label="Room settings">
+              <summary class="extras-title">Room settings</summary>
+              <div class="name-section">
+                <label for="player-name-input" class="name-label step-label">Your name</label>
+                <input id="player-name-input" class="name-input" maxlength="24" autocomplete="off" spellcheck="false" />
+              </div>
+              <p id="name-hint" class="name-hint" hidden>Pick a name so others in the room know it's you.</p>
+              <!-- Host: room settings. Guests: the frame delay (play.js moves #delay-picker). -->
+              <div id="host-controls" style="display: none">
+                <details class="advanced-options room-settings">
+                  <summary>
+                    Advanced
+                    <span class="summary-status"></span>
+                  </summary>
+                  <div class="host-options-row" id="mode-row">
+                    <label for="mode-select" class="mode-label">Mode:</label>
+                    <select
+                      id="mode-select"
+                      title="Rollback: GGPO-style prediction in-game with lockstep stall in menus (recommended). Streaming: host runs the emulator, guests watch a video stream."
+                    >
+                      <option value="rollback">Rollback</option>
+                      <option value="streaming">Streaming</option>
+                    </select>
+                  </div>
+                  <div class="host-options-row" id="listed-row" hidden>
+                    <label
+                      ><input type="checkbox" id="opt-listed" /> List this room publicly
+                      <span class="opt-hint">(shares a live preview)</span></label
+                    >
+                  </div>
+                  <!-- Rooms only (play.js applyRoomLobby moves it beside the listing):
+                       the host's switch for #mode-select's Streaming. -->
+                  <div class="host-options-row" id="streaming-row" hidden>
+                    <label><input type="checkbox" id="opt-streaming" /> Stream the game</label>
+                    <p class="opt-hint">
+                      For friends without the game file. Only this device runs the game: everyone else sees it as video
+                      and plays from there, with no game file. Their presses reach the game a moment later, and the room
+                      doesn't save the scoreboard or take the winner's photo.
+                      <a href="/guides/stream" data-guide="stream" target="_blank" rel="noopener">How it works</a>
+                    </p>
+                  </div>
+                  <div id="rollback-options">
+                    <div class="host-options-row">
+                      <label
+                        title="Keeps players in sync by reloading guests from the host after reconnects, mobile app switches, network changes, or long input dropouts."
+                        ><input type="checkbox" id="opt-resync" checked /> Resync
+                        <span class="opt-hint">(auto)</span></label
+                      >
+                    </div>
+                  </div>
+                  <div id="rom-sharing-options" class="host-options-row">
+                    <label><input type="checkbox" id="opt-rom-sharing" disabled /> Share ROM with players</label>
+                  </div>
+                  <p id="rom-sharing-disclaimer" class="opt-hint rom-sharing-disclaimer" style="display: none">
+                    By sharing, you confirm you have the legal right to distribute this file. Recipients must own a
+                    legal copy of this game.
+                  </p>
+                  <div class="host-options-row" id="delay-picker">
+                    <label>Frame Delay:</label>
+                    <label><input type="checkbox" id="delay-auto" checked /> Auto</label>
+                    <select id="delay-select" disabled>
+                      <option value="0">0</option>
+                      <option value="1">1</option>
+                      <option value="2">2</option>
+                      <option value="3">3</option>
+                      <option value="4">4</option>
+                      <option value="5">5</option>
+                      <option value="6">6</option>
+                      <option value="7">7</option>
+                      <option value="8">8</option>
+                      <option value="9">9</option>
+                    </select>
+                    <span id="delay-effective" class="opt-hint"></span>
+                  </div>
+                </details>
+              </div>
+              <div id="player-controls" style="display: none">
+                <details class="advanced-options">
+                  <summary>
+                    Advanced
+                    <span class="summary-status"></span>
+                  </summary>
+                </details>
+              </div>
+
+              <div id="lobby-clips-settings" class="capture-options" hidden>
+                <label><input id="opt-clip-recording" type="checkbox" checked /> Record clips on this device</label>
+                <p id="clip-recording-hint" class="opt-hint">Keep the last 20 seconds ready for Save clip.</p>
+                <label class="clips-include"
+                  ><input id="clips-me" type="checkbox" checked /> Include my camera and voice in clips</label
+                >
+                <p class="opt-hint">When off, clips use your name instead of your camera and leave out your voice.</p>
+              </div>
+
+              <div class="capture-options">
+                <label><input type="checkbox" id="opt-room-sounds" checked /> Room sounds</label>
+                <p class="opt-hint">
+                  A door opens when someone arrives and shuts when they leave. Only before the game starts, and only on
+                  this device.
+                </p>
+              </div>
+
+              <div class="capture-options">
+                <label
+                  ><input type="checkbox" id="opt-diagnostic-images" /> Share gameplay images for diagnostics</label
+                >
+                <p class="opt-hint">
+                  Game canvas only, not your desktop. Off stops new image uploads, including live-preview frames; basic
+                  diagnostics and gameplay video continue. Room listing is a separate choice.
+                  <a href="/privacy" target="_blank" rel="noopener">Privacy notice</a>
+                </p>
+                <p id="diagnostic-images-status" class="opt-hint" role="status" hidden></p>
+              </div>
+            </details>
+            <!-- Who placed where in today's games, read from the game (play.js renderResults,
+                 KNCore.results.board). Hidden until there's a result to show. Below the room, so it
+                 never pushes Get ready down. -->
+            <section id="lobby-results" class="card-section results-card" aria-labelledby="results-title" hidden>
+              <div class="results-head">
+                <h3 id="results-title" class="panel-title">Results</h3>
+                <span class="results-beta">Beta</span>
+              </div>
+              <div class="results-body">
+                <div id="results-latest" class="results-latest result" aria-live="polite"></div>
+                <div id="results-earlier" class="results-earlier" hidden>
+                  <h4 class="results-earlier-title">Earlier</h4>
+                  <ol id="results-earlier-list" class="results-earlier-list"></ol>
+                </div>
+              </div>
+              <p class="results-note">Read from the game as you play. It's new, so it can get one wrong.</p>
+            </section>
+            <!-- Today's winner's photobooth shots (play.js renderSnaps, web/src/photobooth.ts).
+                 Hidden until the first one. A click opens the snap viewer
+                 (web/src/snap-viewer.ts). -->
+            <section id="lobby-snaps" class="card-section snaps-card" aria-labelledby="snaps-title" hidden>
+              <div class="results-head">
+                <h3 id="snaps-title" class="panel-title">Snaps</h3>
+                <span id="snaps-count" class="snaps-count"></span>
+              </div>
+              <ol id="snaps-list" class="snaps-list"></ol>
+            </section>
+          </section>
+
+          <aside class="lobby-side">
+            <div id="host-rom-info" class="host-rom-info pending" style="display: none" aria-live="polite"></div>
+
+            <!-- Your setup: name, your copy of the game, your controls. -->
+            <section class="card-section setup-card" aria-labelledby="setup-title">
+              <h3 id="setup-title" class="panel-title">Get ready</h3>
+
+              <div class="setup-step" id="rom-section">
+                <div class="step-head">
+                  <span class="step-label">Load the game</span>
+                  <span id="rom-step-state" class="step-state"></span>
+                  <!-- Outside #rom-drop, whose click opens the file picker. -->
+                  <a
+                    class="help-q rom-help"
+                    href="/guides/your-game"
+                    data-guide="your-game"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="Help: your game file"
+                    title="Which game files work"
+                    >?</a
+                  >
+                </div>
+                <div id="rom-drop" class="rom-drop">
+                  <p class="rom-drop-title">Drop your game file here</p>
+                  <span class="rom-choose" aria-hidden="true">Choose file</span>
+                  <p class="rom-drop-again">Add another game file</p>
+                  <p class="rom-hint">
+                    .z64 .v64 .n64 .zip &middot; stays on this computer &middot; Longcouch can't send or share game
+                    files
+                  </p>
+                  <p class="rom-hint rom-supported">Everyone in the room loads their own copy of the same game.</p>
+                  <p id="rom-status" class="rom-status"></p>
+                  <div id="rom-mismatch" class="rom-mismatch" hidden role="alert">
+                    <span id="rom-mismatch-text"></span>
+                    <button id="rom-mismatch-choose" class="small-btn" type="button">Choose another</button>
+                  </div>
+                </div>
+                <div id="rom-library" style="display: none"></div>
+                <!-- Every player's word that the file is theirs: until it's ticked they don't
+                     count as having the game (play.js setOwnCopy). Outside #rom-drop, whose click
+                     opens the file picker. -->
+                <label class="own-copy" id="own-copy-row">
+                  <input type="checkbox" id="own-copy" />
+                  <span class="own-copy-text">I'm using my own copy of this game</span>
+                </label>
+                <div id="watch-instead-row" class="watch-instead-row" hidden>
+                  <span>Don't have it?</span>
+                  <button
+                    id="watch-instead-btn"
+                    class="small-btn"
+                    type="button"
+                    title="You stay in the room and see the game when it starts."
+                  >
+                    Watch instead
+                  </button>
+                </div>
+                <div id="rom-sharing-prompt" hidden>
+                  <p class="rom-sharing-prompt-text">
+                    Or accept ROM from host
+                    <span class="rom-sharing-prompt-legal">
+                      By accepting, you confirm you own a legal copy. Transferred directly from host.
+                    </span>
+                  </p>
+                  <div class="rom-sharing-prompt-buttons">
+                    <button id="rom-accept-btn" class="small-btn">Accept from Host</button>
+                  </div>
+                </div>
+                <div id="rom-transfer-progress" hidden>
+                  <div class="rom-progress-bar-container">
+                    <div id="rom-progress-bar" class="rom-progress-bar"></div>
+                  </div>
+                  <p id="rom-progress-text" class="rom-status">Waiting for ROM from host...</p>
+                  <button id="rom-transfer-retry" class="small-btn" hidden>Retry</button>
+                  <button id="rom-transfer-cancel" class="small-btn">Cancel</button>
+                </div>
+              </div>
+
+              <!-- A guest while the host streams the game (play.js renderStreamedGuest,
+                   body.kn-streamed-guest): in place of Load the game, which they skip. -->
+              <div class="setup-step stream-guest-step" id="stream-guest-step">
+                <div class="step-head">
+                  <span class="step-label">No game file needed</span>
+                  <span class="step-state" data-tone="ok">Streaming</span>
+                  <a
+                    class="help-q"
+                    href="/guides/stream"
+                    data-guide="stream"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="Help: playing from the host's stream"
+                    title="What's different when the host streams"
+                    >?</a
+                  >
+                </div>
+                <p class="stream-guest-text" id="stream-guest-text">
+                  The host is running the game and streaming it to you.
+                </p>
+                <!-- The seat back to someone else, staying in the room (as #watch-instead-btn). -->
+                <div class="watch-instead-row">
+                  <span>Rather just watch?</span>
+                  <button
+                    id="stream-watch-btn"
+                    class="small-btn"
+                    type="button"
+                    title="You stay in the room and see the game when it starts."
+                  >
+                    Watch instead
+                  </button>
+                </div>
+              </div>
+
+              <!-- Controls: which one you're using, and a live test (play.js updateInputCheck). -->
+              <div class="setup-step" id="gamepad-area">
+                <div class="step-head">
+                  <span class="step-label">Check your controls</span>
+                  <span id="input-check" class="step-state" role="status" aria-live="polite"></span>
+                  <a
+                    class="help-q"
+                    href="/guides/controller"
+                    data-guide="controller"
+                    target="_blank"
+                    rel="noopener"
+                    aria-label="Help: controllers"
+                    title="Connect and test your controller"
+                    >?</a
+                  >
+                </div>
+                <!-- The live check: a controller that lights up, and this game's buttons to try (KNKeys.mountCheck). -->
+                <div id="controls-check" class="controls-check"></div>
+                <div id="gamepad-controls">
+                  <div class="controls-row controls-keys">
+                    <span class="controls-kind" data-kind="keyboard">Keyboard</span>
+                    <button id="keys-open-btn" class="small-btn" type="button" hidden>See the keys</button>
+                  </div>
+                  <!-- Which controller is connected: its name on hover, not repeated (play.js updateGamepadUI). -->
+                  <div class="controls-row controls-pad">
+                    <span class="controls-kind" data-kind="gamepad" title="Plug one in and press any button"
+                      >Controller<span id="gamepad-status">Not connected</span></span
+                    >
+                    <button id="overlay-settings-btn" class="small-btn">Configure Controller</button>
+                    <button id="switch2-connect-btn" class="small-btn" hidden>Connect Switch 2 Pro</button>
+                  </div>
+                </div>
+                <!-- The host, alone: more players on this screen, each on their own controller
+                     (web/src/couch-seats.ts renderOffer). Open seats hold the link for friends online. -->
+                <div id="couch-offer" class="couch-offer" aria-live="polite" hidden></div>
+                <div id="switch2-status" aria-live="polite" hidden></div>
+                <div id="remap-wizard" style="display: none">
+                  <span id="remap-prompt"></span>
+                  <span id="remap-progress"></span>
+                  <button id="remap-back" class="small-btn" disabled>Back</button>
+                  <button id="remap-skip" class="small-btn">Skip</button>
+                  <button id="remap-cancel" class="small-btn">Cancel</button>
+                </div>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+        <!-- Starting: who the room is waiting on, or who starts and what happens then, in
+             one line; and the host's Start (play.js renderReadiness). -->
+        <section class="start-card" aria-live="polite">
+          <p id="ready-summary" class="ready-summary"></p>
+          <p id="guest-status" style="display: none"></p>
+          <div id="host-start" class="host-start" style="display: none">
+            <button id="start-btn" disabled>Start Game (need 2+)</button>
+          </div>
+          <div id="engine-status"></div>
+        </section>
+
+        <div class="overlay-footer">
+          <span class="footer-link">Not affiliated with Nintendo.</span>
+          <span class="footer-dot">&middot;</span>
+          <a href="/guides" class="footer-link" data-guide="" target="_blank" rel="noopener">Guides</a>
+          <span class="footer-dot">&middot;</span>
+          <a href="/terms" class="footer-link">Terms</a>
+          <span class="footer-dot">&middot;</span>
+          <a href="/privacy" class="footer-link">Privacy</a>
+          <span class="footer-dot">&middot;</span>
+          <a
+            href="https://github.com/kwilson21/kaillera-next"
+            target="_blank"
+            rel="noopener"
+            class="footer-link"
+            title="Long Couch's netplay comes from kaillera-next, a GPL-3 project"
+            >Built on kaillera-next</a
+          >
+        </div>
+      </div>
+    </div>
+
+    <!-- In-game toolbar -->
+    <div id="toolbar" class="hidden" role="toolbar" aria-label="Game controls">
+      <!-- kn-core (game-brand.ts) puts this load's couch and LONGCOUCH style here. -->
+      <span id="toolbar-couch" class="toolbar-couch" role="img" aria-label="Longcouch"></span>
+      <button id="toolbar-mic" type="button" aria-label="Mute mic" title="Mute mic" hidden></button>
+      <button id="toolbar-cam" class="off" type="button" aria-label="Start video" title="Start video" hidden></button>
+      <button id="toolbar-clip" aria-label="Save clip" type="button" hidden disabled>
+        <span class="toolbar-clip-label">Save clip</span><kbd id="toolbar-clip-key" aria-hidden="true">`</kbd
+        ><kbd id="toolbar-clip-pad" aria-hidden="true" hidden></kbd>
+      </button>
+      <div class="toolbar-context">
+        <span id="toolbar-room"></span>
+        <!-- A free room's clock (lc-room.js): who's playing, and the minutes left today. -->
+        <span id="lc-clock" class="lc-clock" role="timer" hidden
+          ><span class="lc-clock-names"></span><span class="lc-clock-time"></span
+        ></span>
+        <span id="toolbar-status" aria-live="polite"></span>
+      </div>
+      <div class="toolbar-spacer"></div>
+      <span id="toolbar-voice" class="toolbar-voice" hidden><span id="toolbar-voice-names"></span></span>
+      <!-- The day's snaps: the latest print and how many. The booth's print flies in here. -->
+      <button id="toolbar-snaps" type="button" aria-label="Snaps" title="Snaps" hidden>
+        <span class="toolbar-snaps-print" aria-hidden="true"><img id="toolbar-snaps-img" alt="" /></span
+        ><span class="toolbar-button-label">Snaps</span><span id="toolbar-snaps-count" class="clips-count">0</span>
+      </button>
+      <div id="toolbar-clips-wrap" class="clips-wrap" hidden>
+        <button
+          id="toolbar-clips-tray"
+          type="button"
+          aria-expanded="false"
+          aria-controls="clips-tray"
+          aria-label="Your clips"
+          title="Your clips this session"
+        >
+          <span class="toolbar-button-label">Clips</span
+          ><span id="toolbar-clips-count" class="clips-count zero">0</span>
+        </button>
+        <div id="clips-tray" class="clips-tray" role="dialog" aria-labelledby="clips-tray-title" hidden>
+          <div class="clips-tray-head">
+            <h2 id="clips-tray-title">Your clips this session &middot; <span id="clips-tray-count">0</span></h2>
+            <button id="clips-tray-close" class="clips-tray-close" type="button">Close</button>
+          </div>
+          <ul id="clips-tray-list" class="clips-tray-list"></ul>
+          <p id="clips-tray-empty" class="clips-tray-empty">
+            Press <strong>Save clip</strong> to keep the last 20 seconds. They stay private to you.
+          </p>
+          <div id="clips-tray-phone" class="clips-tray-phone" hidden>
+            <div id="clips-tray-qr" class="clips-tray-qr"></div>
+            <p id="clips-tray-phone-text">Scan with your phone to post these. Only you can see them.</p>
+          </div>
+        </div>
+        <p id="clips-note" class="clips-note" role="status" hidden></p>
+      </div>
+      <!-- Follows the input in use (play.js renderControlsButton): Controller opens the controller panel, Keys the keys helper. -->
+      <button id="toolbar-controls" class="toolbar-controls" type="button" data-input="keyboard" hidden>
+        <span class="toolbar-controls-icon" aria-hidden="true"></span><span class="toolbar-controls-label">Keys</span>
+      </button>
+      <button id="toolbar-leave" type="button" aria-label="Leave game" title="Leave game">
+        <span class="toolbar-button-label">Leave</span>
+      </button>
+      <div id="more-wrapper">
+        <button
+          id="toolbar-more"
+          class="toolbar-toggle"
+          title="More options"
+          aria-label="More options"
+          aria-haspopup="true"
+          aria-expanded="false"
+        >
+          &#x22EF;
+        </button>
+        <!-- Grouped by what it's about. On/off settings are switches (.more-toggle, role menuitemcheckbox,
+             aria-checked) and stay open when flipped; actions are verbs and close the menu. A group with
+             nothing shown hides itself (play.css .more-group). Wide screens lay the groups in two columns. -->
+        <div id="more-dropdown" class="more-dropdown hidden" role="menu" aria-label="More options">
+          <!-- Solo spots, when one can't be kept (src/spots/page.ts). Quiet: no popup. -->
+          <p id="more-spot-note" class="more-note" role="none" hidden></p>
+          <!-- How loud the game plays here, under the voices by default (src/game-volume.ts). -->
+          <div class="more-volume" role="none">
+            <label for="game-volume" class="more-volume-label"
+              >Game volume <span id="game-volume-value" class="more-volume-value">35%</span></label
+            >
+            <input id="game-volume" type="range" min="0" max="100" step="5" value="35" aria-valuetext="35%" />
+          </div>
+          <div class="more-groups" role="none">
+            <div id="invite-submenu" class="more-group" role="group" aria-labelledby="more-h-invite">
+              <div id="more-h-invite" class="more-group-label">Invite</div>
+              <button id="share-play" class="more-option" role="menuitem">
+                <span class="more-option-text"
+                  ><span class="more-option-label">Copy play link</span
+                  ><span class="more-option-hint">For a friend to take a seat</span></span
+                >
+              </button>
+              <button id="share-watch" class="more-option" role="menuitem">
+                <span class="more-option-text"
+                  ><span class="more-option-label">Copy watch link</span
+                  ><span class="more-option-hint">For someone who just wants to watch</span></span
+                >
+              </button>
+            </div>
+            <div class="more-group" role="group" aria-labelledby="more-h-video">
+              <div id="more-h-video" class="more-group-label">Video chat</div>
+              <button
+                id="toolbar-voice-toggle"
+                class="more-option more-toggle"
+                role="menuitemcheckbox"
+                aria-checked="false"
+              >
+                <span class="more-option-text"><span class="more-option-label">Video chat</span></span
+                ><span class="more-switch" aria-hidden="true"></span>
+              </button>
+              <button id="toolbar-faces" class="more-option more-toggle" role="menuitemcheckbox" aria-checked="true">
+                <span class="more-option-text"
+                  ><span class="more-option-label">Show faces</span
+                  ><span class="more-option-hint">Over the game</span></span
+                ><span class="more-switch" aria-hidden="true"></span>
+              </button>
+              <button id="toolbar-faces-reset" class="more-option" role="menuitem">
+                <span class="more-option-text"
+                  ><span class="more-option-label">Reset faces</span
+                  ><span class="more-option-hint">Back to their spots and size</span></span
+                >
+              </button>
+            </div>
+            <div class="more-group" role="group" aria-labelledby="more-h-clips">
+              <div id="more-h-clips" class="more-group-label">Clips</div>
+              <button
+                id="toolbar-clips-toggle"
+                class="more-option more-toggle"
+                role="menuitemcheckbox"
+                aria-checked="true"
+                hidden
+              >
+                <span class="more-option-text"
+                  ><span class="more-option-label">Record clips here</span
+                  ><span class="more-option-hint">Keeps the last 20 seconds ready</span></span
+                ><span class="more-switch" aria-hidden="true"></span>
+              </button>
+              <button
+                id="toolbar-clips-me"
+                class="more-option more-toggle"
+                role="menuitemcheckbox"
+                aria-checked="true"
+                hidden
+              >
+                <span class="more-option-text"
+                  ><span class="more-option-label">Include me in clips</span
+                  ><span class="more-option-hint">Your camera and voice</span></span
+                ><span class="more-switch" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div id="more-help" class="more-group" role="group" aria-labelledby="more-h-help">
+              <div id="more-h-help" class="more-group-label">Help</div>
+              <button id="toolbar-guides-more" class="more-option" role="menuitem" data-guide="">
+                <span class="more-option-text"
+                  ><span class="more-option-label">Guides</span
+                  ><span class="more-option-hint">Controls, lag, inviting friends</span></span
+                >
+              </button>
+              <!-- Phones: the toolbar has no room for Controller/Keys, so it lives here. -->
+              <button id="toolbar-controls-more" class="more-option" role="menuitem" hidden>
+                <span class="more-option-text"><span class="more-option-label">Keys</span></span>
+              </button>
+              <button id="toolbar-info" class="more-option more-toggle" role="menuitemcheckbox" aria-checked="false">
+                <span class="more-option-text"
+                  ><span class="more-option-label">Connection info</span
+                  ><span class="more-option-hint">Ping and delay, top left</span></span
+                ><span class="more-switch" aria-hidden="true"></span>
+              </button>
+              <!-- feedback.js adds Feedback here. -->
+            </div>
+            <div class="more-group" role="group" aria-labelledby="more-h-privacy">
+              <div id="more-h-privacy" class="more-group-label">Privacy</div>
+              <button
+                id="toolbar-diagnostic-images"
+                class="more-option more-toggle"
+                role="menuitemcheckbox"
+                aria-checked="false"
+              >
+                <span class="more-option-text"
+                  ><span class="more-option-label">Diagnostic images</span
+                  ><span id="toolbar-diagnostic-images-hint" class="more-option-hint"
+                    >Screenshots that help us fix bugs</span
+                  ></span
+                ><span class="more-switch" aria-hidden="true"></span>
+              </button>
+              <a href="/privacy" target="_blank" rel="noopener" class="more-option" role="menuitem"
+                ><span class="more-option-text"><span class="more-option-label">Privacy notice</span></span
+                ><span class="more-option-out" aria-hidden="true">&#x2197;</span></a
+              >
+            </div>
+          </div>
+          <button id="toolbar-logs" class="more-option" role="menuitem" style="display: none">Dump Logs</button>
+          <button id="toolbar-end" class="more-option more-end" role="menuitem" style="display: none">
+            End game for everyone
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- In-game remap overlay -->
+    <div id="ingame-remap" class="hidden">
+      <div class="ingame-remap-card">
+        <div id="ingame-remap-prompt"></div>
+        <div id="ingame-remap-progress"></div>
+        <div class="ingame-remap-buttons">
+          <button id="ingame-remap-back" class="small-btn" disabled>Back</button>
+          <button id="ingame-remap-skip" class="small-btn">Skip</button>
+          <button id="ingame-remap-cancel" class="small-btn">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leave, from the in-game toolbar: asks first (play.js confirmLeave). -->
+    <dialog
+      id="leave-confirm"
+      class="leave-confirm"
+      aria-labelledby="leave-confirm-title"
+      aria-describedby="leave-confirm-body"
+    >
+      <div class="lc-card">
+        <h2 id="leave-confirm-title">Leave the game?</h2>
+        <p id="leave-confirm-body" class="lc-card-lead"></p>
+        <div class="leave-confirm-actions">
+          <button id="leave-confirm-stay" class="lc-btn primary" type="button" autofocus>Keep playing</button>
+          <button id="leave-confirm-go" class="lc-btn danger" type="button">Leave</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- In-game info overlay -->
+    <div id="info-overlay" class="hidden">
+      <div class="info-head-row">
+        <div id="info-header"></div>
+        <a
+          class="help-q"
+          href="/guides/lag"
+          data-guide="lag"
+          target="_blank"
+          rel="noopener"
+          aria-label="Help: lag and delay"
+          title="Lag and delay"
+          >?</a
+        >
+      </div>
+      <div id="info-stats"></div>
+      <div id="info-peers"></div>
+      <button
+        id="dump-logs-btn"
+        style="
+          margin-top: 8px;
+          padding: 4px 10px;
+          font-size: 13px;
+          cursor: pointer;
+          background: #444;
+          color: #ccc;
+          border: 1px solid #666;
+          border-radius: 4px;
+        "
+      >
+        Dump Logs
+      </button>
+    </div>
+
+    <!-- Gamepad connected indicator (mobile) -->
+    <div id="gamepad-indicator" class="hidden">Gamepad connected</div>
+
+    <!-- Tap-to-unmute banner for streaming guests on mobile -->
+    <div id="unmute-banner" class="hidden">Tap to unmute</div>
+
+    <!-- Reconnecting banner -->
+    <div id="reconnecting-banner" class="hidden">
+      <span class="spinner"></span>
+      <span id="reconnecting-text">Reconnecting to server&hellip;</span>
+    </div>
+
+    <div id="menu-wait-overlay" class="hidden" role="status" aria-live="polite">
+      <div id="menu-wait-title">Waiting on peer</div>
+      <div id="menu-wait-detail">The game is paused to stay in sync.</div>
+    </div>
+
+    <!-- Toast notifications, and the room's own news above them (lc-room.js) -->
+    <div id="toast-container"></div>
+
+    <!-- Error overlay -->
+    <div id="error-msg" class="hidden">
+      <div class="error-card"></div>
+    </div>
+
+    <!-- Default STUN ICE server until the room socket supplies TURN credentials -->
+    <script>
+      window._iceServers = [{ urls: 'stun:stun.cloudflare.com:3478' }];
+    </script>
+
+    <!-- Version-mismatch force-reload guard (must load first so stale
+         tabs are caught before app code initializes) -->
+    <script src="/static/version-guard.js"></script>
+    <!-- Native API reference management (must load before everything) -->
+    <script src="/static/api-sandbox.js"></script>
+    <!-- Smaller game canvas, no redraws of an unchanged picture (before the emulator) -->
+    <script src="/static/kn-present.js"></script>
+
+    <!-- Core redirector: overrides EJS_pathtodata for rollback mode -->
+    <script src="/static/core-redirector.js"></script>
+
+    <!-- EmulatorJS — ROM supplied by user drag-and-drop, loader injected by bootEmulator() -->
+    <div id="game"></div>
+
+    <!-- Branded loading overlay: the couch spins and gains opacity from
+         actual player readiness (play.js). game-brand.ts mounts the large
+         tips and makes the couch solid when play begins. -->
+    <div id="game-loading" class="hidden">
+      <div class="game-loading-content">
+        <div id="game-loading-couch" class="couch-mark game-loading-couch" aria-hidden="true">
+          <img src="/static/couch-fallback.webp" alt="" /><canvas hidden></canvas>
+        </div>
+        <span id="game-loading-text">Loading...</span>
+        <!-- Where you are and who's with you: the room's sign (loading-room.ts),
+             then the faces (faces.js). -->
+        <div id="game-loading-who" class="game-loading-who"></div>
+        <!-- The game never came up (play.js, 30 s after start): a way back out
+             through the room's door, which has a Rejoin button. -->
+        <div id="game-loading-stuck" class="game-loading-stuck" role="alert" hidden>
+          <p class="game-loading-stuck-title">The game didn't start</p>
+          <p class="game-loading-stuck-body" id="game-loading-stuck-body"></p>
+          <button id="game-loading-leave" class="lc-btn primary" type="button">Back to the room</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gesture prompt — shown for guests who need a click/tap before emulator starts -->
+    <div id="gesture-prompt" class="hidden">
+      <div class="gesture-prompt-content">
+        <div class="gesture-prompt-icon"></div>
+        <span class="gesture-prompt-text">Tap to enable game audio</span>
+      </div>
+    </div>
+
+    <script>
+      var EJS_player = '#game';
+      var EJS_core = 'n64';
+      var EJS_gameID = 'kaillera-next'; // placeholder — updated to ROM hash in play.js
+      var EJS_startOnLoaded = true; // auto-start: skip "press start" overlay (critical for mobile)
+      // EJS_gameUrl set by play.js when user drops a ROM file
+      var EJS_pathtodata = '/static/ejs/';
+      var EJS_defaultOptions = {
+        'mupen64plus-cpucore': 'cached_interpreter',
+      };
+      (function () {
+        window.__knInstallUnpackAlignmentShim = function () {
+          [window.WebGLRenderingContext, window.WebGL2RenderingContext].forEach(function (ctor) {
+            var proto = ctor && ctor.prototype;
+            if (!proto || proto.__knUnpackAlignmentPatched) return;
+            proto.__knUnpackAlignmentPatched = true;
+            ['texImage2D', 'texSubImage2D', 'compressedTexImage2D', 'compressedTexSubImage2D'].forEach(function (name) {
+              var original = proto[name];
+              if (typeof original !== 'function') return;
+              proto[name] = function () {
+                try {
+                  this.pixelStorei(this.UNPACK_ALIGNMENT, 1);
+                } catch (_) {}
+                return original.apply(this, arguments);
+              };
+            });
+          });
+        };
+        var params = new URLSearchParams(window.location.search || '');
+        var gfxProfile = params.get('kngfx');
+        if (gfxProfile === 'texrect') {
+          Object.assign(EJS_defaultOptions, {
+            'mupen64plus-EnableNativeResTexrects': 'Optimized',
+            'mupen64plus-EnableTexCoordBounds': 'True',
+            'mupen64plus-CorrectTexrectCoords': 'Force',
+          });
+        } else if (gfxProfile === 'texrect-unopt') {
+          Object.assign(EJS_defaultOptions, {
+            'mupen64plus-EnableNativeResTexrects': 'Unoptimized',
+            'mupen64plus-EnableTexCoordBounds': 'True',
+            'mupen64plus-CorrectTexrectCoords': 'Force',
+            'mupen64plus-BackgroundMode': 'Stripped',
+          });
+        } else if (gfxProfile === 'webgl1') {
+          window.EJS_forceLegacyCores = true;
+          EJS_defaultOptions.webgl2Enabled = 'disabled';
+        } else if (gfxProfile === 'angrylion') {
+          EJS_defaultOptions['mupen64plus-rdp-plugin'] = 'angrylion';
+        } else if (gfxProfile === 'parallel') {
+          EJS_defaultOptions['mupen64plus-rdp-plugin'] = 'parallel';
+        } else if (gfxProfile === 'unpack1') {
+          window.__knInstallUnpackAlignmentShim();
+        }
+      })();
+      // Sync EJS keyboard defaults with our DEFAULT_N64_KEYMAP (shared.js).
+      // This ensures the Emscripten SDL keyboard layer uses the same keys
+      // as our netplay input system, preventing EJS TFGH defaults from
+      // conflicting with our WASD analog mapping.
+      var EJS_defaultControls = {
+        0: {
+          0: { value: 'c', value2: 'BUTTON_2' }, // A
+          1: { value: 'x', value2: 'BUTTON_4' }, // B
+          3: { value: 'v', value2: 'START' }, // Start
+          4: { value: 'up arrow', value2: 'DPAD_UP' }, // D-Up
+          5: { value: 'down arrow', value2: 'DPAD_DOWN' }, // D-Down
+          6: { value: 'left arrow', value2: 'DPAD_LEFT' }, // D-Left
+          7: { value: 'right arrow', value2: 'DPAD_RIGHT' }, // D-Right
+          10: { value: 't', value2: 'LEFT_TOP_SHOULDER' }, // L
+          11: { value: 'y', value2: 'RIGHT_TOP_SHOULDER' }, // R
+          12: { value: 'z', value2: 'LEFT_BOTTOM_SHOULDER' }, // Z
+          16: { value: 'd', value2: 'LEFT_STICK_X:+1' }, // Stick Right
+          17: { value: 'a', value2: 'LEFT_STICK_X:-1' }, // Stick Left
+          18: { value: 's', value2: 'LEFT_STICK_Y:+1' }, // Stick Down
+          19: { value: 'w', value2: 'LEFT_STICK_Y:-1' }, // Stick Up
+          20: { value: 'j', value2: 'RIGHT_STICK_X:+1' }, // C-Left
+          21: { value: 'l', value2: 'RIGHT_STICK_X:-1' }, // C-Right
+          22: { value: 'k', value2: 'RIGHT_STICK_Y:+1' }, // C-Down
+          23: { value: 'i', value2: 'RIGHT_STICK_Y:-1' }, // C-Up
+          24: { value: '', value2: '' },
+          25: { value: '', value2: '' },
+          26: { value: '', value2: '' },
+        },
+        1: {},
+        2: {},
+        3: {},
+      };
+    </script>
+
+    <!-- Socket.IO (self-hosted for cross-origin isolation) -->
+    <script src="/static/socket.io.min.js"></script>
+
+    <!-- fflate — fast ZIP extraction for ROM .zip files -->
+    <script src="/static/vendor/fflate.min.js"></script>
+
+    <!-- Safe storage (in-memory fallback for privacy browsers) -->
+    <script src="/static/storage.js"></script>
+    <script src="/static/kn-capture.js"></script>
+
+    <!-- Centralized cross-module state -->
+    <script src="/static/kn-state.js"></script>
+
+    <!-- Gamepad manager (profiles, hot-plug, slot assignment) -->
+    <script src="/static/gamepad-manager.js"></script>
+
+    <!-- Switch 2 Pro Controller: WebUSB handshake that makes it appear as a gamepad -->
+    <script src="/static/switch2-usb.js"></script>
+
+    <!-- Shared netplay utilities (cheats, keymap, input tracking) -->
+    <script src="/static/shared.js"></script>
+
+    <!-- Virtual gamepad for mobile streaming guests -->
+    <script src="/static/virtual-gamepad.js"></script>
+
+    <!-- Netplay engines (both loaded so host can switch mode in the overlay) -->
+    <script src="/static/kn-audio.js"></script>
+    <script src="/static/kn-diagnostics.js"></script>
+    <script src="/static/kn-desync-detector.js"></script>
+    <script src="/static/kn-state-validator.js"></script>
+    <script src="/static/netplay-rollback.js"></script>
+    <script src="/static/netplay-lockstep.js"></script>
+    <script src="/static/netplay-streaming.js"></script>
+
+    <!-- The room's plan (free, 3-day pass, Clubhouse): what video chat, clips and the clock may do -->
+    <script src="/static/lc-plan.js"></script>
+    <!-- Video chat: its own mesh, separate from the game's connections -->
+    <script src="/static/voice.js"></script>
+    <script src="/static/faces.js"></script>
+    <script src="/static/vendor/qrcode.min.js"></script>
+    <script src="/static/clips-upload.js"></script>
+    <script src="/static/clips.js"></script>
+    <script src="/static/lc-room.js"></script>
+
+    <!-- Controller settings panel -->
+    <script src="/static/controller-settings.js"></script>
+
+    <!-- Play page controller -->
+    <script src="/static/crest.js"></script>
+    <script src="/static/dist/kn-core.js"></script>
+    <script src="/static/dist/keys-guide.js"></script>
+    <script src="/static/dist/guides.js"></script>
+    <script src="/lc-stats.js"></script>
+    <script src="/static/play.js"></script>
+    <script src="/static/feedback.js"></script>
+    <script src="/static/perf-hud.js"></script>
+  </body>
+</html>

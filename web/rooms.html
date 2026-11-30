@@ -1,0 +1,361 @@
+<!doctype html>
+<!-- One of your rooms, /rooms/<slug or xxxx-xxxx code>, and a new one,
+     /rooms/new (served by api/app.py, which adds the Clerk publishable key as
+     <meta name="n65-clerk">; /rooms itself redirects home, where your rooms
+     are listed). docs/rooms-spec.md: the room's invite link and, with
+     Clubhouse, its name, own link, friends-since year, colors and door code;
+     delete any room but the last. A free account sees its room's link, and
+     what Clubhouse would add. "Sessions here" is this room's sessions with
+     their clips. Guests never come here: they only need a room's link.
+     The header and footer are the signed-in pages' (static/lc-shell.js,
+     static/lc-app.css); logic in static/rooms.js. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your room · Long Couch</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0e1218" />
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <link rel="preload" href="/static/fonts/barlow-condensed-700-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/static/fonts/ibm-plex-sans-var-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/static/lc-app.css" />
+    <script src="/static/crest.js" defer></script>
+    <script src="/static/clip-kit.js" defer></script>
+    <script src="/static/clips-upload.js" defer></script>
+    <script src="/static/lc-account.js" defer></script>
+    <script src="/static/lc-enter.js" defer></script>
+    <script src="/static/lc-shell.js" defer></script>
+    <script src="/static/rooms.js" defer></script>
+    <link rel="stylesheet" href="/static/longcouch-brand.css" />
+    <script src="/static/longcouch-brand.min.js" defer></script>
+    <script src="/lc-stats.js" defer></script>
+  </head>
+  <body class="lc-app">
+    <div class="lc-page">
+      <header class="lc-top" id="lc-shell" data-shell="app" data-current="rooms"></header>
+
+      <main class="lc-main">
+        <a class="back" href="/">Your rooms</a>
+
+        <section id="view-loading">
+          <p class="lede" role="status">One sec…</p>
+        </section>
+
+        <section id="view-unset" hidden>
+          <h1>Your rooms</h1>
+          <p class="lede" id="unset-note">Sign-in isn't set up on this server yet.</p>
+          <div class="acts" id="unset-acts" hidden>
+            <button type="button" id="unset-retry">Try again</button>
+          </div>
+        </section>
+
+        <section id="view-signin" hidden>
+          <h1>Your rooms</h1>
+          <p class="lede">Sign in to see your rooms and change them. Your friends never need an account.</p>
+          <div class="signin-slot" id="signin"></div>
+        </section>
+
+        <section id="view-missing" hidden>
+          <h1>Not one of your rooms</h1>
+          <p class="lede">This room isn't on your account. It may have been deleted, or its link changed.</p>
+          <div class="acts"><a class="button" href="/">Your rooms</a></div>
+        </section>
+
+        <!-- One room: what it's called and where, then its settings and its nights. -->
+        <section id="view-room" hidden>
+          <div class="room-hero">
+            <div class="room-hero-crest" id="room-crest" aria-hidden="true"></div>
+            <div class="room-hero-words">
+              <h1 id="room-name"></h1>
+              <p class="room-hero-link">
+                <span class="ph-no-capture" id="room-link"></span><span class="pill" id="room-pill"></span>
+              </p>
+              <!-- The invite link to copy (LCShell.copyBox), as in the lobby. -->
+              <div class="room-hero-share" id="room-share" hidden>
+                <div id="room-share-box"></div>
+                <p class="hint" id="invite-hint"></p>
+              </div>
+              <!-- The way in, as big as home's, right under the link it goes with. -->
+              <div class="room-hero-acts" id="room-acts">
+                <button type="button" class="big" id="room-open">Go to your room</button>
+              </div>
+              <p class="note" id="room-note" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+          <!-- A free room has nothing to set: one line on what Clubhouse adds,
+               and the room's nights straight under it (no tabs). -->
+          <p class="hint room-free-line" id="room-free-line" hidden>
+            A name, a crest, your own link and a door code come with
+            <a href="/checkout?plan=clubhouse">Clubhouse</a
+            ><span id="room-free-extra">, with 4 players and no time limit</span>.
+          </p>
+          <h2 class="label room-free-nights" id="room-free-nights" hidden>Sessions here</h2>
+
+          <div class="lc-tabs" id="room-tabs" role="tablist" aria-label="This room">
+            <button
+              type="button"
+              class="lc-tab"
+              role="tab"
+              id="tab-settings"
+              data-tab="settings"
+              aria-controls="panel-settings"
+            >
+              Settings
+            </button>
+            <button
+              type="button"
+              class="lc-tab"
+              role="tab"
+              id="tab-nights"
+              data-tab="nights"
+              aria-controls="panel-nights"
+            >
+              Sessions here<span class="lc-tab-count" id="nights-count"></span>
+            </button>
+          </div>
+
+          <div class="lc-panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" tabindex="0">
+            <div class="cols">
+              <div class="col" id="col-main">
+                <!-- A lapsed Clubhouse room: how it comes back. -->
+                <section class="card" id="closed-card" aria-labelledby="closed-title" hidden>
+                  <h2 class="card-title" id="closed-title">Closed for now</h2>
+                  <p class="hint">
+                    It opens again, just as it was, when you're back on Clubhouse. Friends keep the same link.
+                  </p>
+                  <div class="acts"><a class="button" href="/checkout?plan=clubhouse">Clubhouse · $4.99/mo</a></div>
+                </section>
+
+                <!-- Clubhouse: the room's name, link, year and colors. -->
+                <form class="card" id="details" aria-labelledby="details-label" novalidate>
+                  <h2 class="label" id="details-label">Details</h2>
+                  <label class="field">
+                    <span>Room name</span>
+                    <input type="text" name="name" maxlength="40" autocomplete="off" />
+                  </label>
+                  <label class="field">
+                    <span>Link <span class="optional">(optional)</span></span>
+                    <span class="address">
+                      <span class="prefix" data-host></span>
+                      <input
+                        type="text"
+                        name="slug"
+                        maxlength="32"
+                        autocomplete="off"
+                        autocapitalize="none"
+                        spellcheck="false"
+                      />
+                    </span>
+                  </label>
+                  <p class="hint" id="short-link"></p>
+                  <div class="field-pair">
+                    <label class="field">
+                      <span>Crest letters <span class="optional">(optional)</span></span>
+                      <input
+                        type="text"
+                        name="initials"
+                        maxlength="3"
+                        autocomplete="off"
+                        autocapitalize="characters"
+                        spellcheck="false"
+                        class="crest-letters"
+                        aria-describedby="details-letters-hint"
+                      />
+                    </label>
+                    <label class="field">
+                      <span>Established <span class="optional">(optional)</span></span>
+                      <input type="number" name="est_year" min="1950" step="1" inputmode="numeric" placeholder="Year" />
+                    </label>
+                  </div>
+                  <p class="hint" id="details-letters-hint" data-letters-hint></p>
+                  <div class="field-pair">
+                    <div class="field">
+                      <span>Colors</span>
+                      <div class="colors">
+                        <label class="swatch"
+                          ><i></i><code></code><input type="color" name="color1" aria-label="Main color"
+                        /></label>
+                        <label class="swatch"
+                          ><i></i><code></code><input type="color" name="color2" aria-label="Trim color"
+                        /></label>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- Changing a link people already have asks once first. -->
+                  <div class="confirm" id="details-confirm" hidden>
+                    <p id="details-confirm-text"></p>
+                    <div class="acts">
+                      <button type="button" id="details-confirm-yes">Yes, change the link</button>
+                      <button type="button" class="ghost" id="details-confirm-no">Never mind</button>
+                    </div>
+                  </div>
+                  <p class="note" data-note role="status" aria-live="polite"></p>
+                  <div class="acts" id="details-acts">
+                    <button type="submit">Save changes</button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="col" id="col-side">
+                <section class="card" id="door-card" aria-labelledby="door-label">
+                  <h2 class="label" id="door-label">Door code</h2>
+                  <p class="code ph-no-capture" id="door-code"></p>
+                  <p class="hint" id="door-hint"></p>
+                  <div class="acts" id="door-acts"></div>
+                  <!-- A change that stops the links already sent asks once, in plain words. -->
+                  <div class="confirm" id="door-confirm" hidden>
+                    <p id="door-confirm-text"></p>
+                    <div class="acts">
+                      <button type="button" id="door-confirm-yes"></button>
+                      <button type="button" class="ghost" id="door-confirm-no">Never mind</button>
+                    </div>
+                  </div>
+                  <form id="door-form" hidden novalidate>
+                    <label class="field">
+                      <span>Your own code</span>
+                      <input
+                        type="text"
+                        name="code"
+                        maxlength="7"
+                        autocomplete="off"
+                        autocapitalize="characters"
+                        spellcheck="false"
+                      />
+                    </label>
+                    <p class="hint">
+                      4 to 6 letters and numbers, without 0, O, 1 or I. Invite links you've already sent stop working.
+                    </p>
+                    <div class="acts">
+                      <button type="submit">Save code</button>
+                      <button type="button" class="ghost" id="door-cancel">Cancel</button>
+                    </div>
+                  </form>
+                  <p class="note" id="door-note" role="status" aria-live="polite"></p>
+                </section>
+
+                <!-- A free account: what Clubhouse adds to a room, and one button. -->
+                <section class="card" id="locked" aria-labelledby="locked-label" hidden>
+                  <h2 class="label" id="locked-label">Make it yours</h2>
+                  <ul class="locked-list">
+                    <li><span>Room name</span><span>Comes with Clubhouse</span></li>
+                    <li>
+                      <span>Your own link, like <span id="locked-host"></span>tuesday</span
+                      ><span>Comes with Clubhouse</span>
+                    </li>
+                    <li><span>Established</span><span>Comes with Clubhouse</span></li>
+                    <li><span>Crest and colors</span><span>Comes with Clubhouse</span></li>
+                    <li><span>Door code</span><span>Comes with Clubhouse</span></li>
+                    <li><span>More rooms, one for each group of friends</span><span>Up to 5</span></li>
+                  </ul>
+                  <p class="hint">Clubhouse also gives every room 4 players and no time limit.</p>
+                  <div class="acts">
+                    <a class="button" href="/checkout?plan=clubhouse">Clubhouse · $4.99/mo</a>
+                  </div>
+                </section>
+
+                <section class="card" id="delete-card" aria-label="Delete this room" hidden>
+                  <div class="acts flush" id="delete-acts">
+                    <button type="button" class="ghost danger" id="delete">Delete this room</button>
+                  </div>
+                  <div id="delete-confirm" hidden>
+                    <p class="hint flush" id="delete-text"></p>
+                    <div class="acts">
+                      <button type="button" id="delete-yes">Yes, delete it</button>
+                      <button type="button" class="ghost" id="delete-no">Keep it</button>
+                    </div>
+                  </div>
+                  <p class="note" id="delete-note" role="status" aria-live="polite"></p>
+                </section>
+              </div>
+            </div>
+          </div>
+
+          <!-- This room's sessions, newest first, each with its clips. -->
+          <div class="lc-panel" role="tabpanel" id="panel-nights" aria-labelledby="tab-nights" tabindex="0" hidden>
+            <div id="nights" aria-busy="true">
+              <p class="empty-line" role="status">One sec…</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- /rooms/new: another room (Clubhouse, under the limit). -->
+        <section id="view-create" hidden aria-labelledby="create-title">
+          <h1 id="create-title">New room</h1>
+          <p class="lede" id="create-lede">Another group of friends? Give them a room of their own.</p>
+          <div class="cols below" id="create-cols">
+            <form class="card" id="create-form" novalidate>
+              <label class="field">
+                <span>Room name</span>
+                <input type="text" name="name" maxlength="40" autocomplete="off" required />
+              </label>
+              <label class="field">
+                <span>Link <span class="optional">(optional)</span></span>
+                <span class="address">
+                  <span class="prefix" data-host></span>
+                  <input
+                    type="text"
+                    name="slug"
+                    maxlength="32"
+                    autocomplete="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                  />
+                </span>
+              </label>
+              <div class="field-pair">
+                <label class="field">
+                  <span>Crest letters <span class="optional">(optional)</span></span>
+                  <input
+                    type="text"
+                    name="initials"
+                    maxlength="3"
+                    autocomplete="off"
+                    autocapitalize="characters"
+                    spellcheck="false"
+                    class="crest-letters"
+                    aria-describedby="create-letters-hint"
+                  />
+                </label>
+                <label class="field">
+                  <span>Established <span class="optional">(optional)</span></span>
+                  <input type="number" name="est_year" min="1950" step="1" inputmode="numeric" placeholder="Year" />
+                </label>
+              </div>
+              <p class="hint" id="create-letters-hint" data-letters-hint></p>
+              <div class="field-pair">
+                <div class="field">
+                  <span>Colors</span>
+                  <div class="colors">
+                    <label class="swatch"
+                      ><i></i><code></code><input type="color" name="color1" aria-label="Main color"
+                    /></label>
+                    <label class="swatch"
+                      ><i></i><code></code><input type="color" name="color2" aria-label="Trim color"
+                    /></label>
+                  </div>
+                </div>
+              </div>
+              <p class="note" data-note role="status" aria-live="polite"></p>
+              <div class="acts">
+                <button type="submit" class="big">Make the room</button>
+                <a class="button ghost" href="/">Cancel</a>
+              </div>
+            </form>
+            <div class="card create-crest" aria-hidden="true">
+              <div id="create-crest"></div>
+              <p class="hint">The room's crest, from its name, year and colors.</p>
+            </div>
+          </div>
+          <!-- Not on Clubhouse, or already at the limit: why, and what to do. -->
+          <section class="card below slim" id="create-no" hidden>
+            <p class="hint flush" id="create-no-text"></p>
+            <div class="acts" id="create-no-acts"></div>
+          </section>
+        </section>
+      </main>
+
+      <footer class="lc-foot" id="lc-foot"></footer>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,224 @@
+/* Room entry (/r/<code>, /<slug>): a guest's "can you get in?" notices
+   and the Join screen (who invited you, what's playing, your name). Tokens
+   come from room.html; gate/join.js and gate/host.js fill these in. */
+
+[hidden] {
+  display: none !important;
+}
+
+/* If connecting takes a moment, the clock sits up top; give it some air. */
+.status {
+  margin: 18px 0 0;
+}
+
+.fine {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.field {
+  display: block;
+  margin-top: 22px;
+}
+.field-label {
+  display: block;
+  margin-bottom: 8px;
+  font: 600 14px/1 var(--display);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.field input[type='text'] {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--text);
+  font:
+    400 17px/1.2 'IBM Plex Sans',
+    system-ui,
+    sans-serif;
+}
+.field input[type='text']::placeholder {
+  color: var(--muted);
+  opacity: 0.7;
+}
+.field input[type='text']:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+.field input[type='text']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+a.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+}
+a.button:hover {
+  filter: brightness(1.08);
+}
+a.button.ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-weight: 400;
+}
+a.button.ghost:hover {
+  border-color: var(--muted);
+  filter: none;
+}
+
+/* ── Notices: one short answer, one or two buttons ─────────────────────── */
+
+.notice,
+.join {
+  margin-top: 28px;
+  padding: 26px 22px 22px;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.notice {
+  text-align: center;
+}
+.notice-title,
+.join-title {
+  margin: 0;
+  font: 700 32px/1.05 var(--display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.notice-body,
+.notice-more {
+  margin: 12px auto 0;
+  max-width: 46ch;
+  text-wrap: pretty;
+}
+.notice-more {
+  margin-top: 6px;
+  color: var(--muted);
+}
+.notice-name {
+  max-width: 300px;
+  margin: 20px auto 0;
+  text-align: left;
+}
+.notice-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+.notice-acts:empty {
+  display: none;
+}
+.notice-note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.notice-note:empty {
+  display: none;
+}
+
+/* ── Guest: Join ───────────────────────────────────────────────────────── */
+
+.join-title {
+  text-align: center;
+}
+/* The host isn't here yet: said once, under the title. */
+.join-away {
+  margin: 10px auto 0;
+  max-width: 40ch;
+  text-align: center;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.now {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+.now .section-label {
+  margin: 0;
+}
+.now-game {
+  margin: 8px 0 0;
+  font: 700 26px/1.1 var(--display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.now .fine {
+  overflow-wrap: anywhere;
+}
+.now .fine:empty {
+  display: none;
+}
+
+/* Your own copy: a short heads-up when this browser doesn't have it. */
+.copy-note {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--p3) 40%, transparent);
+  background: color-mix(in srgb, var(--p3) 8%, transparent);
+  border-radius: var(--radius);
+  font-size: 14px;
+  text-wrap: pretty;
+}
+.copy-more {
+  white-space: nowrap;
+  color: var(--accent);
+}
+.copy-note[data-tone='ok'] {
+  border-color: color-mix(in srgb, var(--p4) 40%, transparent);
+  background: color-mix(in srgb, var(--p4) 8%, transparent);
+}
+
+/* Under the button: a free room's time. */
+.free-note {
+  text-align: center;
+}
+
+.legal {
+  margin-top: 40px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+.legal a {
+  color: inherit;
+}
+.legal a:hover {
+  color: var(--text);
+}
+
+@media (max-width: 400px) {
+  .notice-title,
+  .join-title {
+    font-size: 28px;
+  }
+  .notice,
+  .join {
+    padding: 22px 16px 18px;
+  }
+}

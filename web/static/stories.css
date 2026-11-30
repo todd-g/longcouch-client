@@ -1,0 +1,282 @@
+/* stories.css — the stories, /stories and /stories/<slug>
+   (scripts/build-stories.mjs). On top of couch.css and guides.css, whose
+   tokens, top bar and footer they share (.gd); .st is the stories' own:
+   one calm column at a reading measure, with a bigger headline. */
+
+main.st-main {
+  flex: 1;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 64px 24px 88px;
+  box-sizing: border-box;
+}
+
+.st-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 16px;
+  color: var(--gd-accent);
+  font: 600 15px/1 var(--gd-display);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.st-eyebrow a {
+  color: var(--gd-muted);
+  text-decoration: none;
+}
+.st-eyebrow a:hover {
+  color: var(--gd-text);
+}
+/* The story's prop (one of the couch's, drawn alone), over the headline. */
+.st-prop {
+  display: block;
+  width: 120px;
+  height: 96px;
+  margin: 0 0 20px -8px;
+}
+.gd .st-head h1 {
+  font-size: 64px;
+  line-height: 0.94;
+  text-align: left;
+  text-wrap: balance;
+  overflow-wrap: normal;
+}
+
+/* Our take. */
+.st-take {
+  margin-top: 32px;
+  font-size: 19px;
+  line-height: 1.65;
+}
+.st-take p {
+  margin: 0 0 16px;
+}
+.st-take > :last-child {
+  margin-bottom: 0;
+}
+.st-take a,
+.st-more a,
+.st-next a {
+  color: var(--gd-accent);
+  text-underline-offset: 2px;
+}
+
+.st-label {
+  margin: 0 0 12px;
+  color: var(--gd-muted);
+  font: 600 15px/1 var(--gd-display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Read it: the one link to whoever told it best. The long couch
+   (.lc-rule, guides.css) sits between the take and it. */
+.st-story > .lc-rule {
+  margin-top: 44px;
+}
+.st-read {
+  margin-top: 28px;
+}
+a.st-read-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  border: 1px solid var(--gd-line);
+  border-radius: 8px;
+  background: var(--gd-bg2);
+  color: var(--gd-text);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-decoration: none;
+}
+a.st-read-link:hover {
+  border-color: var(--gd-accent);
+}
+a.st-read-link:focus-visible {
+  outline: 2px solid var(--gd-accent);
+  outline-offset: 2px;
+}
+.st-read-go {
+  flex: none;
+  color: var(--gd-accent);
+  font-size: 22px;
+  line-height: 1;
+}
+.st-more {
+  margin: 14px 0 0;
+  color: var(--gd-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Play it tonight. */
+.st-play {
+  margin-top: 44px;
+  padding: 26px 28px 28px;
+  border: 1px solid var(--gd-line);
+  border-top: 3px solid var(--gd-ok);
+  border-radius: 8px;
+  background: var(--gd-bg2);
+}
+.st-play h2 {
+  margin: 0;
+  font: 700 28px/1.05 var(--gd-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-align: left;
+}
+.st-play-line {
+  margin: 10px 0 0;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.st-play-about {
+  margin: 8px 0 0;
+  color: var(--gd-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+/* The message Copy for the group chat copies, drawn as a text bubble. */
+.st-chat {
+  width: fit-content;
+  max-width: 46ch;
+  margin: 18px 0 20px;
+  padding: 10px 14px;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--gd-bg3);
+  color: var(--gd-text);
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.st-chat-url {
+  display: block;
+  margin-top: 6px;
+  color: var(--gd-muted);
+  font-size: 13px;
+}
+.st-play-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.st-play-go button[data-copied] {
+  border-color: var(--gd-ok);
+  color: var(--gd-ok);
+}
+
+/* The couch at its usual length ends the story. */
+.st-end {
+  margin-top: 40px;
+}
+
+/* More stories from the same game. */
+.st-next {
+  margin-top: 56px;
+}
+.st-next ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.st-next li + li {
+  margin-top: 8px;
+}
+.st-next li a {
+  font-size: 17px;
+  line-height: 1.4;
+}
+.st-next p {
+  margin: 20px 0 0;
+}
+.st-all::before {
+  content: '‹ ';
+}
+
+/* ── The index, /stories ──────────────────────────────────────────────── */
+
+.st-index .st-head .gd-lede {
+  margin-top: 16px;
+  font-size: 19px;
+}
+.gd.st-index .st-head h1 {
+  font-size: 68px;
+}
+.st-main > .lc-rule {
+  margin-top: 44px;
+}
+.st-games {
+  margin-top: 40px;
+}
+.st-game + .st-game {
+  margin-top: 40px;
+}
+.st-game h2 {
+  margin: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--gd-line);
+  color: var(--gd-accent);
+  font: 600 16px/1 var(--gd-display);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-align: left;
+}
+.st-game ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.st-game li a {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--gd-line);
+  color: var(--gd-text);
+  text-decoration: none;
+}
+.st-item-title {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.st-item-title::after {
+  color: var(--gd-muted);
+  content: ' ›';
+}
+.st-item-say {
+  color: var(--gd-muted);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.st-game li a:hover .st-item-title {
+  color: var(--gd-accent);
+}
+
+/* ── Narrower screens ─────────────────────────────────────────────────── */
+
+@media (max-width: 760px) {
+  main.st-main {
+    padding: 36px 16px 56px;
+  }
+  .gd .st-head h1,
+  .gd.st-index .st-head h1 {
+    font-size: 44px;
+  }
+  .st-take {
+    margin-top: 24px;
+    font-size: 18px;
+  }
+  .st-play {
+    padding: 22px 18px 22px;
+  }
+  .st-item-title {
+    font-size: 18px;
+  }
+}

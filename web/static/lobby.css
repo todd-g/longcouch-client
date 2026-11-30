@@ -1,0 +1,2878 @@
+/* The pre-game lobby (play.html #overlay); loads after play.css.
+   Desktop first: a full-width room, not a phone card. The game runs across
+   the top. Player tiles fill the left (their face,
+   name, and whether they're set); the right gets you ready to play. The bar
+   at the bottom says who the room is waiting on and holds Start. Under 980px
+   the columns stack. */
+:root {
+  --lobby-raise: #1b2330;
+  --lobby-ok: #5fd27a;
+  --lobby-todo: #f2c84b;
+  --lobby-warn: #ff8a7a;
+  --lobby-radius: 10px;
+  --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E");
+  --icon-dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='5'/%3E%3C/svg%3E");
+  --icon-pad: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 7h10a5 5 0 0 1 4.9 6l-.8 4a2.6 2.6 0 0 1-4.6 1.1L14.8 16H9.2l-1.7 2.1A2.6 2.6 0 0 1 2.9 17l-.8-4A5 5 0 0 1 7 7zm0 3v1.5H5.5v1.5H7v1.5h1.5V13H10v-1.5H8.5V10H7zm9.5 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm-2 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z'/%3E%3C/svg%3E");
+  --icon-keys: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 6h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm2 3v2h2V9H5zm3 0v2h2V9H8zm3 0v2h2V9h-2zm3 0v2h2V9h-2zm3 0v2h2V9h-2zM5 12v2h2v-2H5zm12 0v2h2v-2h-2zM8 15v1h8v-1H8zm0-3v2h8v-2H8z'/%3E%3C/svg%3E");
+  --icon-phone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 3v13h10V5H7zm5 14.5a1 1 0 1 0 0 .01z'/%3E%3C/svg%3E");
+  --icon-file: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5L13 3.5z'/%3E%3C/svg%3E");
+  --icon-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z'/%3E%3C/svg%3E");
+  --icon-spark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0c.8 7.2 4.8 11.2 12 12-7.2.8-11.2 4.8-12 12-.8-7.2-4.8-11.2-12-12 7.2-.8 11.2-4.8 12-12z'/%3E%3C/svg%3E");
+  --icon-leave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.956.956 0 0 1 0-1.36C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.72c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z'/%3E%3C/svg%3E");
+}
+
+/* Words for screen readers only (a tile's "Game loaded", a quiet button's name). */
+#overlay .sr-only,
+#overlay .vc-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The overlay: the whole screen, scrolling on its own. */
+#overlay {
+  --muted: #9aa4b4;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  overflow-x: hidden; /* the full-bleed start bar's 100vw */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background:
+    radial-gradient(60% 40% at 30% 0%, rgba(90, 168, 255, 0.07), transparent 70%),
+    radial-gradient(70% 50% at 50% 0%, #121a26, var(--bg) 70%);
+  font-family: var(--font-body);
+  color: var(--text);
+}
+#overlay.hidden {
+  display: none;
+}
+.overlay-card.lobby {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: 1400px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 18px 32px 0;
+}
+#overlay input[type='checkbox'] {
+  accent-color: var(--accent);
+}
+
+/* Quiet headings for setup and game information. */
+.panel-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Header: brand, the room, then Guides / Invite / Leave. No rule under it:
+   the light game band right below does that job. */
+.lobby-head {
+  display: flex;
+  align-items: center;
+  gap: 12px 20px;
+  flex-wrap: nowrap;
+  margin: 0;
+  padding: 0;
+  border-bottom: 0;
+}
+.lobby-couch.lc-lockup {
+  --lc-max-h: 24px;
+  flex: none;
+}
+.lobby-couch:not(.lc-lockup) {
+  display: none;
+}
+/* The page's one h1 (the room's name or sign), sized as the h2 it was. */
+:where(h1).lobby-room,
+:where(h1).room-sign {
+  font-size: 1.5em;
+}
+.lobby-room {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding-left: 20px;
+  border-left: 1px solid var(--line);
+  font-family: var(--font-display);
+  text-transform: uppercase;
+}
+.lobby-room .room-label {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+.lobby-room #room-display {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* A Clubhouse room's sign in place of the plain name (play.js renderLobbyRoom):
+   its crest, then its name and Established year, set like the name above.
+   The room's colors stay inside the crest. */
+.lobby-room[hidden],
+.room-sign[hidden] {
+  display: none;
+}
+.room-sign {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding-left: 20px;
+  border-left: 1px solid var(--line);
+  font-family: var(--font-display);
+  text-transform: uppercase;
+}
+.room-sign svg {
+  flex: none;
+  display: block;
+}
+.room-sign-text {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+.room-sign-name {
+  min-width: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.room-sign-est {
+  flex: none;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.lobby-head .card-header-acts {
+  gap: 10px;
+}
+.lobby .copy-btn,
+#leave-btn {
+  min-height: 40px !important;
+  padding: 8px 16px !important;
+  font-size: 14px !important;
+  font-weight: 500;
+  border-radius: 6px;
+}
+.lobby .quiet-btn,
+#leave-btn {
+  background: transparent !important;
+  color: var(--text) !important;
+  border: 1px solid var(--line);
+}
+.lobby .quiet-btn:hover,
+#leave-btn:hover {
+  background: var(--lobby-raise) !important;
+}
+#leave-btn {
+  color: #ffb4a8 !important;
+}
+#leave-btn:hover {
+  background: color-mix(in srgb, var(--p1) 16%, transparent) !important;
+}
+.lobby .invite-btn {
+  background: transparent !important;
+  color: var(--accent) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  font-weight: 600;
+}
+.lobby .invite-btn:hover {
+  background: color-mix(in srgb, var(--accent) 12%, transparent) !important;
+}
+/* The lockup already carries the couch: no second couch in a room's header. */
+.lobby-head .crew-mark {
+  display: none !important;
+}
+
+/* We're playing: a band across the room, above both columns. The game
+   on the left; the exact file everyone needs, and what to do about it, on the
+   right (play.js renderNowPlaying). Reversed: dark ink on the wordmark's
+   cream, so the game stands out and the header ends where it starts. The
+   band redefines the room's tokens for everything inside it (all AA on the
+   cream: ink 15.7:1, muted 6.2:1, ok 4.9:1, warn 5.6:1, accent 5.4:1). */
+.lobby > .now-playing {
+  --np-paper: #f3ead6;
+  --np-ink: #0e1218;
+  --text: var(--np-ink);
+  --muted: #5c5446;
+  --line: #d6c8aa;
+  --bg: #fbf7ee;
+  --accent: #1f5fa8;
+  --lobby-ok: #17733a;
+  --lobby-warn: #a8321f;
+  color: var(--text);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'label file'
+    'title file'
+    'title status';
+  align-items: center;
+  row-gap: 0;
+  column-gap: 40px;
+  margin: 0;
+  padding: 12px 18px 12px 22px;
+  border: 0;
+  border-radius: var(--lobby-radius);
+  background: radial-gradient(120% 180% at 0% 0%, #f8f1e2, transparent 60%), var(--np-paper);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+/* Copy: a dark button on the cream, like the title. */
+.lobby > .now-playing .game-file-copy {
+  border: 0;
+  background: var(--np-ink) !important;
+  color: var(--np-paper) !important;
+}
+.lobby > .now-playing .game-file-copy:hover {
+  background: #2a3240 !important;
+}
+.lobby > .now-playing[data-empty='1'] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'label' 'title' 'status';
+}
+.lobby > .now-playing .now-playing-label {
+  grid-area: label;
+  margin: 0;
+}
+.now-playing-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.lobby > .now-playing .now-playing-title {
+  grid-area: title;
+  align-self: start;
+  font-size: 36px;
+  line-height: 1.05;
+}
+.lobby > .now-playing[data-empty='1'] .now-playing-title {
+  font-size: 26px;
+  color: var(--muted);
+}
+.now-playing-detail {
+  font-size: 14px;
+  color: var(--muted);
+}
+.now-playing-detail:empty {
+  display: none;
+}
+.lobby > .now-playing .now-playing-detail {
+  display: none;
+}
+
+/* The exact file: "Filename (12 MB)" over its name, and a Copy button. */
+.game-file {
+  display: grid;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+}
+.lobby > .now-playing .game-file {
+  grid-area: file;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 12px;
+  margin: 0;
+  padding: 8px 8px 8px 14px;
+}
+.game-file[hidden] {
+  display: none;
+}
+.game-file-label {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.game-file-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 17px;
+  line-height: 1.35;
+  color: var(--text);
+  user-select: all;
+}
+.game-file-copy {
+  min-height: 36px !important;
+  padding: 6px 12px !important;
+  font-size: 13px !important;
+  border-radius: 6px;
+}
+.game-file-size:not(:empty)::before {
+  content: ' (';
+}
+.game-file-size:not(:empty)::after {
+  content: ')';
+}
+.lobby > .now-playing .game-file-label {
+  grid-column: 1;
+  grid-row: 1;
+  white-space: nowrap;
+}
+.lobby > .now-playing .game-file-name {
+  grid-column: 1;
+  grid-row: 2;
+}
+.lobby > .now-playing .game-file-copy {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+/* Under the file: whether you have it. */
+.now-playing-status {
+  color: var(--text);
+}
+.now-playing-status:empty {
+  display: none;
+}
+.lobby > .now-playing .now-playing-status {
+  grid-area: status;
+  align-self: start;
+  margin: 6px 0 0 2px;
+  font-size: 14px;
+}
+.now-playing[data-tone='ok'] .now-playing-status {
+  color: var(--lobby-ok);
+}
+.now-playing[data-tone='ok'] .now-playing-status::before {
+  content: '\2713  ';
+}
+.now-playing[data-tone='warn'] .now-playing-status {
+  color: var(--lobby-warn);
+}
+/* You have it: the exact file steps back (still there to copy for a friend),
+   and nothing else is said. */
+.lobby > .now-playing[data-tone='ok'] {
+  grid-template-areas:
+    'label file'
+    'title file';
+}
+.lobby > .now-playing[data-tone='ok'] .game-file {
+  justify-self: end;
+  gap: 4px 10px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+}
+.lobby > .now-playing[data-tone='ok'] .game-file-label {
+  font-size: 11px;
+}
+.lobby > .now-playing[data-tone='ok'] .game-file-name {
+  font-size: 14px;
+  color: var(--muted);
+}
+.lobby > .now-playing[data-tone='ok'] .game-file-copy {
+  min-height: 30px !important;
+  padding: 4px 10px !important;
+  background: transparent !important;
+  border: 1px solid #b9a987 !important;
+  color: var(--muted) !important;
+}
+.lobby > .now-playing[data-tone='ok'] .game-file-copy:hover {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+}
+
+/* The two columns: who's here on the left, getting ready on the right. */
+.lobby-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 420px);
+  gap: 24px 28px;
+  align-items: start;
+  flex: 1 0 auto;
+}
+.lobby-couch-panel {
+  min-width: 0;
+}
+.lobby-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.lobby-side .card-section {
+  margin: 0;
+  padding: 14px 18px 16px;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: var(--lobby-radius);
+}
+
+/* Snaps: tonight's winner's photobooth prints in a row (play.js renderSnaps),
+   each a little crooked, like prints on a table. Newest on the left; a click
+   opens it big (#snap-view, play.css). Hidden until the first. */
+.snaps-card {
+  margin-top: 14px;
+  padding: 14px 18px 16px;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: var(--lobby-radius);
+}
+.snaps-card[hidden] {
+  display: none;
+}
+.snaps-count {
+  color: var(--muted);
+  font: 700 14px/1 var(--font-display);
+  letter-spacing: 0.06em;
+}
+/* Results (beta): who placed where in tonight's games (play.js renderResults).
+   The latest one in full (results.css, shared with the sessions pages); the
+   rest of tonight as short lines under it. Hidden until there's a result. */
+.results-card {
+  container-type: inline-size;
+  margin-top: 14px;
+  padding: 14px 18px 16px;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: var(--lobby-radius);
+}
+.results-card[hidden] {
+  display: none;
+}
+.results-latest {
+  margin-top: 10px;
+}
+.results-earlier {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+/* Under the room there's width: the latest on the left, the rest of tonight beside it. */
+@container (min-width: 640px) {
+  .results-card > .results-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 0 24px;
+    align-items: start;
+  }
+  .results-card .results-earlier {
+    margin-top: 10px;
+    padding: 0 0 0 24px;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+}
+.results-earlier[hidden] {
+  display: none;
+}
+.results-earlier-title {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.results-earlier-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.results-earlier-item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.results-time {
+  flex: none;
+  min-width: 4.6em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+/* One line each: when it doesn't fit, the game gives way first, then a long result. */
+.results-earlier-what,
+.results-earlier-brief {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.results-earlier-what {
+  color: #c9d2de;
+}
+.results-earlier-brief {
+  flex: none;
+  max-width: 55%;
+  margin-left: auto;
+  color: var(--text);
+}
+
+/* A tile per player, two across. */
+#player-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.player-slot {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: var(--lobby-radius);
+  font-size: 15px;
+}
+.player-slot.is-self .seat-info {
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg2));
+  box-shadow: inset 0 3px 0 var(--accent);
+}
+/* CouchBots (web/src/room-bots.ts), on the host's page. A CouchBot's place
+   wears its player's colour: the P tag, the edge, and its face in a ring of it
+   (the eyes and brow say the level, not the colour). The name's bars, the
+   picker and the words stay in the text colour. couchbots.css draws the marks
+   and the picker; this places them. */
+.player-slot.is-bot[data-slot='1'] {
+  --seat: var(--p2);
+}
+.player-slot.is-bot[data-slot='2'] {
+  --seat: var(--p3);
+}
+.player-slot.is-bot[data-slot='3'] {
+  --seat: var(--p4);
+}
+.player-slot.is-bot {
+  border-color: color-mix(in srgb, var(--seat) 45%, var(--line));
+}
+.player-slot.is-bot .slot-num {
+  background: var(--seat);
+  color: #061020;
+}
+/* The face over the picker. The face gives way when the tile is short. */
+.player-slot.is-bot .seat-view {
+  grid-template-rows: minmax(0, 1fr) auto;
+  row-gap: 10px;
+  padding: 12px 14px;
+}
+.player-slot.is-bot .seat-initial {
+  width: auto;
+  height: 100%;
+  min-height: 0;
+  max-height: 84px;
+  background: color-mix(in srgb, var(--seat) 16%, #0e1218);
+  border: 2px solid var(--seat);
+  color: var(--seat);
+}
+.player-slot.is-bot .seat-initial .cb-face {
+  width: 60%;
+  height: 60%;
+}
+.seat-bot-pick {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 440px;
+}
+/* A narrow tile (a phone's two across): each level by its bars alone. The
+   name under it still says the word, and screen readers still hear it. */
+@container (max-width: 330px) {
+  .seat-bot-pick .cb-seg-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* "CouchBot · Hard ▮▮▮": the name is ours, so it may wrap rather than clip
+   Unfair's stamp. */
+.player-slot.is-bot .name {
+  overflow: visible;
+  white-space: normal;
+}
+.seat-bot-bars .cb-bars {
+  --cb-size: 0.8em;
+  margin-left: 0.45em;
+  vertical-align: baseline;
+}
+.player-slot .seat-bot-remove {
+  flex: none;
+  min-height: 0;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 500 14px/1.2 var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.player-slot .seat-bot-remove:hover {
+  background: none;
+  color: var(--text);
+}
+.player-slot .seat-bot-remove:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+/* What this level does in this game (the level's tell), then a quiet "How
+   Hard plays" that opens the level dialog (couchbots/explain.ts) there. */
+.seat-bot-tell {
+  flex-basis: 100%;
+  margin: 0;
+  color: #b4bdcb;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.player-slot .seat-bot-how {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 500 14px/1.4 var(--font-body);
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.player-slot .seat-bot-how:hover {
+  background: none;
+  color: var(--text);
+  text-decoration-color: currentColor;
+}
+/* An open place: "+ Add a CouchBot", after anything else the place holds. */
+.player-slot .seat-bot-add {
+  position: relative;
+  z-index: 1;
+  order: 1;
+  white-space: nowrap;
+}
+.seat-bot-add > span {
+  font-weight: 700;
+}
+/* The place holding the invite link: the link comes first, a CouchBot is the
+   quiet other way in. */
+.seat-view:has(> .seat-invite:not([hidden])) {
+  align-content: center;
+}
+.seat-view:has(> .seat-invite:not([hidden])) > .seat-invite {
+  padding-bottom: 4px;
+}
+.seat-view:has(> .seat-invite:not([hidden])) > .seat-bot-add {
+  min-height: 32px !important;
+  margin-bottom: 8px;
+  padding: 2px 8px !important;
+  background: none !important;
+  box-shadow: none;
+  color: #a7b0bf !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.seat-view:has(> .seat-invite:not([hidden])) > .seat-bot-add:hover {
+  color: var(--text) !important;
+}
+/* Couch seats (web/src/couch-seats.ts): another player on this screen. */
+.seat-couch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  margin-left: auto;
+}
+.seat-couch-status {
+  color: var(--muted);
+  font-size: 14px;
+}
+.bot-friend-line {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.bot-friend-line[hidden] {
+  display: none;
+}
+.seat-view {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  min-height: 120px;
+  background: radial-gradient(80% 90% at 50% 40%, #18202c, #0c1017);
+  overflow: hidden;
+  max-height: calc((100svh - 525px) / 2);
+}
+/* A face (faces.js): the whole tile. Without a camera, the player's initial. */
+.player-slot .face-mini {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+  object-position: 50% 30%;
+}
+.player-slot .face-mini[hidden] {
+  display: none;
+}
+.seat-view::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: box-shadow 0.12s;
+}
+/* Talking: a white ring and a lit mic. Green stays for "ready". */
+.seat-view:has(.face-mini.talking)::after {
+  box-shadow:
+    inset 0 0 0 2px #fff,
+    inset 0 0 18px rgba(255, 255, 255, 0.25);
+}
+.player-slot .voice-ind[data-voice='speaking'] {
+  background: #fff;
+  color: #0e1218;
+  box-shadow: none;
+}
+.seat-initial {
+  display: grid;
+  place-items: center;
+  width: clamp(64px, 26%, 112px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--lobby-raise);
+  border: 1px solid #2a3443;
+  color: #c9d2de;
+  font: 700 clamp(30px, 4vw, 52px) / 1 var(--font-display);
+}
+.seat-initial:empty {
+  display: none;
+}
+/* A signed-in player's photo, in the initial's circle (play.js setSeatFace). */
+.seat-initial:has(img) {
+  overflow: hidden;
+  background: var(--lobby-raise);
+}
+.seat-initial img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Your tile with the camera off: "Let them see you" (voice.js renderNudge),
+   where your face would be. */
+.cam-nudge {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  text-align: center;
+}
+.cam-nudge[hidden] {
+  display: none;
+}
+.seat-view:has(.cam-nudge:not([hidden])) .seat-initial {
+  display: none;
+}
+.cam-nudge-title {
+  margin: 0;
+  font: 700 22px/1.05 var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+#overlay .cam-nudge-on {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 600 14px/1.2 var(--font-body);
+  cursor: pointer;
+}
+#overlay .cam-nudge-on::before {
+  content: '';
+  width: 17px;
+  height: 17px;
+  background: currentColor;
+  -webkit-mask: var(--icon-cam) center / contain no-repeat;
+  mask: var(--icon-cam) center / contain no-repeat;
+}
+#overlay .cam-nudge-on:hover {
+  filter: brightness(1.08);
+}
+#overlay .cam-nudge-later {
+  min-height: 28px;
+  padding: 2px 8px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 400 13px/1.2 var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+#overlay .cam-nudge-later:hover {
+  color: var(--text);
+}
+/* A friend video chat can't reach (voice.js renderTrouble), said where their
+   face would be: "Can't connect video with Dee", then that the game still works. */
+.chat-trouble {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  text-align: center;
+}
+.chat-trouble[hidden] {
+  display: none;
+}
+.seat-view:has(.chat-trouble:not([hidden])) :is(.seat-initial, .face-mini) {
+  display: none;
+}
+.chat-trouble p {
+  margin: 0;
+}
+.chat-trouble-title {
+  font: 700 18px/1.1 var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.chat-trouble-detail {
+  color: var(--muted);
+  font: 400 13px/1.3 var(--font-body);
+}
+
+.player-slot .slot-num {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(8, 11, 16, 0.72);
+  color: #d5dce6;
+  font: 700 13px/1.1 var(--font-display);
+  letter-spacing: 0.1em;
+}
+/* In video chat: the mic mark sits in the tile's corner. */
+.player-slot .voice-ind {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  background: rgba(8, 11, 16, 0.72);
+}
+.player-slot .voice-ind::before {
+  width: 15px;
+  height: 15px;
+}
+.seat-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  min-height: 54px;
+  padding: 10px 12px 10px 14px;
+}
+.seat-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.player-slot .name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text);
+}
+.seat-tag {
+  display: inline-flex;
+  gap: 4px;
+  flex: none;
+}
+.seat-tag .tag {
+  padding: 3px 7px 2px;
+  border-radius: 4px;
+  background: var(--lobby-raise);
+  color: #d5dce6;
+  font: 700 13px/1.15 var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.seat-tag .tag-you {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+/* The mark by a name (play.js setSeatMark): their face, small, in a ring.
+   Dashed for a guest, solid once signed in, gold with a 3-day pass or Crew. */
+.seat-mark {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 2px;
+  border: 1.5px dashed #5b6779;
+  border-radius: 50%;
+  color: #a7b0bf;
+  font: 700 13px/1 var(--font-display);
+  cursor: default;
+}
+.seat-mark[hidden] {
+  display: none;
+}
+.seat-mark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.seat-mark[data-tier='signed-in'] {
+  border-style: solid;
+  border-color: #8794a8;
+  color: #e8ecf1;
+}
+.seat-mark[data-tier='signed-in']:not(:has(img)),
+.seat-mark[data-tier='day-pass']:not(:has(img)),
+.seat-mark[data-tier='clubhouse']:not(:has(img)) {
+  background: var(--lobby-raise) content-box;
+}
+/* Gold: a metal ring (not the flat yellow of "needs the game") and a glint. */
+.seat-mark[data-tier='day-pass'],
+.seat-mark[data-tier='clubhouse'] {
+  border-color: transparent;
+  border-style: solid;
+  color: #f6dc8e;
+}
+.seat-mark[data-tier='day-pass']::before,
+.seat-mark[data-tier='clubhouse']::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: conic-gradient(from 200deg, #fff0bd, #e4ab3e, #9c6514, #f2cf72, #c08525, #fff0bd);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+}
+.seat-mark[data-tier='day-pass']::after,
+.seat-mark[data-tier='clubhouse']::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 11px;
+  height: 11px;
+  background: #ffe9a8;
+  -webkit-mask: var(--icon-spark) center / contain no-repeat;
+  mask: var(--icon-spark) center / contain no-repeat;
+  filter: drop-shadow(0 0 2px rgba(255, 205, 100, 0.8));
+}
+.seat-checks {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+/* A status chip: icon, then a word or two. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px 4px 7px;
+  border-radius: 999px;
+  background: var(--lobby-raise);
+  color: #c9d2de;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.chip::before {
+  content: '';
+  flex: none;
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  -webkit-mask: var(--icon-dot) center / contain no-repeat;
+  mask: var(--icon-dot) center / contain no-repeat;
+}
+.rom-status.chip.not-ready {
+  color: var(--lobby-todo);
+  background: color-mix(in srgb, var(--lobby-todo) 12%, transparent);
+}
+.rom-status.chip.not-ready::before {
+  -webkit-mask-image: var(--icon-file);
+  mask-image: var(--icon-file);
+}
+/* What each player plays with, as an icon (its words in the tooltip); a small
+   green check on it once they've tried this game's buttons. */
+.input-icon {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--muted);
+}
+.input-icon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  -webkit-mask: var(--icon-keys) center / contain no-repeat;
+  mask: var(--icon-keys) center / contain no-repeat;
+}
+.gamepad.input-icon[data-input='gamepad']::before {
+  -webkit-mask-image: var(--icon-pad);
+  mask-image: var(--icon-pad);
+}
+.device.input-icon::before {
+  -webkit-mask-image: var(--icon-phone);
+  mask-image: var(--icon-phone);
+}
+.gamepad.input-icon.ready {
+  color: #c9d2de;
+}
+.gamepad.input-icon.ready::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  bottom: -3px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--bg2);
+  background: var(--lobby-ok)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2306210f' d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E")
+    center / 10px no-repeat;
+}
+.player-slot.is-self .gamepad.input-icon.ready::after {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 14%, var(--bg2));
+}
+.player-slot .rom-status {
+  margin: 0;
+}
+.player-slot .rom-status:empty,
+.player-slot .gamepad:not(.input-icon),
+.player-slot .device:not(.input-icon) {
+  display: none;
+}
+
+/* An open seat: an outline waiting for someone. */
+.player-slot[data-state='empty'] {
+  background: transparent;
+  border-style: dashed;
+  border-color: #2c3646;
+}
+.player-slot[data-state='empty'] .seat-view {
+  background: transparent;
+}
+.player-slot[data-state='empty'] .slot-num {
+  background: transparent;
+  color: var(--muted);
+}
+.player-slot[data-state='empty'] .name {
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+.claim-slot-btn {
+  position: relative;
+  z-index: 2;
+  padding: 10px 16px !important;
+  min-height: 44px !important;
+  background: var(--accent) !important;
+  color: var(--accent-ink) !important;
+  font-size: 14px !important;
+  font-weight: 600;
+}
+.claim-slot-btn:hover {
+  filter: brightness(1.08);
+}
+.claim-slot-btn[hidden] {
+  display: none !important;
+}
+/* Players this room's plan doesn't have (a free room has 2): full tiles like
+   any open seat, dashed and quieter. The host's say what they come with and
+   how to get them (play.js renderSeatUpgrade); guests' say who can add them. */
+.player-slot[data-state='locked'] {
+  background: transparent;
+  border-style: dashed;
+  border-color: #2c3646;
+}
+.player-slot[data-state='locked'] .seat-view {
+  background: repeating-linear-gradient(135deg, #0f141c 0 10px, #0c1017 10px 20px);
+}
+.player-slot[data-state='locked'] .slot-num {
+  background: transparent;
+  color: var(--muted);
+}
+.player-slot[data-state='locked'] .name {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.player-slot[data-state='locked'].locked-guest {
+  border-color: #232b37;
+  opacity: 0.7;
+}
+.player-slot[data-state='locked']:has(.seat-pitch:not([hidden]), .seat-buy:not([hidden])) {
+  border-color: color-mix(in srgb, var(--accent) 45%, #2c3646);
+}
+.seat-pitch,
+.seat-buy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 26px 16px 12px;
+  text-align: center;
+}
+.seat-pitch[hidden],
+.seat-buy[hidden] {
+  display: none;
+}
+.seat-pitch-title {
+  margin: 0;
+  color: var(--text);
+  font: 700 20px/1 var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.seat-pitch-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #c9d2de;
+  font: 500 14px/1.3 var(--font-body);
+}
+.seat-pitch-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.seat-pitch-list li::before {
+  content: '';
+  flex: none;
+  width: 11px;
+  height: 11px;
+  background: var(--accent);
+  -webkit-mask: var(--icon-spark) center / contain no-repeat;
+  mask: var(--icon-spark) center / contain no-repeat;
+}
+.seat-buy-price {
+  margin: 0;
+  color: var(--muted);
+  font: 500 13px/1.3 var(--font-body);
+}
+/* Half-width tiles on a phone: the first two perks and a smaller title. */
+.player-slot[data-state='locked'] .seat-view {
+  container-type: inline-size;
+}
+@container (max-width: 300px) {
+  .seat-pitch,
+  .seat-buy {
+    gap: 6px;
+    padding: 18px 8px 6px;
+  }
+  .seat-pitch-title {
+    font-size: 15px;
+  }
+  .seat-pitch-list {
+    gap: 3px;
+    font-size: 12px;
+  }
+  .seat-pitch-list li:nth-child(n + 3) {
+    display: none;
+  }
+  #overlay .seat-upgrade {
+    min-height: 34px;
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+  .seat-buy-price {
+    font-size: 11px;
+  }
+}
+#overlay .seat-upgrade {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: 600 14px/1.2 var(--font-body);
+  white-space: nowrap;
+}
+#overlay .seat-upgrade::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: var(--icon-spark) center / contain no-repeat;
+  mask: var(--icon-spark) center / contain no-repeat;
+}
+#overlay .seat-upgrade:hover {
+  filter: brightness(1.08);
+}
+
+/* The next open seat holds the invite link (play.js renderSeatInvite): a line
+   that says what it's for, then the link in a box scrolled to its end. A click
+   anywhere on the box copies. Narrow tiles (phones, four across) drop the
+   button's word and keep its icon. */
+.seat-invite {
+  position: relative;
+  z-index: 1;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 400px;
+  padding: 30px 16px 12px;
+}
+.seat-invite[hidden] {
+  display: none;
+}
+.seat-invite-line {
+  margin: 0;
+  color: #a7b0bf;
+  font: 500 14px/1.3 var(--font-body);
+  text-align: center;
+  text-wrap: balance;
+}
+.seat-invite-box {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 44px;
+  padding: 3px;
+  border: 1px solid #334055;
+  border-radius: 8px;
+  background: #0e141d;
+  cursor: pointer;
+  transition: border-color 0.12s;
+}
+.seat-invite-box:hover,
+.seat-invite-box:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+}
+/* Keyboard focus is a ring, not the hover's border. */
+.seat-invite-box:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+#seat-invite-url {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 36px;
+  padding: 0 4px 0 10px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font: 500 15px/1 var(--font-body);
+  cursor: pointer;
+}
+#seat-invite-url::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+/* Cut off at the start: a fade says there's more to the left. */
+.seat-invite-box.clipped #seat-invite-url {
+  -webkit-mask-image: linear-gradient(to right, transparent 6px, #000 30px);
+  mask-image: linear-gradient(to right, transparent 6px, #000 30px);
+}
+#overlay #seat-invite-copy {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  min-width: 36px;
+  padding: 0 12px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  font: 600 14px/1 var(--font-body);
+}
+#seat-invite-copy::before {
+  content: '';
+  flex: none;
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  -webkit-mask: var(--icon-copy) center / contain no-repeat;
+  mask: var(--icon-copy) center / contain no-repeat;
+}
+#overlay .seat-invite-box:hover #seat-invite-copy {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+#overlay #seat-invite-copy[data-done] {
+  background: color-mix(in srgb, var(--lobby-ok) 16%, transparent);
+  color: var(--lobby-ok);
+}
+#seat-invite-copy[data-done]::before {
+  -webkit-mask-image: var(--icon-check);
+  mask-image: var(--icon-check);
+}
+@container (max-width: 250px) {
+  .seat-invite-line {
+    font-size: 13px;
+  }
+  #seat-invite-url {
+    padding-left: 6px;
+    font-size: 13px;
+  }
+  #overlay #seat-invite-copy {
+    padding: 0;
+  }
+  .seat-invite-copy-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* You: a ring around your whole tile. Talking: the ring inside the video. */
+.player-slot.is-self {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* Mic and camera controls, Leave call, and the room settings gear. */
+.voice-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--lobby-radius);
+  background: var(--bg2);
+}
+#overlay .room-settings-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+}
+#overlay .room-settings-toggle:hover {
+  background: var(--lobby-raise);
+  color: var(--text);
+}
+#overlay .room-settings-toggle[aria-expanded='true'] {
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg2));
+  border-color: color-mix(in srgb, var(--accent) 65%, var(--line));
+  color: var(--accent);
+}
+.room-settings-toggle svg {
+  width: 20px;
+  height: 20px;
+}
+.voice-row-label {
+  min-width: 42px;
+  margin-right: 6px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.voice-row .vc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px !important;
+  padding: 8px 14px !important;
+  border-radius: 6px;
+  font-weight: 500;
+}
+.vc-btn::before {
+  content: '';
+  flex: none;
+  width: 17px;
+  height: 17px;
+  background: currentColor;
+  -webkit-mask: var(--icon-mic) center / contain no-repeat;
+  mask: var(--icon-mic) center / contain no-repeat;
+}
+.vc-join {
+  background: var(--accent) !important;
+  color: var(--accent-ink) !important;
+  font-weight: 600 !important;
+}
+#voice-cam[aria-pressed='true'] {
+  background: var(--line) !important;
+}
+.vc-mic.muted {
+  background: color-mix(in srgb, var(--p1) 22%, var(--line)) !important;
+}
+.vc-mic.muted::before {
+  -webkit-mask-image: var(--icon-mic-off);
+  mask-image: var(--icon-mic-off);
+}
+.vc-cam::before {
+  -webkit-mask-image: var(--icon-cam-off);
+  mask-image: var(--icon-cam-off);
+}
+.vc-cam[aria-pressed='true']::before {
+  -webkit-mask-image: var(--icon-cam);
+  mask-image: var(--icon-cam);
+}
+.vc-leave::before {
+  -webkit-mask-image: var(--icon-leave);
+  mask-image: var(--icon-leave);
+}
+.vc-clips::before {
+  -webkit-mask-image: var(--icon-save-clip);
+  mask-image: var(--icon-save-clip);
+}
+.voice-row .voice-note {
+  font-size: 13px;
+  margin-left: auto;
+}
+.voice-row .voice-note:empty {
+  display: none;
+}
+/* On the right: the headphones tip (its reason on hover), then clips and
+   leaving as quiet icon buttons, named in their tooltips. */
+.voice-row .voice-tip {
+  margin-left: auto;
+  padding: 0 4px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: help;
+}
+.voice-row .voice-note:not(:empty) ~ .voice-tip,
+.voice-row.locked > .voice-tip {
+  display: none;
+}
+.voice-row .vc-quiet {
+  justify-content: center;
+  width: 40px;
+  padding: 0 !important;
+  border: 1px solid var(--line);
+  background: transparent !important;
+  color: var(--muted) !important;
+}
+.voice-row .vc-quiet:hover {
+  background: var(--lobby-raise) !important;
+  color: var(--text) !important;
+}
+.voice-row .vc-quiet:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.voice-row .vc-leave:hover {
+  color: #ffb4a8 !important;
+  border-color: color-mix(in srgb, var(--p1) 45%, var(--line));
+}
+/* Clips: the viewfinder, crossed out when you've left yourself out. */
+.voice-row .vc-clips {
+  position: relative;
+}
+.voice-row .vc-clips[aria-pressed='false']::after {
+  content: '';
+  position: absolute;
+  width: 22px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transform: rotate(-45deg);
+}
+
+/* The gear opens one settings panel directly beneath the voice bar.
+   Closed, there is no separate title bar, border or reserved space. */
+.lobby-extras {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 8px;
+  padding: 4px 18px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--lobby-radius);
+  background: var(--bg2);
+}
+.lobby-extras:not([open]),
+.lobby-extras > summary.extras-title {
+  display: none;
+}
+/* Room settings never push the lobby wider than the screen. */
+.lobby-extras,
+.lobby-extras > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.lobby-extras .host-options-row {
+  flex-wrap: wrap;
+}
+.lobby-extras .host-options-row label {
+  flex-wrap: wrap;
+}
+.lobby-extras #host-controls,
+.lobby-extras #player-controls {
+  border-radius: var(--lobby-radius);
+}
+.lobby-extras .advanced-options {
+  margin: 0;
+}
+.lobby-extras .advanced-options summary {
+  overflow: visible;
+  text-overflow: ellipsis;
+  white-space: normal;
+  padding: 10px 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: #cbd5e1;
+}
+.lobby-extras .advanced-options .summary-status {
+  font-size: 13px;
+  color: var(--muted);
+}
+.name-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.name-section .name-label {
+  flex: none;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+.name-section .name-input {
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 15px;
+  border-radius: 6px;
+}
+.lobby-extras .name-section {
+  border-radius: var(--lobby-radius);
+}
+.lobby-extras .name-section .name-input {
+  max-width: 320px;
+}
+.lobby .capture-options {
+  padding: 0 4px;
+}
+.lobby .capture-options label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.lobby .capture-options input[type='checkbox'] {
+  width: 15px;
+  height: 15px;
+}
+.lobby .capture-options .opt-hint {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.lobby-extras > :not(.extras-title) {
+  padding: 8px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+.lobby-extras > [style*='display: none'] + * {
+  border-top: 1px solid var(--line);
+}
+.lobby-extras .name-section,
+.lobby-extras #host-controls,
+.lobby-extras #player-controls {
+  padding: 8px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+}
+.lobby-extras .capture-options {
+  padding: 10px 0 0;
+}
+/* Stream the game: the switch, with what it does underneath. */
+.lobby-extras #streaming-row {
+  display: block;
+}
+.lobby-extras #streaming-row[hidden] {
+  display: none;
+}
+.lobby-extras #streaming-row label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lobby-extras #streaming-row input[type='checkbox'] {
+  width: 15px;
+  height: 15px;
+}
+.lobby-extras #streaming-row .opt-hint {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.lobby-extras .name-section {
+  border-top: 0;
+}
+#lobby-clips-settings[hidden] {
+  display: none;
+}
+.lobby-extras .clips-include {
+  margin-top: 12px;
+}
+
+/* Get ready: numbered steps, each ticked once it's done. */
+.setup-card {
+  counter-reset: ready-step;
+}
+.setup-card .panel-title {
+  margin-bottom: 4px;
+}
+.setup-step {
+  margin-top: 12px;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line);
+}
+.setup-card > .setup-step:first-of-type {
+  border-top: 0;
+  margin-top: 4px;
+  padding-top: 8px;
+}
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.step-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+.step-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 600;
+}
+.step-state:empty {
+  display: none;
+}
+.step-state::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: var(--icon-dot) center / contain no-repeat;
+  mask: var(--icon-dot) center / contain no-repeat;
+}
+.step-state[data-tone='ok'] {
+  color: var(--lobby-ok);
+}
+.step-state[data-tone='ok']::before {
+  -webkit-mask-image: var(--icon-check);
+  mask-image: var(--icon-check);
+}
+.step-state[data-tone='todo'] {
+  color: var(--lobby-todo);
+}
+.step-state[data-tone='warn'] {
+  color: var(--lobby-warn);
+}
+.step-state[data-tone='hint'] {
+  color: var(--muted);
+  font-weight: 500;
+}
+.step-state[data-tone='hint']::before {
+  display: none;
+}
+.step-head .help-q {
+  flex: none;
+}
+.step-state:not(:empty) + .help-q {
+  margin-left: 2px;
+}
+.step-head .step-state:empty + .help-q {
+  margin-left: auto;
+}
+.setup-card > .setup-step .step-head > .step-label::before {
+  counter-increment: ready-step;
+  content: counter(ready-step);
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: var(--lobby-raise);
+  border: 1px solid #344052;
+  font: 700 13px/1 var(--font-display);
+  color: var(--text);
+  vertical-align: 1px;
+}
+.setup-card > .setup-step:has(.step-state[data-tone='ok']) .step-head > .step-label::before {
+  content: '';
+  background: var(--lobby-ok)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2306210f' d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E")
+    center / 15px no-repeat;
+  border-color: var(--lobby-ok);
+}
+/* A done step, folded to one quiet row (play.js, KNCore.foldStep):
+   "✓ Mario Kart 64 · your copy   Change". The whole row opens it again.
+   The couch offer stays under it: it's the host's way to a second player. */
+#overlay:not(.late-join) .setup-step[data-folded='1'] > :not(.step-fold, .couch-offer) {
+  display: none !important;
+}
+#overlay.late-join .step-fold {
+  display: none !important;
+}
+.setup-step:focus {
+  outline: none;
+}
+#overlay .step-fold {
+  counter-increment: ready-step;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 40px;
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #cbd5e1;
+  font: 500 15px/1.3 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+#overlay .step-fold[hidden] {
+  display: none;
+}
+#overlay .step-fold::before {
+  content: '';
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--lobby-ok)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2306210f' d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E")
+    center / 15px no-repeat;
+}
+.step-fold-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.step-fold-act {
+  flex: none;
+  font-size: 14px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#overlay .step-fold:hover {
+  background: transparent;
+  color: var(--text);
+}
+#overlay .step-fold:hover .step-fold-act {
+  color: color-mix(in srgb, var(--accent) 80%, #fff);
+}
+#overlay .step-fold:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.setup-step[data-folded='1'] {
+  padding-top: 8px;
+}
+
+/* Load the game: the drop zone, then the games on this computer. */
+#rom-section {
+  position: relative;
+}
+.lobby .rom-drop {
+  padding: 16px 14px;
+  border: 1px dashed #3a4659;
+  border-radius: 8px;
+  background: var(--bg);
+}
+.lobby .rom-drop {
+  transition:
+    border-color var(--lc-mid) var(--lc-ease),
+    background-color var(--lc-mid) var(--lc-ease);
+}
+.lobby .rom-drop:hover {
+  border-color: var(--accent);
+}
+.lobby .rom-drop p {
+  font-family: var(--font-body);
+}
+.lobby .rom-drop .rom-drop-title {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.lobby .rom-drop .rom-supported {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.lobby .rom-drop .rom-supported[hidden] {
+  display: none;
+}
+.lobby .rom-drop.loaded {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--lobby-ok) 55%, var(--line));
+  background: color-mix(in srgb, var(--lobby-ok) 6%, var(--bg));
+}
+.lobby .rom-drop .rom-drop-again {
+  display: none;
+}
+.lobby .rom-drop:not(.loaded) {
+  border: 2px dashed color-mix(in srgb, var(--accent) 60%, transparent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--bg));
+  padding: 14px 14px 12px;
+}
+.lobby .rom-drop:not(.loaded):hover,
+.lobby .rom-drop.dragover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 11%, var(--bg));
+}
+.rom-choose {
+  display: none;
+}
+.lobby .rom-drop:not(.loaded) .rom-choose {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 18px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 15px;
+  font-weight: 600;
+  margin: 8px 0 6px;
+}
+.lobby .rom-drop.loaded > p:not(.rom-status) {
+  display: none;
+}
+/* Loaded, with the library showing it: the library row is the loaded state,
+   and the drop zone shrinks to a way to add another file. */
+#rom-section:has(.rom-library-item.active) .rom-drop.loaded {
+  padding: 9px 12px;
+  border: 1px dashed #3a4659;
+  background: transparent;
+}
+#rom-section:has(.rom-library-item.active) .rom-drop.loaded > .rom-drop-again {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+#rom-section:has(.rom-library-item.active) .rom-drop.loaded > .rom-status {
+  display: none;
+}
+.lobby .rom-drop .rom-status {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.lobby .watch-instead-row {
+  font-size: 14px;
+  margin-top: 8px;
+}
+.lobby .rom-drop .rom-status:empty {
+  display: none;
+}
+/* Your games on this computer: readable, in the body face. */
+.lobby .rom-library-header {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+.lobby .rom-library-header .rom-count {
+  font-family: var(--font-body);
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.lobby .rom-library-item .rom-name {
+  font-size: 15px;
+}
+.lobby .rom-library-item .rom-meta {
+  font-size: 13px;
+  gap: 8px;
+}
+
+/* Check your controls: the controller beside this game's buttons. */
+.controls-check.cc {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 10px 16px;
+  align-items: start;
+  margin-bottom: 12px;
+}
+.controls-check[hidden] {
+  display: none;
+}
+.cc-pad svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cc-pad.cc-failed {
+  display: none;
+}
+.cc-title {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: #b4bdcb;
+}
+.cc-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cc-step {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  font-size: 14px;
+  font-weight: 500;
+}
+.cc-step.cc-next {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+.cc-dot {
+  width: 15px;
+  height: 15px;
+  border: 2px solid #3d4a5e;
+  border-radius: 50%;
+}
+.cc-done .cc-dot {
+  border: 0;
+  background: var(--lobby-ok)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2306210f' d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E")
+    center / 12px no-repeat;
+}
+.cc-done .cc-say {
+  color: #b4bdcb;
+}
+.cc-keys {
+  display: inline-flex;
+  gap: 4px;
+}
+.cc-keys kbd {
+  min-width: 24px;
+  padding: 3px 6px;
+  border: 1px solid #3d4a5e;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--lobby-raise);
+  color: var(--text);
+  font: 600 12px/1.1 var(--font-body);
+  text-align: center;
+  white-space: nowrap;
+}
+.cc-unset {
+  font-size: 12px;
+  color: var(--muted);
+}
+.cc-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.cc-readout {
+  min-height: 20px;
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* Under the check: keyboard and controller as quiet lines, not cards. */
+#gamepad-area {
+  display: block;
+}
+.controls-test {
+  margin: -2px 0 8px;
+}
+#gamepad-controls {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 2px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+#gamepad-controls .small-btn {
+  min-height: 38px !important;
+  padding: 6px 12px !important;
+  font-size: 14px !important;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.controls-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+}
+.controls-row:has(#keys-open-btn[hidden]) {
+  display: none;
+}
+.controls-row .small-btn {
+  min-height: 32px !important;
+  padding: 4px 10px !important;
+  font-size: 13px !important;
+}
+.controls-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #b4bdcb;
+}
+.controls-kind::before {
+  content: '';
+  width: 17px;
+  height: 17px;
+  background: var(--muted);
+  -webkit-mask: var(--icon-keys) center / contain no-repeat;
+  mask: var(--icon-keys) center / contain no-repeat;
+}
+.controls-kind[data-kind='gamepad']::before {
+  -webkit-mask-image: var(--icon-pad);
+  mask-image: var(--icon-pad);
+}
+
+/* The controller row reads like the keyboard's: "Not connected" until one is,
+   then a green icon, and the controller's name on hover (play.js updateGamepadUI). */
+.controls-pad:has(.gamepad-detected) .controls-kind::before {
+  background: var(--lobby-ok);
+}
+.controls-pad #gamepad-status {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.controls-pad #gamepad-status.gamepad-detected {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.controls-pad #switch2-connect-btn {
+  grid-column: 2;
+  justify-self: end;
+  min-height: 34px !important;
+  padding: 4px 10px !important;
+  font-size: 13px !important;
+}
+/* Under the controls, for the host alone: another player on this screen
+   (web/src/couch-seats.ts renderOffer). Folded, the step keeps it under its row. */
+.couch-offer {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+.setup-step[data-folded='1'] > .couch-offer {
+  margin-top: 4px;
+}
+.couch-offer[hidden] {
+  display: none;
+}
+.couch-offer-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.couch-offer-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+.couch-offer-head .small-btn {
+  margin-left: auto;
+  min-height: 32px !important;
+  padding: 4px 10px !important;
+  font-size: 13px !important;
+  white-space: nowrap;
+}
+.couch-offer-hint {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #a7b0bf;
+}
+#switch2-status {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: #8a8a8a;
+}
+
+/* Helper text a little larger and lighter. */
+.controls-test,
+.lobby .rom-drop .rom-hint {
+  font-size: 13px;
+  color: #a7b0bf;
+}
+
+/* "I'm using my own copy of this game": a big tick under the game file.
+   Called out once a file is loaded and the tick is all that's left. */
+.own-copy {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.own-copy[hidden] {
+  display: none;
+}
+#overlay .own-copy input[type='checkbox'] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--lobby-ok);
+  cursor: pointer;
+}
+.own-copy[data-need='1'] {
+  border-color: var(--lobby-todo);
+  background: color-mix(in srgb, var(--lobby-todo) 9%, var(--bg));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lobby-todo) 16%, transparent);
+}
+.own-copy:has(input:checked) {
+  border-color: color-mix(in srgb, var(--lobby-ok) 45%, var(--line));
+}
+#overlay.late-join .own-copy {
+  font-size: 16px;
+}
+
+/* The start bar: sticks to the bottom of the screen, edged in the colour of
+   what it says. One row: what the room is waiting on (and under it who
+   starts), Start on the right. */
+.start-card {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 20px;
+  row-gap: 2px;
+  flex-wrap: wrap;
+  /* Edge to edge: the background reaches both sides of the screen, while the
+     padding keeps what's in it lined up with the lobby's columns. 100vw counts
+     a scrollbar's width, so #overlay clips the sideways overflow. */
+  margin: 0 calc(50% - 50vw);
+  padding: 14px calc(50vw - 50%);
+  border-top: 2px solid color-mix(in srgb, var(--lobby-todo) 70%, transparent);
+  background: #161e2a;
+  box-shadow:
+    0 -2px 8px rgba(0, 0, 0, 0.3),
+    0 -18px 48px rgba(0, 0, 0, 0.55);
+}
+.start-card:has(.ready-summary[data-tone='ok']) {
+  border-top-color: var(--lobby-ok);
+}
+.ready-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex: 0 1 auto;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--text);
+}
+.start-card .ready-summary {
+  grid-column: 1;
+  grid-row: 1;
+}
+.ready-summary::before {
+  content: '';
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--lobby-todo);
+  vertical-align: baseline;
+  transform: translateY(-1px);
+}
+.ready-summary[data-tone='ok']::before {
+  background: var(--lobby-ok);
+}
+.ready-summary[data-tone='you']::before {
+  background: var(--lobby-todo);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--lobby-todo) 25%, transparent);
+}
+.ready-summary:empty {
+  display: none;
+}
+.start-card #guest-status:empty {
+  display: none !important;
+}
+.start-card #guest-status {
+  grid-column: 1;
+  flex: 1 1 260px;
+  margin: 0;
+  padding: 0 0 0 20px;
+  border: 0;
+  font-size: 14px;
+  text-align: left;
+  color: var(--muted);
+}
+.host-start {
+  margin-left: auto;
+}
+.start-card .host-start {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+}
+.host-start #start-btn {
+  width: auto;
+  min-width: 240px;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 28px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.host-start #start-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+/* Waiting: still the primary button, dimmed, with the reason on it. */
+.host-start #start-btn:disabled {
+  border: 1px solid #334055;
+  background: #1f2938;
+  color: #a9b6c8;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: not-allowed;
+}
+.start-card #engine-status {
+  grid-column: 1 / -1;
+  flex-basis: 100%;
+  min-height: 0;
+  margin: 0;
+  font-size: 11px;
+  text-align: left;
+  color: #8a8a8a;
+}
+.start-card #engine-status:empty {
+  display: none;
+}
+
+/* The footer under the bar. */
+.lobby .overlay-footer {
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 4px 0 8px;
+}
+
+/* A game in progress: only your copy of the game shows (play.js showLateJoinRomPrompt). */
+#overlay.late-join .lobby-head,
+#overlay.late-join .lobby-couch-panel,
+#overlay.late-join .lobby-side > :not(.setup-card),
+#overlay.late-join .setup-card > :not(#rom-section),
+#overlay.late-join .start-card,
+#overlay.late-join .overlay-footer {
+  display: none !important;
+}
+#overlay.late-join .lobby-main {
+  grid-template-columns: minmax(0, 520px);
+  justify-content: center;
+  align-content: center;
+}
+#overlay.late-join #rom-section {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.late-join-msg {
+  margin-bottom: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* Spectators: listed under the tiles, with no game file or controls to set up. */
+#spectator-list {
+  margin-top: 10px;
+  padding: 0 2px;
+  font-size: 14px;
+  color: var(--muted);
+}
+#spectator-list:empty {
+  display: none;
+}
+body.kn-watching #rom-section,
+body.kn-watching #gamepad-area {
+  display: none !important;
+}
+body.kn-watching .setup-card {
+  display: none;
+}
+/* A guest while the host streams the game: no game file to load, so the
+   Load the game step gives way to "No game file needed" (play.js). */
+#stream-guest-step,
+body.kn-streamed-guest #rom-section {
+  display: none;
+}
+body.kn-streamed-guest #stream-guest-step {
+  display: block;
+  /* The first step shown (Load the game is gone), so it sits like one. */
+  border-top: 0;
+  margin-top: 4px;
+  padding-top: 8px;
+}
+.stream-guest-text {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Narrower screens: one column. Get ready first, then player tiles, the
+   spectators, video chat and the room options. */
+@media (max-width: 980px) {
+  .overlay-card.lobby {
+    padding: 12px 16px 0;
+    gap: 14px;
+  }
+  .lobby-main {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .lobby-couch-panel,
+  .lobby-side {
+    display: contents;
+  }
+  .setup-card {
+    order: 2;
+  }
+  /* Results and snaps last: getting the next game going comes first. */
+  .results-card {
+    margin-top: 0;
+    order: 8;
+  }
+  .snaps-card {
+    margin-top: 0;
+    order: 9;
+  }
+  #player-list {
+    order: 4;
+  }
+  .voice-row {
+    margin-top: 0;
+    order: 6;
+  }
+  #spectator-list {
+    margin-top: 0;
+    order: 5;
+  }
+  .lobby-extras {
+    margin-top: 0;
+    order: 7;
+  }
+  .lobby > .now-playing {
+    row-gap: 4px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'label' 'title' 'file' 'status';
+  }
+  .lobby > .now-playing .game-file {
+    margin-top: 8px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-auto-flow: row;
+  }
+  .lobby > .now-playing[data-tone='ok'] {
+    grid-template-areas: 'label' 'title' 'file';
+  }
+  .lobby > .now-playing[data-tone='ok'] .game-file {
+    justify-self: stretch;
+    margin-top: 2px;
+  }
+  .lobby > .now-playing .game-file-label {
+    grid-column: 1 / -1;
+  }
+  .lobby > .now-playing .game-file-copy {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .seat-view {
+    aspect-ratio: 16 / 11;
+    max-height: none;
+  }
+  .start-card {
+    padding-block: 12px;
+  }
+}
+
+/* Phones: the header wraps, the tiles shrink, video chat goes two buttons
+   across, and Start fills the width. */
+@media (max-width: 640px) {
+  .lobby-head {
+    flex-wrap: wrap;
+  }
+  /* Two tiles across: the name keeps its line, and You/Host drop under it. */
+  .seat-name {
+    flex-wrap: wrap;
+    gap: 4px 6px;
+  }
+  .seat-mark {
+    width: 22px;
+    height: 22px;
+    padding: 1.5px;
+    font-size: 11px;
+  }
+  .lobby-room {
+    flex: 1 1 0;
+    padding-left: 12px;
+    gap: 6px;
+  }
+  /* The sign: the year goes under the name when the two don't fit. */
+  .room-sign {
+    flex: 1 1 0;
+    gap: 10px;
+    padding-left: 0;
+    border-left: 0;
+  }
+  .room-sign-text {
+    flex-wrap: wrap;
+    gap: 0 10px;
+  }
+  .room-sign-name {
+    font-size: 19px;
+  }
+  .room-sign-est {
+    font-size: 11px;
+  }
+  .lobby-room #room-display {
+    font-size: 18px;
+  }
+  .lobby-head .card-header-acts {
+    order: 3;
+    flex-basis: 100%;
+    margin-left: 0;
+    gap: 6px;
+  }
+  .lobby-head .card-header-acts > * {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .lobby .copy-btn,
+  #leave-btn {
+    padding: 8px 12px !important;
+    min-height: 44px !important;
+  }
+  .lobby-couch.lc-lockup {
+    --lc-max-h: 18px;
+  }
+  .lobby-room .room-label {
+    font-size: 12px;
+  }
+  #player-list {
+    gap: 8px;
+  }
+  .seat-view {
+    aspect-ratio: 16 / 10;
+  }
+  .seat-initial {
+    width: 30%;
+    font-size: 26px;
+  }
+  /* A phone's half-width tile: just the button. */
+  .cam-nudge {
+    padding: 8px;
+  }
+  .chat-trouble {
+    gap: 4px;
+    padding: 8px;
+  }
+  .chat-trouble-title {
+    font-size: 14px;
+  }
+  .chat-trouble-detail {
+    font-size: 12px;
+  }
+  .cam-nudge-title {
+    display: none;
+  }
+  #overlay .cam-nudge-on {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .seat-info {
+    padding: 8px 10px;
+    min-height: 0;
+  }
+  .player-slot .name {
+    font-size: 15px;
+  }
+  .seat-checks {
+    justify-content: flex-start;
+  }
+  .chip {
+    font-size: 12px;
+    padding: 3px 7px 3px 5px;
+  }
+  .voice-row {
+    width: 100%;
+  }
+  .voice-row-label,
+  .voice-row .voice-locked {
+    flex-basis: 100%;
+  }
+  .voice-row .vc-btn:not(.vc-quiet) {
+    flex: 1 1 40%;
+    justify-content: center;
+  }
+  .voice-row .voice-note {
+    flex-basis: 100%;
+    order: 10;
+    margin: 2px 0 0;
+  }
+  .lobby .capture-options .opt-hint,
+  .lobby-extras .advanced-options .summary-status {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .controls-check.cc {
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 8px 10px;
+  }
+  .start-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .start-card .host-start {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 8px;
+  }
+  .host-start,
+  .host-start #start-btn {
+    width: 100%;
+  }
+  .lobby .overlay-footer {
+    gap: 2px 12px;
+    padding: 4px 8px 12px;
+  }
+  .lobby .overlay-footer .footer-dot {
+    display: none;
+  }
+  .lobby .overlay-footer .footer-link {
+    min-height: 32px;
+  }
+}
+
+/* The drop zone takes focus (play.js): show it like the buttons do. */
+.lobby .rom-drop:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* A step's name stays on one line; its keys wrap first. */
+.cc-say {
+  white-space: nowrap;
+}
+.cc-keys {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+/* In the room the row runs to the card's edges. */
+.snaps-card .snaps-list {
+  margin: 0 -18px;
+  padding: 14px 22px 10px;
+}
+
+/* Tutorial in the header: a watcher has nothing to set up. */
+.kn-watching #lobby-tour-btn {
+  display: none;
+}
+
+/* ── The first look around (web/src/lobby-tour.ts) ─────────────────────────
+ * One spot lit at a time, the rest of the room dimmed, and a card beside it.
+ * The spot is a hole: clicks there reach the room. The four blocks around it
+ * catch clicks on the dim. Above the room (#overlay, 100), under toasts and
+ * the room's dialogs. */
+.lobby-tour {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  pointer-events: none;
+  animation: tour-in 240ms var(--lc-ease, ease-out);
+}
+.lobby-tour.leaving {
+  opacity: 0;
+  transition: opacity 180ms linear;
+}
+.tour-block {
+  position: fixed;
+  pointer-events: auto;
+}
+.tour-spot {
+  position: fixed;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 0 0 6px rgb(90 168 255 / 0.18),
+    0 0 0 200vmax rgb(6 9 14 / 0.76);
+  pointer-events: none;
+}
+.lobby-tour.moving .tour-spot,
+.lobby-tour.moving .tour-card {
+  transition:
+    left 380ms var(--lc-ease),
+    top 380ms var(--lc-ease),
+    width 380ms var(--lc-ease),
+    height 380ms var(--lc-ease);
+}
+.tour-card {
+  position: fixed;
+  width: min(340px, calc(100vw - 32px));
+  padding: 18px 20px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg2);
+  box-shadow: 0 16px 44px rgb(0 0 0 / 0.55);
+  color: var(--text);
+  font-family: var(--font-body);
+  pointer-events: auto;
+}
+/* Focused only so a screen reader reads it as it opens; its buttons show focus. */
+.tour-card:focus {
+  outline: none;
+}
+.tour-card.docked {
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  width: auto;
+  max-width: 520px;
+  max-height: 46vh;
+  margin-inline: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.tour-count {
+  margin: 0 0 4px;
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.tour-title {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.tour-body p {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.tour-body strong {
+  font-weight: 600;
+  color: #fff;
+}
+.tour-body .tour-note {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+.tour-link {
+  color: var(--accent);
+  text-underline-offset: 2px;
+}
+.tour-acts {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 16px;
+}
+.tour-skip {
+  margin-right: auto;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.tour-skip:hover {
+  color: var(--text);
+}
+.tour-next {
+  min-width: 112px;
+  min-height: 44px;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.tour-next:hover {
+  filter: brightness(1.08);
+}
+@keyframes tour-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lobby-tour {
+    animation: none;
+  }
+}
